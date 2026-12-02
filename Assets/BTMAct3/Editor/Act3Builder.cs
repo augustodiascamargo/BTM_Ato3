@@ -254,7 +254,17 @@ public static class Act3Builder
         if (File.Exists(MuseumScene))
         {
             EditorSceneManager.OpenScene(MuseumScene, OpenSceneMode.Single);
-            if (Object.FindAnyObjectByType<Act3Ending>() == null) problems.Add("Museu sem Act3Ending.");
+            Act3Ending ending = Object.FindAnyObjectByType<Act3Ending>();
+            if (ending == null) problems.Add("Museu sem Act3Ending.");
+            else
+            {
+                // Cutscene 3D (menu "6. Criar cutscene 3D do museu"): Timeline ligada e com atores.
+                var director = new SerializedObject(ending).FindProperty("director").objectReferenceValue as UnityEngine.Playables.PlayableDirector;
+                if (director == null || director.playableAsset == null)
+                    problems.Add("Museu sem a Timeline da cutscene 3D (rode \"6. Criar cutscene 3D do museu\"; até lá vale o plano B em cartelas).");
+                else if (Object.FindObjectsByType<Act3Actor>(FindObjectsInactive.Exclude).Length < 5)
+                    problems.Add("Cutscene do museu com menos de 5 atores (Ethan, 3 guardas e a faxineira).");
+            }
         }
         string[] build = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         foreach (string path in new[] { FactoryScene, MuseumScene })

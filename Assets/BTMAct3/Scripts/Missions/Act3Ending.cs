@@ -1,12 +1,23 @@
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Ato 3, parte 2 e final: cutscene no museu (câmera girando devagar pelo mapa do Ato 2)
-/// seguida da cutscene final. As falas ficam no Inspector para o time editar.
+/// Ato 3, parte 2 e final: cutscene do museu.
+/// Modo principal: Timeline 3D (PlayableDirector) com câmeras, atores e legendas
+/// (menu "Beyond The Mirror/Ato 3/6. Criar cutscene 3D do museu").
+/// Plano B: se não houver Timeline, mostra as falas abaixo em cartelas com a câmera girando.
+/// As falas abaixo também são o texto de partida das legendas quando a cutscene 3D é recriada.
 /// </summary>
 public sealed class Act3Ending : MonoBehaviour
 {
+    [Header("Cutscene 3D (Timeline)")]
+    [SerializeField] PlayableDirector director;
+    [SerializeField] Act3CutsceneUI cutsceneUI;
+    [Tooltip("Segundos segurando Espaço ou Esc para pular.")]
+    [SerializeField] float skipHoldSeconds = 1f;
+
+    [Header("Plano B (cartelas)")]
     [SerializeField] Camera cutsceneCamera;
     [SerializeField] Transform orbitCenter;
     [SerializeField] float orbitRadius = 3.5f;
@@ -44,6 +55,9 @@ public sealed class Act3Ending : MonoBehaviour
     bool sweep;
     float currentDistance;
 
+    bool timelineMode, timelineStarted, finished;
+    float skipHeld;
+
     void Start()
     {
         Time.timeScale = 1f;
@@ -53,6 +67,13 @@ public sealed class Act3Ending : MonoBehaviour
             cutsceneCamera = Camera.main;
         if (cutsceneCamera != null)
             cutsceneCamera.nearClipPlane = 0.05f;
+
+        if (director != null && director.playableAsset != null)
+        {
+            StartTimeline();
+            return;
+        }
+
         FindOpenArc();
         currentDistance = orbitRadius;
         Act3Cards.Play("NO MUSEU", museumLines, () =>
@@ -60,9 +81,55 @@ public sealed class Act3Ending : MonoBehaviour
                 Act3Cards.Play("BEYOND THE MIRROR", new[] { "Fim." }, ReturnToMenu)), false);
     }
 
+    void StartTimeline()
+    {
+        timelineMode = true;
+        if (cutsceneUI == null)
+            cutsceneUI = FindAnyObjectByType<Act3CutsceneUI>();
+        if (cutsceneUI == null)
+            cutsceneUI = new GameObject("Act3_CutsceneUI").AddComponent<Act3CutsceneUI>();
+        cutsceneUI.ShowBars(true);
+        cutsceneUI.SetFade(1f);
+        director.playOnAwake = false;
+        director.extrapolationMode = DirectorWrapMode.None;
+        director.timeUpdateMode = DirectorUpdateMode.GameTime;
+        director.time = 0.0;
+        director.Play();
+        timelineStarted = true;
+    }
+
+    void Update()
+    {
+        if (!timelineMode || finished)
+            return;
+
+        bool holding = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.Escape);
+        skipHeld = holding ? skipHeld + Time.unscaledDeltaTime : Mathf.Max(0f, skipHeld - Time.unscaledDeltaTime * 2f);
+        cutsceneUI.SetSkip(skipHeld / Mathf.Max(0.1f, skipHoldSeconds), true);
+        if (skipHeld >= skipHoldSeconds)
+        {
+            Debug.Log("ACT3_CUTSCENE: cutscene do museu pulada.");
+            FinishTimeline();
+            return;
+        }
+
+        if (timelineStarted && (director.state != PlayState.Playing || director.time >= director.duration - 0.02))
+            FinishTimeline();
+    }
+
+    void FinishTimeline()
+    {
+        finished = true;
+        if (director.state == PlayState.Playing)
+            director.Pause(); // pausa (não Stop) para a última imagem não pular
+        cutsceneUI.Clear();
+        cutsceneUI.ShowBars(false);
+        Act3Cards.Play("BEYOND THE MIRROR", new[] { "Fim." }, ReturnToMenu);
+    }
+
     void LateUpdate()
     {
-        if (cutsceneCamera == null || orbitCenter == null)
+        if (timelineMode || cutsceneCamera == null || orbitCenter == null)
             return;
 
         // Vai e volta pelo maior trecho sem paredes; se não houver, fica quase parada.
