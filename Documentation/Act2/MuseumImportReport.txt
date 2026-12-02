@@ -1,0 +1,5 @@
+Renderers: 141
+Materials: 79
+Bounds: Center: (8.31, 1.37, 2.20), Extents: (20.17, 2.28, 19.68)
+Spawn floor: (-1.90, -0.51, -6.00)
+Original layout preserved; missing textures listed separately.

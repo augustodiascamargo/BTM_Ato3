@@ -1,0 +1,4311 @@
+{
+  "source": "C:\\Users\\56581064866\\Downloads\\sala das revoltas,1 revoluçao e corredores.mb",
+  "units": "cm",
+  "upAxis": "y",
+  "meshCount": 154,
+  "references": [],
+  "textures": [
+    {
+      "node": "Corredor_da_sala_de_revolução:MapFBXASC032FBXASC0351",
+      "path": "C:\\Users\\douglas.cmiranda\\Desktop\\Projetos\\Fita\\BaseFitaUVWv1.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:MapFBXASC032FBXASC0352",
+      "path": "C:\\Users\\douglas.cmiranda\\Desktop\\Projetos\\Fita\\FItraLateralv1.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:MapFBXASC032FBXASC0353",
+      "path": ""
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:MapFBXASC032FBXASC0354",
+      "path": "C:\\Users\\douglas.cmiranda\\Desktop\\Projetos\\Fita\\Conector.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:MapFBXASC032FBXASC0355",
+      "path": "C:\\Users\\douglas.cmiranda\\Desktop\\Projetos\\Fita\\Adesivo.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:MapFBXASC032FBXASC0356",
+      "path": "C:\\Users\\douglas.cmiranda\\Desktop\\Projetos\\Fita\\FitaLateralBaixo.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:MapFBXASC032FBXASC0357",
+      "path": ""
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:Maquina_de_linha:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/loom/source/Loom.fbm/DefaultMaterial_BaseColor.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:Maquina_de_linha:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/loom/source/Loom.fbm/DefaultMaterial_Metallic.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:Maquina_de_linha:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/loom/source/Loom.fbm/DefaultMaterial_Normal.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:Maquina_de_linha:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/loom/source/Loom.fbm/DefaultMaterial_Roughness.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture2",
+      "path": "E:\\Blend.Ð¡ompleted\\I\\AppleII\\Apple2_Wire_BaseColor.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture3",
+      "path": "C:\\Users\\38095\\Desktop\\3310.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture4",
+      "path": "C:\\Users\\bottl\\Downloads\\Nokia Bake.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture5",
+      "path": "F:\\Modely_personal\\vintage\\vintage_typewriter\\textury\\typewriter_typewriter_BaseColor.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture_ncl1_3",
+      "path": "C:\\Users\\bottl\\Downloads\\Nokia Bake.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture_ncl1_4",
+      "path": "C:\\Users\\bottl\\Downloads\\Nokia Bake.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture_ncl1_5",
+      "path": "C:\\Users\\bottl\\Downloads\\Nokia Bake.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture_ncl1_6",
+      "path": "F:\\Modely_personal\\vintage\\vintage_typewriter\\textury\\typewriter_paper_BaseColor.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:base_color_texture_ncl1_7",
+      "path": "F:\\Modely_personal\\vintage\\vintage_typewriter\\textury\\typewriter_paper_BaseColor.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:emission_color_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\OIP.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:normalmap_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:normalmap_texture_ncl1_3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Tiles075_2K_NormalGL.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:roughness_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:roughness_texture2",
+      "path": "D:\\Blender\\Plastic\\Polypropylene Plastic\\TexturesCom_Plastic_Polypropylene_1K_roughness.tif"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "Corredor_da_sala_de_revolução:roughness_texture_ncl1_3",
+      "path": "D:\\Blender\\Plastic\\Polypropylene Plastic\\TexturesCom_Plastic_Polypropylene_1K_roughness.tif"
+    },
+    {
+      "node": "SecurityCamera_Base_ColorFBXASC046png",
+      "path": "C:\\Users\\49103494802\\Downloads\\Gadgets&Electronics\\Gadgets&Electronics\\SecurityCamera\\SecurityCamera_Base_Color.png"
+    },
+    {
+      "node": "SecurityCamera_Normal_DirectXFBXASC046png",
+      "path": "C:\\Users\\49103494802\\Downloads\\Gadgets&Electronics\\Gadgets&Electronics\\SecurityCamera\\SecurityCamera_Normal_DirectX.png"
+    },
+    {
+      "node": "base_color_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "base_color_texture2",
+      "path": "C:\\Users\\Diego\\Desktop\\TextureLowPoly.png"
+    },
+    {
+      "node": "base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "camera:base_color_texture",
+      "path": "G:\\Game Assets\\securitCamera\\albedo.png"
+    },
+    {
+      "node": "camera:metallic_texture",
+      "path": "G:\\Game Assets\\securitCamera\\metalic.png"
+    },
+    {
+      "node": "camera:roughness_texture",
+      "path": "G:\\Game Assets\\securitCamera\\Rough.png"
+    },
+    {
+      "node": "emission_color_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\OIP.jpg"
+    },
+    {
+      "node": "espelho:file1",
+      "path": "C:/Users/49103494802/Downloads/Espelho pronto.fbm/Espelho de mãoUV 2 teste.psd"
+    },
+    {
+      "node": "metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "normalmap_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "normalmap_texture_ncl1_1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Tiles075_2K_NormalGL.jpg"
+    },
+    {
+      "node": "normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__SecurityCamera_Base_ColorFBXASC046png",
+      "path": "C:/Users/49103494802/Downloads/Gadgets&Electronics/Gadgets&Electronics/SecurityCamera/SecurityCamera_Base_Color.png"
+    },
+    {
+      "node": "pasted__SecurityCamera_Normal_DirectXFBXASC046png",
+      "path": "C:/Users/49103494802/Downloads/Gadgets&Electronics/Gadgets&Electronics/SecurityCamera/SecurityCamera_Normal_DirectX.png"
+    },
+    {
+      "node": "pasted__base_color_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__base_color_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__base_color_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__base_color_texture3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__normalmap_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__normalmap_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__normalmap_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__normalmap_texture3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__SecurityCamera_Base_ColorFBXASC046png",
+      "path": "C:/Users/49103494802/Downloads/Gadgets&Electronics/Gadgets&Electronics/SecurityCamera/SecurityCamera_Base_Color.png"
+    },
+    {
+      "node": "pasted__pasted__SecurityCamera_Base_ColorFBXASC046png1",
+      "path": "C:/Users/49103494802/Downloads/Gadgets&Electronics/Gadgets&Electronics/SecurityCamera/SecurityCamera_Base_Color.png"
+    },
+    {
+      "node": "pasted__pasted__SecurityCamera_Normal_DirectXFBXASC046png",
+      "path": "C:/Users/49103494802/Downloads/Gadgets&Electronics/Gadgets&Electronics/SecurityCamera/SecurityCamera_Normal_DirectX.png"
+    },
+    {
+      "node": "pasted__pasted__SecurityCamera_Normal_DirectXFBXASC046png1",
+      "path": "C:/Users/49103494802/Downloads/Gadgets&Electronics/Gadgets&Electronics/SecurityCamera/SecurityCamera_Normal_DirectX.png"
+    },
+    {
+      "node": "pasted__pasted__base_color_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__base_color_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__base_color_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__base_color_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__normalmap_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__normalmap_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__normalmap_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__normalmap_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__base_color_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__base_color_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__normalmap_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__normalmap_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__base_color_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__base_color_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__normalmap_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__normalmap_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__base_color_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__base_color_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__base_color_texture5",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__normalmap_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__normalmap_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__normalmap_texture5",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture6",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture6",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__base_color_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Color.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__normalmap_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_NormalDX.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture6",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__roughness_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__roughness_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__roughness_texture5",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__roughness_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__roughness_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__roughness_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__roughness_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__roughness_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__roughness_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__roughness_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__roughness_texture3",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__roughness_texture4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "pasted__roughness_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__roughness_texture1",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__roughness_texture2",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "pasted__roughness_texture3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "roughness_texture",
+      "path": "C:\\Users\\Harry\\Desktop\\Display Room_Scene\\Display Room_Scene.fbm\\Wood051_2K_Roughness.jpg"
+    },
+    {
+      "node": "roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__base_color_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__metallic_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__normalmap_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__base_color_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__base_color_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__base_color_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__metallic_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__normalmap_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__normalmap_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__normalmap_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__roughness_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__roughness_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__pasted__roughness_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__pasted__roughness_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_1:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_1:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_1:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_11:pasted__pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_11:pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_11:pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_11:pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_11:pasted__pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_11:pasted__pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_11:pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_11:pasted__pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_11:pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_11:pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_12:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_12:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_12:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_12:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_12:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_12:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_12:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_12:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_12:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_12:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_13:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_13:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_13:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_13:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_13:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_13:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_13:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_13:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_13:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_13:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_14:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_14:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_14:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_14:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_14:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_14:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_14:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_14:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_14:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_14:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_15:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_15:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_15:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_15:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_15:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_15:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_15:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_15:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_15:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_15:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_16:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_16:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_16:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_16:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_16:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_16:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_16:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_16:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_16:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_16:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_17:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_17:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_17:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_17:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_17:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_17:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_17:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_17:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_17:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_17:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_18:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_18:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_18:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_18:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_18:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_18:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_18:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_18:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_18:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_18:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__base_color_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__metallic_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__metallic_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__normalmap_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__base_color_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__base_color_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__base_color_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__metallic_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__normalmap_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__normalmap_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__normalmap_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__base_color_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__base_color_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_albedo.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__base_color_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_albedo.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__metallic_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_metallic.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__normalmap_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__normalmap_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_normal.png"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__normalmap_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Normal.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__roughness_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__roughness_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__pasted__roughness_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture_ncl1_5",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__pasted__roughness_texture_ncl1_6",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__roughness_texture1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:pasted__roughness_texture_ncl1_3",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:pasted__roughness_texture_ncl1_4",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    },
+    {
+      "node": "sala_19:roughness_texture",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_wood_roughness.jpg"
+    },
+    {
+      "node": "sala_19:roughness_texture_ncl1_1",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_Glass_roughness.jpeg"
+    },
+    {
+      "node": "sala_19:roughness_texture_ncl1_2",
+      "path": "C:/Users/49103494802/Downloads/display-case/source/DisplayCase/DisplayCase/Textures/M_fabric_Roughness.jpg"
+    }
+  ],
+  "roots": [
+    "|persp",
+    "|top",
+    "|front",
+    "|side",
+    "|pCylinder1",
+    "|imagePlane1",
+    "|pCylinder2",
+    "|group",
+    "|group1",
+    "|group2",
+    "|group3",
+    "|group4",
+    "|group5",
+    "|group6",
+    "|pCylinder3",
+    "|group7",
+    "|group8",
+    "|group9",
+    "|group10",
+    "|group11",
+    "|group12",
+    "|group13",
+    "|group14",
+    "|group15",
+    "|group16",
+    "|group17",
+    "|group18",
+    "|group19",
+    "|group20",
+    "|group21",
+    "|group22",
+    "|group23",
+    "|pCylinder4",
+    "|group24",
+    "|group25",
+    "|HEAD_LOWPOLY",
+    "|OEIL_GAUCHE_LOWPOLY",
+    "|OEIL_DROIT_LOWPOLY",
+    "|BODY_LOWPOLY",
+    "|PANTALON_LOWPOLY",
+    "|CEINTURE_LOWPOLY",
+    "|MANTEAU_LOWPOLY",
+    "|BOUCLE_CEINTURE_LOWPOLY",
+    "|BRAS_POSE_LOWPOLY",
+    "|BRAS_FLEURS_LOWPOLY",
+    "|FIN_MANCHE_1_LOWPOLY",
+    "|FIN_MANCHE_2_LOWPOLY",
+    "|JAMBE_1_LOWPOLY",
+    "|CHAUSSURE_1_LOWPOLY",
+    "|JAMBE_2_LOWPOLY",
+    "|CHAUSSURE_2_LOWPOLY",
+    "|group26",
+    "|pCube2",
+    "|group27",
+    "|group28",
+    "|group29",
+    "|group30",
+    "|group31",
+    "|nurbsCube1",
+    "|nurbsCube2",
+    "|group32",
+    "|pCube3",
+    "|group33",
+    "|group34",
+    "|group35",
+    "|group36",
+    "|group37",
+    "|group38",
+    "|group39",
+    "|group40",
+    "|group41",
+    "|group42",
+    "|group43",
+    "|group44",
+    "|pCube6",
+    "|group45",
+    "|group46",
+    "|group47",
+    "|group48",
+    "|group49",
+    "|group50",
+    "|group51",
+    "|sala_1:imagePlane1",
+    "|group52",
+    "|group53",
+    "|group54",
+    "|group55",
+    "|group56",
+    "|group57",
+    "|group58",
+    "|group59",
+    "|group60",
+    "|group61",
+    "|group62",
+    "|group63",
+    "|group64",
+    "|group65",
+    "|group66",
+    "|group67",
+    "|group68",
+    "|group69",
+    "|group70",
+    "|group71",
+    "|group72",
+    "|group73",
+    "|group74",
+    "|group75",
+    "|group76",
+    "|group77",
+    "|group78",
+    "|group79",
+    "|group80",
+    "|group81",
+    "|group82",
+    "|group83",
+    "|group84",
+    "|group85",
+    "|group86",
+    "|group87",
+    "|group88",
+    "|group89",
+    "|group90",
+    "|espelho:Espelho",
+    "|Corredor_da_sala_de_revolução:imagePlane1",
+    "|Corredor_da_sala_de_revolução:transform8",
+    "|Corredor_da_sala_de_revolução:transform9",
+    "|Corredor_da_sala_de_revolução:transform10",
+    "|Corredor_da_sala_de_revolução:transform11",
+    "|Corredor_da_sala_de_revolução:transform12",
+    "|Corredor_da_sala_de_revolução:WinchesterFBXASC032ModelFBXASC0321895FBXASC032BayonetFBXASC0321",
+    "|Corredor_da_sala_de_revolução:CylinderFBXASC046001",
+    "|group91",
+    "|group92",
+    "|group93",
+    "|group94",
+    "|colar:colar:transform1",
+    "|colar:colar:transform2",
+    "|group95",
+    "|group96",
+    "|group97",
+    "|group98",
+    "|DoorFBXASC046002",
+    "|DoorFBXASC046003",
+    "|DoorFBXASC046004"
+  ],
+  "meshes": [
+    {
+      "name": "|BODY_LOWPOLY",
+      "bounds": [
+        -1084.7317845688278,
+        -38.20026370953315,
+        -1057.1003917461323,
+        -1043.2974891199667,
+        4.041244818803126,
+        -1020.0404740139713
+      ],
+      "faces": 1866,
+      "visible": true
+    },
+    {
+      "name": "|BOUCLE_CEINTURE_LOWPOLY",
+      "bounds": [
+        -1067.6963850223203,
+        -31.535278920526196,
+        -1025.2635003089308,
+        -1063.8331059284742,
+        -29.766427988930243,
+        -1023.2374169025887
+      ],
+      "faces": 118,
+      "visible": true
+    },
+    {
+      "name": "|BRAS_FLEURS_LOWPOLY",
+      "bounds": [
+        -1089.5874562555618,
+        -14.672391476834324,
+        -1046.2127771363594,
+        -1077.9103734912064,
+        -2.5315124432196123,
+        -1027.5318121703456
+      ],
+      "faces": 2112,
+      "visible": true
+    },
+    {
+      "name": "|BRAS_POSE_LOWPOLY",
+      "bounds": [
+        -1053.3353733979707,
+        -17.090262100331536,
+        -1042.8713792749832,
+        -1042.8316533821965,
+        -2.4757597820484243,
+        -1028.2925666856233
+      ],
+      "faces": 2088,
+      "visible": true
+    },
+    {
+      "name": "|CEINTURE_LOWPOLY",
+      "bounds": [
+        -1083.4782671733722,
+        -31.09962113150153,
+        -1056.902743495053,
+        -1044.355396784988,
+        -29.93393668621225,
+        -1021.7587065522322
+      ],
+      "faces": 492,
+      "visible": true
+    },
+    {
+      "name": "|CHAUSSURE_1_LOWPOLY",
+      "bounds": [
+        -1058.0248455838532,
+        -51.65378981762977,
+        -1040.1456015299914,
+        -1054.4644922478637,
+        -48.63466570870716,
+        -1030.526875678663
+      ],
+      "faces": 966,
+      "visible": true
+    },
+    {
+      "name": "|CHAUSSURE_2_LOWPOLY",
+      "bounds": [
+        -1074.0617901717244,
+        -51.65384963005962,
+        -1041.950124348384,
+        -1070.5093339205384,
+        -48.63125640020588,
+        -1032.330105139998
+      ],
+      "faces": 966,
+      "visible": true
+    },
+    {
+      "name": "|Corredor_da_sala_de_revolução:CylinderFBXASC046001",
+      "bounds": [
+        10.293920078857193,
+        -24.373652818337046,
+        366.4842012478858,
+        40.14902190661054,
+        -17.833564949679698,
+        388.6886918400045
+      ],
+      "faces": 260,
+      "visible": true
+    },
+    {
+      "name": "|Corredor_da_sala_de_revolução:WinchesterFBXASC032ModelFBXASC0321895FBXASC032BayonetFBXASC0321",
+      "bounds": [
+        417.8887602843069,
+        -5.094633806140714,
+        145.91849160631563,
+        477.85755525324834,
+        1.632233332628954,
+        191.25363700040842
+      ],
+      "faces": 612,
+      "visible": true
+    },
+    {
+      "name": "|DoorFBXASC046002",
+      "bounds": [
+        186.60751454244618,
+        -44.58471374700666,
+        -1287.8665886439678,
+        266.6127782707433,
+        155.41739168612725,
+        -1271.0287032641766
+      ],
+      "faces": 692,
+      "visible": true
+    },
+    {
+      "name": "|DoorFBXASC046003",
+      "bounds": [
+        -880.1949489264078,
+        -47.76349483257112,
+        -139.77401053888232,
+        -863.351799796444,
+        152.23694825076242,
+        -59.774010538882266
+      ],
+      "faces": 692,
+      "visible": true
+    },
+    {
+      "name": "|DoorFBXASC046004",
+      "bounds": [
+        -881.1846522113352,
+        -47.7635208803546,
+        -38.34980159191468,
+        -862.3620965115166,
+        152.2369742985459,
+        42.043281830160176
+      ],
+      "faces": 692,
+      "visible": true
+    },
+    {
+      "name": "|FIN_MANCHE_1_LOWPOLY",
+      "bounds": [
+        -1049.4840073827825,
+        -11.638007223310073,
+        -1033.7733588117871,
+        -1047.112303003223,
+        -9.365189717182622,
+        -1031.2542878987476
+      ],
+      "faces": 219,
+      "visible": true
+    },
+    {
+      "name": "|FIN_MANCHE_2_LOWPOLY",
+      "bounds": [
+        -1089.1356936984378,
+        -9.620770223666755,
+        -1033.1738324554904,
+        -1087.162906454335,
+        -7.344416806061512,
+        -1030.7226361491528
+      ],
+      "faces": 270,
+      "visible": true
+    },
+    {
+      "name": "|HEAD_LOWPOLY",
+      "bounds": [
+        -1073.9712272845268,
+        -6.730013557934239,
+        -1040.0189749203973,
+        -1055.4247303379484,
+        7.015566177930337,
+        -1024.7953221965847
+      ],
+      "faces": 2173,
+      "visible": true
+    },
+    {
+      "name": "|JAMBE_1_LOWPOLY",
+      "bounds": [
+        -1058.8402953303214,
+        -48.91933299982592,
+        -1040.4751711044821,
+        -1054.4715403731002,
+        -35.885303362209285,
+        -1032.715253903014
+      ],
+      "faces": 1021,
+      "visible": true
+    },
+    {
+      "name": "|JAMBE_2_LOWPOLY",
+      "bounds": [
+        -1073.7878414232368,
+        -48.919185462498966,
+        -1042.1627875014892,
+        -1069.4112742498148,
+        -35.89494911339596,
+        -1034.388633084696
+      ],
+      "faces": 1002,
+      "visible": true
+    },
+    {
+      "name": "|MANTEAU_LOWPOLY",
+      "bounds": [
+        -1085.9098736933377,
+        -33.362271521428816,
+        -1058.3637965121488,
+        -1041.3346168557605,
+        5.57428200588711,
+        -1025.4814915431823
+      ],
+      "faces": 2798,
+      "visible": true
+    },
+    {
+      "name": "|OEIL_DROIT_LOWPOLY",
+      "bounds": [
+        -1068.7983399961136,
+        1.2783919564724642,
+        -1033.2046578813647,
+        -1064.7518876004665,
+        4.942123936396655,
+        -1029.15507715282
+      ],
+      "faces": 444,
+      "visible": true
+    },
+    {
+      "name": "|OEIL_GAUCHE_LOWPOLY",
+      "bounds": [
+        -1064.5260627143612,
+        1.1949574174173003,
+        -1032.6839261077123,
+        -1060.714153153864,
+        4.649454489819734,
+        -1028.8731419113685
+      ],
+      "faces": 448,
+      "visible": true
+    },
+    {
+      "name": "|PANTALON_LOWPOLY",
+      "bounds": [
+        -1083.3764949149192,
+        -38.525495790574176,
+        -1056.729979060553,
+        -1044.48815061261,
+        -29.271605738048528,
+        -1021.7747499106385
+      ],
+      "faces": 1166,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pCube1",
+      "bounds": [
+        -1575.2197915456836,
+        -15.736504715973012,
+        -997.6349578804109,
+        -1574.7290072435137,
+        -15.38435768061969,
+        -996.0633346346611
+      ],
+      "faces": 98,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Pingente|colar:colar:pCylinder2",
+      "bounds": [
+        -1574.3019338113108,
+        -15.745160541654165,
+        -998.6461085348495,
+        -1569.6719681392906,
+        -15.36701539264292,
+        -994.7416440223734
+      ],
+      "faces": 420,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic1",
+      "bounds": [
+        -1570.1035160015504,
+        -15.507387586815192,
+        -996.6865601655668,
+        -1569.891161850779,
+        -15.334217633622172,
+        -996.4960992912634
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic2",
+      "bounds": [
+        -1570.654800239831,
+        -15.50005125455364,
+        -997.9795131631009,
+        -1570.4424460890598,
+        -15.32688130136062,
+        -997.7890522887975
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic3",
+      "bounds": [
+        -1570.7919045351277,
+        -15.50005125455364,
+        -995.4850153689578,
+        -1570.5795503843565,
+        -15.32688130136062,
+        -995.2945544946543
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic4",
+      "bounds": [
+        -1571.8780865990625,
+        -15.485359648519125,
+        -998.3982932918882,
+        -1571.6657324482912,
+        -15.312189695326106,
+        -998.2078324175848
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic5",
+      "bounds": [
+        -1572.0571258743291,
+        -15.485359648519125,
+        -995.1408236681158,
+        -1571.8447717235579,
+        -15.312189695326106,
+        -994.9503627938124
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic6",
+      "bounds": [
+        -1573.3545922572737,
+        -15.469838112326737,
+        -995.4908986730153,
+        -1573.1422381065024,
+        -15.296668159133718,
+        -995.3004377987119
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic7",
+      "bounds": [
+        -1573.3424705193577,
+        -15.468267094381158,
+        -998.1361981768868,
+        -1573.1301163685864,
+        -15.295097141188139,
+        -997.9457373025833
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pPlatonic8",
+      "bounds": [
+        -1574.0458035670692,
+        -15.46074464463332,
+        -996.9500095888028,
+        -1573.833449416298,
+        -15.2875746914403,
+        -996.7595487144994
+      ],
+      "faces": 20,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pTorus1",
+      "bounds": [
+        -1574.759450828631,
+        -15.795505981602696,
+        -997.1929833177409,
+        -1574.068619218087,
+        -15.447984761945426,
+        -996.5146401555143
+      ],
+      "faces": 48,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pTorus2",
+      "bounds": [
+        -1575.0164492246527,
+        -15.877269243087936,
+        -997.0580730045913,
+        -1574.4036711686897,
+        -15.2281011735874,
+        -996.7083399891435
+      ],
+      "faces": 768,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Corrente_e_pedrinhas|colar:colar:pTorus3",
+      "bounds": [
+        -1596.0269163562825,
+        -15.902064659517396,
+        -1002.8897155519803,
+        -1574.4328285649904,
+        -15.026722595201722,
+        -991.7203329431787
+      ],
+      "faces": 400,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Pingente|colar:colar:pasted__pCylinder2",
+      "bounds": [
+        -1573.8250683483732,
+        -15.837965772089515,
+        -998.2427379440363,
+        -1570.1499248213295,
+        -15.366386631148576,
+        -995.1450721293706
+      ],
+      "faces": 420,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Pingente|colar:colar:pasted__pCylinder3",
+      "bounds": [
+        -1573.8232845940918,
+        -15.681496863422852,
+        -998.2437864536681,
+        -1570.1486125933548,
+        -15.260661835002034,
+        -995.1438531085536
+      ],
+      "faces": 473,
+      "visible": true
+    },
+    {
+      "name": "|group95|colar:Ampulheta|colar:colar:typeMesh2",
+      "bounds": [
+        -1572.5800173790594,
+        -15.632102858035188,
+        -997.2430080646461,
+        -1571.104193938868,
+        -15.333280020271692,
+        -996.1698460943675
+      ],
+      "faces": 1038,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group12|espelho:pCone1",
+      "bounds": [
+        369.571447461338,
+        -1.5151577829051333,
+        874.2824515064034,
+        371.0188999114137,
+        0.10453250070733189,
+        876.0324937680311
+      ],
+      "faces": 8,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group11|espelho:pCone1",
+      "bounds": [
+        347.82021571652,
+        -23.1409157709466,
+        858.4882356783074,
+        349.9344839981358,
+        -21.74916218223567,
+        860.6119866633029
+      ],
+      "faces": 8,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group10|espelho:pCone1",
+      "bounds": [
+        357.9155938984431,
+        -13.692573390398259,
+        865.8823254323606,
+        358.9733296242583,
+        -12.508974019808635,
+        867.1611802070956
+      ],
+      "faces": 8,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group12|espelho:pCube1",
+      "bounds": [
+        369.20434707218055,
+        -2.1569019582540894,
+        874.0260545935373,
+        371.95282967495734,
+        -0.10799993903126182,
+        876.6952643803467
+      ],
+      "faces": 80,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group11|espelho:pCube1",
+      "bounds": [
+        348.0026901504426,
+        -24.297963677982246,
+        858.417082969438,
+        350.38562394159237,
+        -21.52775878860972,
+        861.1282623102398
+      ],
+      "faces": 80,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group10|espelho:pCube1",
+      "bounds": [
+        357.6473340428097,
+        -14.161531471708289,
+        865.6949615854488,
+        359.65580535007024,
+        -12.664283167193055,
+        867.645503773509
+      ],
+      "faces": 80,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group13|espelho:pCylinder4",
+      "bounds": [
+        346.08623110150154,
+        -25.9620804913229,
+        857.0809791971319,
+        359.94295961391043,
+        -12.808648535576047,
+        867.9939484896416
+      ],
+      "faces": 30,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:pDisc2",
+      "bounds": [
+        355.8892164405429,
+        -12.972655830765941,
+        862.3443226612985,
+        373.4347836852761,
+        -2.2153628459453834,
+        879.7164189169469
+      ],
+      "faces": 48,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:pDisc3",
+      "bounds": [
+        355.67040626885495,
+        -13.808809286440454,
+        862.1756014895078,
+        374.3861079700137,
+        -2.2242984643188746,
+        880.4903920051141
+      ],
+      "faces": 48,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group13|espelho:pTorus4",
+      "bounds": [
+        354.25468925776545,
+        -14.422205403008133,
+        860.8758513350708,
+        375.0580211068734,
+        -1.1109407044199662,
+        881.1795772414131
+      ],
+      "faces": 225,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:group13|espelho:pTorus6",
+      "bounds": [
+        368.55615463361045,
+        -2.675053571477164,
+        873.2692619887266,
+        372.9084109854576,
+        0.14770186481935052,
+        877.6362264608998
+      ],
+      "faces": 225,
+      "visible": true
+    },
+    {
+      "name": "|espelho:Espelho|espelho:pTorus8",
+      "bounds": [
+        353.7164476156965,
+        -14.019500653474646,
+        860.2363181524355,
+        375.3175800374958,
+        -0.8169076317269998,
+        881.6746694635941
+      ],
+      "faces": 72,
+      "visible": true
+    },
+    {
+      "name": "|pCube2",
+      "bounds": [
+        532.5833158057669,
+        -34.985882509107455,
+        608.7454799537007,
+        537.363492239398,
+        6.015687291977194,
+        670.2433000221102
+      ],
+      "faces": 88,
+      "visible": true
+    },
+    {
+      "name": "|pCube3",
+      "bounds": [
+        88.39762736388204,
+        15.50974453824254,
+        -139.5874921446386,
+        101.61423604364299,
+        23.339087341249925,
+        -126.37088346487764
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|pCube6",
+      "bounds": [
+        366.6794159313836,
+        -85.8478553261763,
+        -1299.4548823388104,
+        371.2313180044903,
+        284.77971222906194,
+        -90.7437866515279
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|pCylinder1",
+      "bounds": [
+        146.25185676823338,
+        -62.55860824812227,
+        537.4772995406023,
+        286.3381821097067,
+        316.8758596261104,
+        677.5636499314596
+      ],
+      "faces": 44,
+      "visible": true
+    },
+    {
+      "name": "|pCylinder2",
+      "bounds": [
+        -138.86438921605816,
+        -92.13600199926273,
+        234.22169665239363,
+        587.1905126752223,
+        145.46924807227262,
+        975.772025362104
+      ],
+      "faces": 17,
+      "visible": true
+    },
+    {
+      "name": "|pCylinder3",
+      "bounds": [
+        -466.5904582865796,
+        -145.48541059777938,
+        -106.60414622060728,
+        914.4366489533786,
+        352.0763977052213,
+        1336.6050629688084
+      ],
+      "faces": 32,
+      "visible": true
+    },
+    {
+      "name": "|pCylinder4",
+      "bounds": [
+        -125.8228790882793,
+        -71.80986819283031,
+        -137.80285883263556,
+        125.8228490897744,
+        -61.42357058956825,
+        137.80280955051634
+      ],
+      "faces": 60,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__BODY_LOWPOLY",
+      "bounds": [
+        -1465.512665121381,
+        -38.20026370953315,
+        -871.3521516486934,
+        -1427.3391128974445,
+        4.041244818803126,
+        -838.1090064879432
+      ],
+      "faces": 1866,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__BODY_LOWPOLY",
+      "bounds": [
+        39.61783578786387,
+        -34.606570963923005,
+        627.8081655232536,
+        80.5282767572832,
+        16.379606328368848,
+        674.5643595989064
+      ],
+      "faces": 1866,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__BOUCLE_CEINTURE_LOWPOLY",
+      "bounds": [
+        -1448.0598329118473,
+        -31.535278920526196,
+        -869.9772774753834,
+        -1444.3453007612518,
+        -29.766427988930243,
+        -868.3334678779739
+      ],
+      "faces": 118,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__BOUCLE_CEINTURE_LOWPOLY",
+      "bounds": [
+        76.4539599718396,
+        -26.561827583729126,
+        648.696593949144,
+        78.5151617693987,
+        -24.42679618111034,
+        653.2129546498734
+      ],
+      "faces": 118,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__BRAS_FLEURS_LOWPOLY",
+      "bounds": [
+        -1431.9141924694827,
+        -14.672391476834324,
+        -867.3883809688954,
+        -1422.0508763320563,
+        -2.5315124432196123,
+        -849.6309156488443
+      ],
+      "faces": 2112,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__BRAS_FLEURS_LOWPOLY",
+      "bounds": [
+        54.491461514283486,
+        -6.208052379718929,
+        668.3773003263412,
+        76.12408823388688,
+        8.446183050270566,
+        680.6502034949287
+      ],
+      "faces": 2112,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__BRAS_POSE_LOWPOLY",
+      "bounds": [
+        -1467.1409119897405,
+        -17.090262100331536,
+        -862.8681176566336,
+        -1458.0269823721044,
+        -2.4757597820484243,
+        -849.1611084036383
+      ],
+      "faces": 2088,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__BRAS_POSE_LOWPOLY",
+      "bounds": [
+        52.696306633932906,
+        -9.126460944525657,
+        626.0047740740534,
+        69.42597938227563,
+        8.513477405184155,
+        637.2886470737182
+      ],
+      "faces": 2088,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__CEINTURE_LOWPOLY",
+      "bounds": [
+        -1464.4563885497146,
+        -31.09962113150153,
+        -869.7356956891986,
+        -1428.428820495084,
+        -29.93393668621225,
+        -838.1927125958424
+      ],
+      "faces": 492,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__CEINTURE_LOWPOLY",
+      "bounds": [
+        39.740785484781654,
+        -26.03598165530829,
+        629.1270811640346,
+        78.55487834928277,
+        -24.6289818613848,
+        673.2583367154225
+      ],
+      "faces": 492,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__CHAUSSURE_1_LOWPOLY",
+      "bounds": [
+        -1455.7853216993235,
+        -51.65378981762977,
+        -861.8282970186721,
+        -1453.2041627270949,
+        -48.63466570870716,
+        -852.418682760791
+      ],
+      "faces": 966,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__CHAUSSURE_1_LOWPOLY",
+      "bounds": [
+        56.9761107192029,
+        -50.84519243488088,
+        639.7122263339076,
+        68.3837593969245,
+        -47.20106128407931,
+        643.0236948818117
+      ],
+      "faces": 966,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__CHAUSSURE_2_LOWPOLY",
+      "bounds": [
+        -1439.639504725359,
+        -51.65384963005962,
+        -861.7348973227623,
+        -1437.0665292226379,
+        -48.63125640020588,
+        -852.3231078908514
+      ],
+      "faces": 966,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__CHAUSSURE_2_LOWPOLY",
+      "bounds": [
+        57.42143771402666,
+        -50.84526462944161,
+        659.1956772495362,
+        68.83153956902206,
+        -47.19694619411811,
+        662.497317215448
+      ],
+      "faces": 966,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera1",
+      "bounds": [
+        -417.44830314149834,
+        109.60679718857838,
+        -879.4026199716061,
+        -397.1534771115606,
+        147.97238022295346,
+        -839.7312060412107
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera2",
+      "bounds": [
+        -1719.9526506490165,
+        167.6234524779589,
+        -609.1729558336868,
+        -1681.3724820241812,
+        201.9431880682337,
+        -575.5623199257893
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera3",
+      "bounds": [
+        -680.4962963389228,
+        181.591988680456,
+        -1470.7643502591663,
+        -642.76547091011,
+        215.98258284208228,
+        -1434.562828549983
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera4",
+      "bounds": [
+        -903.0168611689476,
+        163.9111387303576,
+        -457.57316520259286,
+        -864.196148827334,
+        202.60217633988714,
+        -439.0859749001824
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera5",
+      "bounds": [
+        -1297.078171464446,
+        165.12044746355025,
+        225.85063631321057,
+        -1256.4322858524017,
+        202.60637956074373,
+        260.42895580453035
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera6",
+      "bounds": [
+        615.1639737185308,
+        165.32590365249172,
+        23.643058360287682,
+        653.9249941817857,
+        202.5780338706918,
+        61.61850172662362
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera7",
+      "bounds": [
+        426.54511751029327,
+        162.2090576336143,
+        1256.7187692108319,
+        457.9754459843821,
+        203.29309810257323,
+        1298.1451257954718
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group96|pasted__Holder|pasted__Camera",
+      "bounds": [
+        335.0495111270844,
+        177.0916720872681,
+        -997.2538845682964,
+        375.76632795503986,
+        215.40040324167632,
+        -972.9399315887134
+      ],
+      "faces": 652,
+      "visible": true
+    },
+    {
+      "name": "|group21|pasted__Cube1",
+      "bounds": [
+        618.945320150951,
+        -47.163453497938235,
+        1122.5147636861973,
+        688.9355288366046,
+        1.7534128008242327,
+        1169.4793149154964
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group21|pasted__Cube",
+      "bounds": [
+        338.3506174323919,
+        -47.163453497938235,
+        1070.6528541083474,
+        408.3408261180455,
+        1.7534128008242327,
+        1117.6174053376465
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group20|pasted__Cube",
+      "bounds": [
+        -289.64466898870876,
+        -49.39558822171336,
+        1031.5840308527104,
+        -218.98739859193083,
+        -9.241041281274182,
+        1095.3929738777092
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group18|pasted__Cube",
+      "bounds": [
+        -0.028954287897179437,
+        -49.72628605335693,
+        354.82557911646546,
+        50.318946032803325,
+        -13.83455528692598,
+        399.01612068533865
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group74|pasted__DisplayCase",
+      "bounds": [
+        333.1044787118118,
+        -47.71781059459568,
+        840.485775597416,
+        381.21260703286447,
+        7.775977163900052,
+        888.5939061502356
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__FIN_MANCHE_1_LOWPOLY",
+      "bounds": [
+        -1463.7664511228093,
+        -11.638007223310073,
+        -860.2422097014244,
+        -1461.6246036874734,
+        -9.365189717182622,
+        -857.9342638985945
+      ],
+      "faces": 219,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__FIN_MANCHE_1_LOWPOLY",
+      "bounds": [
+        63.35084030654587,
+        -2.5455019899916493,
+        630.0890117710223,
+        66.1804506550776,
+        0.1978251391212531,
+        632.7216870520685
+      ],
+      "faces": 219,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__FIN_MANCHE_2_LOWPOLY",
+      "bounds": [
+        -1423.9999900875973,
+        -9.620770223666755,
+        -865.013220831584,
+        -1422.2570548870374,
+        -7.344416806061512,
+        -862.7310657528388
+      ],
+      "faces": 270,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__FIN_MANCHE_2_LOWPOLY",
+      "bounds": [
+        70.51648237100756,
+        -0.11066462533193544,
+        677.9020519923548,
+        73.30661979560855,
+        2.636930405562353,
+        680.0528616216144
+      ],
+      "faces": 270,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__HEAD_LOWPOLY",
+      "bounds": [
+        -1455.0168891912726,
+        -6.730013557934239,
+        -867.6765764085376,
+        -1437.7816691174899,
+        7.015566177930337,
+        -854.1865689539685
+      ],
+      "faces": 2173,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__HEAD_LOWPOLY",
+      "bounds": [
+        59.23662334198351,
+        3.3785249657320744,
+        640.4638068417146,
+        75.87453768297756,
+        19.969659842650465,
+        661.5422446570776
+      ],
+      "faces": 2173,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__JAMBE_1_LOWPOLY",
+      "bounds": [
+        -1455.7556576318,
+        -48.91933299982592,
+        -859.6294869919622,
+        -1452.1492262763663,
+        -35.885303362209285,
+        -852.2008410578431
+      ],
+      "faces": 1021,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__JAMBE_1_LOWPOLY",
+      "bounds": [
+        56.721456062641394,
+        -47.544659263411916,
+        639.81068028157,
+        65.76034918292495,
+        -31.812376750567616,
+        644.3177523047939
+      ],
+      "faces": 1021,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__JAMBE_2_LOWPOLY",
+      "bounds": [
+        -1440.7212863301138,
+        -48.919185462498966,
+        -859.5482757129934,
+        -1437.1084451563547,
+        -35.89494911339596,
+        -852.1059782765626
+      ],
+      "faces": 1002,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__JAMBE_2_LOWPOLY",
+      "bounds": [
+        57.12914514019339,
+        -47.54448118349546,
+        657.9528090848033,
+        66.18464432971199,
+        -31.82401932672682,
+        662.4679010511846
+      ],
+      "faces": 1002,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__MANTEAU_LOWPOLY",
+      "bounds": [
+        -1467.3741587179645,
+        -33.362271521428816,
+        -865.6792297274388,
+        -1425.5477758916754,
+        5.57428200588711,
+        -837.0320957489118
+      ],
+      "faces": 2798,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__MANTEAU_LOWPOLY",
+      "bounds": [
+        38.279239652055075,
+        -28.76703691234102,
+        625.727424535156,
+        73.72065312250906,
+        18.230006764799924,
+        676.7948570953686
+      ],
+      "faces": 2798,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__OEIL_DROIT_LOWPOLY",
+      "bounds": [
+        -1446.304469221074,
+        1.2783919564724642,
+        -864.214375641085,
+        -1442.6232094476018,
+        4.942123936396655,
+        -860.5295898907506
+      ],
+      "faces": 444,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__OEIL_DROIT_LOWPOLY",
+      "bounds": [
+        67.0991024705488,
+        13.044798676392805,
+        651.0286662569112,
+        71.62223929958944,
+        17.46698185090103,
+        655.5476225000629
+      ],
+      "faces": 444,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__OEIL_GAUCHE_LOWPOLY",
+      "bounds": [
+        -1450.372144047857,
+        1.1949574174173003,
+        -864.0644404981272,
+        -1446.9038171862417,
+        4.649454489819734,
+        -860.5973820462675
+      ],
+      "faces": 448,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__OEIL_GAUCHE_LOWPOLY",
+      "bounds": [
+        67.03817749962671,
+        12.944091851547437,
+        646.124664567613,
+        71.29414642763905,
+        17.11372514177574,
+        650.3821373897614
+      ],
+      "faces": 448,
+      "visible": true
+    },
+    {
+      "name": "|group84|pasted__PANTALON_LOWPOLY",
+      "bounds": [
+        -1464.340112518628,
+        -38.525495790574176,
+        -869.7318478015105,
+        -1428.5308910086803,
+        -29.271605738048528,
+        -838.3556816844844
+      ],
+      "faces": 1166,
+      "visible": true
+    },
+    {
+      "name": "|group26|pasted__PANTALON_LOWPOLY",
+      "bounds": [
+        39.93994987121393,
+        -34.99913129433771,
+        629.2663625194889,
+        78.54818960819259,
+        -23.829537799708035,
+        673.13066874371
+      ],
+      "faces": 1166,
+      "visible": true
+    },
+    {
+      "name": "|group28|pasted__pCube2",
+      "bounds": [
+        512.2029324423971,
+        -34.985882509107455,
+        670.9041209777191,
+        532.5114152965816,
+        6.015687291977194,
+        729.9193298515931
+      ],
+      "faces": 88,
+      "visible": true
+    },
+    {
+      "name": "|group27|pasted__pCube2",
+      "bounds": [
+        529.4069791936863,
+        -34.985882509107455,
+        546.9593039015274,
+        536.5012797837225,
+        6.015687291977194,
+        608.3486222131639
+      ],
+      "faces": 88,
+      "visible": true
+    },
+    {
+      "name": "|group90|pasted__group88|pasted__pasted__group87|pasted__pasted__pasted__group85|pasted__pasted__pasted__pasted__group52|sala_24:group4|pasted__pCube3",
+      "bounds": [
+        98.7774835753733,
+        150.2102454870627,
+        -1324.1065247627516,
+        320.655904514009,
+        370.0461598749556,
+        -1282.0142237881687
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group45|pasted__pCube6",
+      "bounds": [
+        -0.12651780672801705,
+        -85.84785532617633,
+        -852.0506273291288,
+        4.425384266378657,
+        284.7797122290619,
+        -33.811500090192226
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group25|pasted__group20|pasted__pasted__Cube",
+      "bounds": [
+        720.5811356870232,
+        -46.241138867098584,
+        164.6800119441723,
+        784.012373052828,
+        -2.548582852322415,
+        249.17100586555057
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group24|pasted__group21|pasted__pasted__Cube",
+      "bounds": [
+        406.0153665935225,
+        -40.16943471441896,
+        140.26663398694396,
+        487.60363122729547,
+        10.825870095953853,
+        206.92384397969937
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group22|pasted__group21|pasted__pasted__Cube",
+      "bounds": [
+        867.8847653268249,
+        -54.80952792324226,
+        526.2450153737536,
+        903.216223114153,
+        -6.449670762569568,
+        592.9396676656642
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group19|pasted__group18|pasted__pasted__Cube",
+      "bounds": [
+        -22.24916430589579,
+        -43.34430000312311,
+        791.5468569840832,
+        32.95456266667563,
+        3.170713722066754,
+        857.5062649273654
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase1",
+      "bounds": [
+        -920.6960662078908,
+        -54.376522858302295,
+        -1032.9992369675645,
+        -851.8696942914839,
+        25.33419631224664,
+        -964.1728246512662
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase2",
+      "bounds": [
+        -920.6960662078906,
+        -54.376522858302295,
+        -755.085576868213,
+        -851.8696942914837,
+        25.33419631224664,
+        -686.2591645519149
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase3",
+      "bounds": [
+        -1270.4301284186506,
+        -54.376522858302295,
+        -755.0855768682144,
+        -1201.6037565022436,
+        25.33419631224664,
+        -686.2591645519162
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase4",
+      "bounds": [
+        -1270.788901976904,
+        -54.376522858302295,
+        -1032.9992369675645,
+        -1201.962530060497,
+        25.33419631224664,
+        -964.1728246512662
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase5",
+      "bounds": [
+        -1268.6066216171203,
+        -54.376522858302295,
+        -1299.588737449372,
+        -1199.7802497007133,
+        25.33419631224664,
+        -1230.7623251330738
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase6",
+      "bounds": [
+        -1627.7492448981734,
+        -54.376522858302295,
+        -1299.5887374493711,
+        -1558.9228729817664,
+        25.33419631224664,
+        -1230.7623251330729
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase7",
+      "bounds": [
+        -1625.3325024772998,
+        -54.376522858302295,
+        -1032.9992369675654,
+        -1556.5061305608929,
+        25.33419631224664,
+        -964.1728246512671
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase8",
+      "bounds": [
+        -1640.638358106617,
+        -54.376522858302295,
+        -755.0855768682137,
+        -1571.81198619021,
+        25.33419631224664,
+        -686.2591645519155
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group75|pasted__group74|pasted__pasted__DisplayCase",
+      "bounds": [
+        -920.6960662078906,
+        -54.376522858302295,
+        -1299.5887374493718,
+        -851.8696942914837,
+        25.33419631224664,
+        -1230.7623251330735
+      ],
+      "faces": 107895,
+      "visible": true
+    },
+    {
+      "name": "|group29|pasted__group27|pasted__pasted__pCube2",
+      "bounds": [
+        513.8529705997312,
+        -35.21985919993142,
+        486.78382035396976,
+        531.6917849477287,
+        5.781710601153229,
+        546.4801743753047
+      ],
+      "faces": 88,
+      "visible": true
+    },
+    {
+      "name": "|group46|pasted__group45|pasted__pasted__pCube6",
+      "bounds": [
+        -635.1969796868666,
+        -65.57419415830707,
+        -1283.9387324738398,
+        183.04214755206993,
+        305.05337339693114,
+        -1279.386830400733
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group23|pasted__group22|pasted__pasted__group21|pasted__pasted__pasted__Cube",
+      "bounds": [
+        466.128380372573,
+        -65.48749998040665,
+        -41.46585984514684,
+        544.0619156738476,
+        -10.977327204781453,
+        10.360249549895784
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group30|pasted__group29|pasted__pasted__group27|pasted__pasted__pasted__pCube2",
+      "bounds": [
+        484.4407020005492,
+        -35.180908216440486,
+        430.190340507833,
+        513.5829340231026,
+        5.820661584644164,
+        485.76034903852076
+      ],
+      "faces": 88,
+      "visible": true
+    },
+    {
+      "name": "|group48|pasted__group46|pasted__pasted__group45|pasted__pasted__pasted__pCube6",
+      "bounds": [
+        -632.441399211576,
+        -65.57419415830661,
+        -849.410327911227,
+        -1.7191949193365872,
+        305.0533733969316,
+        -844.8584258381203
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group47|pasted__group46|pasted__pasted__group45|pasted__pasted__pasted__pCube6",
+      "bounds": [
+        267.4686950423538,
+        -65.57419415830651,
+        -1279.4791160614357,
+        374.0466181354312,
+        305.0533733969317,
+        -1274.927213988329
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group33|pasted__group23|pasted__pasted__group22|pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__Cube1",
+      "bounds": [
+        337.34226242618985,
+        -49.42033709129848,
+        -756.4022289302061,
+        362.78766483110365,
+        -10.760866161456647,
+        -698.9156102029099
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group33|pasted__group23|pasted__pasted__group22|pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__Cube2",
+      "bounds": [
+        336.46080787188015,
+        -49.42033709129848,
+        -1026.8816740071136,
+        361.90621027679396,
+        -10.760866161456647,
+        -969.3950552798173
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group33|pasted__group23|pasted__pasted__group22|pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__Cube3",
+      "bounds": [
+        3.6809130582599323,
+        -49.42033709129848,
+        -515.9748628179756,
+        29.12631546317373,
+        -10.760866161456647,
+        -458.4882440906793
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group33|pasted__group23|pasted__pasted__group22|pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__Cube4",
+      "bounds": [
+        77.81920024965068,
+        -49.42033709129848,
+        -847.4237588378008,
+        103.26460265456447,
+        -10.760866161456647,
+        -789.9371401105046
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group33|pasted__group23|pasted__pasted__group22|pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__Cube",
+      "bounds": [
+        336.19825243643294,
+        -49.42033709129848,
+        -510.7973223587959,
+        361.64365484134674,
+        -10.760866161456647,
+        -453.3107036314996
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group31|pasted__group30|pasted__pasted__group29|pasted__pasted__pasted__group27|pasted__pasted__pasted__pasted__pCube2",
+      "bounds": [
+        481.97712094416414,
+        -35.180908216440166,
+        728.8502295151013,
+        513.7032240211843,
+        5.820661584644483,
+        783.0798301816891
+      ],
+      "faces": 88,
+      "visible": true
+    },
+    {
+      "name": "|group97|pasted__group33|pasted__pasted__group23|pasted__pasted__pasted__group22|pasted__pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__pasted__Cube",
+      "bounds": [
+        336.19825243643294,
+        -49.42033709129848,
+        -281.6531863721206,
+        361.64365484134674,
+        -10.760866161456647,
+        -224.16656764482437
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group89|pasted__group34|pasted__pasted__group33|pasted__pasted__pasted__group23|pasted__pasted__pasted__pasted__group22|pasted__pasted__pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__pasted__pasted__Cube1",
+      "bounds": [
+        -1129.5558617930578,
+        -48.78835320079102,
+        57.70445651351667,
+        -1046.3217294120172,
+        20.248297450777258,
+        260.5897197212777
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group89|pasted__group34|pasted__pasted__group33|pasted__pasted__pasted__group23|pasted__pasted__pasted__pasted__group22|pasted__pasted__pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__pasted__pasted__Cube",
+      "bounds": [
+        -1129.5558617930578,
+        -48.788353200791015,
+        -380.7384490505661,
+        -1046.3217294120172,
+        20.248297450777265,
+        -177.8531858428051
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group49|pasted__group38|pasted__pasted__group36|pasted__pasted__pasted__group34|pasted__pasted__pasted__pasted__group33|pasted__pasted__pasted__pasted__pasted__group23|pasted__pasted__pasted__pasted__pasted__pasted__group22|pasted__pasted__pasted__pasted__pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__Cube",
+      "bounds": [
+        -160.29458125919032,
+        -41.553848482344094,
+        -881.4808745561708,
+        -107.91102197763877,
+        -1.8899640875889183,
+        -858.64754634149
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group50|pasted__group49|pasted__pasted__group38|pasted__pasted__pasted__group36|pasted__pasted__pasted__pasted__group34|pasted__pasted__pasted__pasted__pasted__group33|pasted__pasted__pasted__pasted__pasted__pasted__group23|pasted__pasted__pasted__pasted__pasted__pasted__pasted__group22|pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__group21|pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__pasted__Cube",
+      "bounds": [
+        -534.2021241812432,
+        -41.553848482344094,
+        -1269.4130464814534,
+        -481.81856489969164,
+        -1.8899640875889183,
+        -1246.5797182667727
+      ],
+      "faces": 7170,
+      "visible": true
+    },
+    {
+      "name": "|group52|sala_1:group1|sala_1:pasted__pCube1",
+      "bounds": [
+        -869.9890124028265,
+        -50.69922244460972,
+        -581.4447968872543,
+        -642.8083113382892,
+        295.65573364320574,
+        -565.1132888266148
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group52|sala_1:group4|sala_1:pasted__pCube3",
+      "bounds": [
+        -875.692493930773,
+        -47.5226190007177,
+        -583.6252750063868,
+        -862.4048865744014,
+        298.1181864196618,
+        -390.68827624912655
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group52|sala_1:group2|sala_1:pasted__group1|sala_1:pasted__pasted__pCube1",
+      "bounds": [
+        -640.7509492713566,
+        -60.1445311554084,
+        -844.5385849762597,
+        -631.9785940422225,
+        299.06771481644256,
+        -571.754840992802
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group53|pasted__group52|sala_2:group4|sala_2:pasted__pCube3",
+      "bounds": [
+        -1297.5354338558345,
+        -47.5226190007177,
+        -579.7678222540508,
+        -1284.247826499463,
+        298.1181864196618,
+        -203.56433477827426
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group54|pasted__group52|sala_3:group1|sala_3:pasted__pCube1",
+      "bounds": [
+        -1725.3449663529748,
+        -44.33287312744176,
+        -581.8962716637134,
+        -1287.8839862847778,
+        302.02208296037367,
+        -565.564763603074
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group55|pasted__group54|pasted__pasted__group52|sala_4:group1|sala_4:pasted__pCube1",
+      "bounds": [
+        -1729.7176254639983,
+        -50.51847635885679,
+        -994.4137956245087,
+        -1713.3861174033589,
+        295.83647972895864,
+        -569.7959057619788
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group56|pasted__group55|pasted__pasted__group54|pasted__pasted__pasted__group52|sala_5:group1|sala_5:pasted__pCube1",
+      "bounds": [
+        -1731.6298501811614,
+        -49.56380687935831,
+        -1490.9013887884278,
+        -1715.298342120522,
+        296.7911492084571,
+        -988.7365072874433
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group57|pasted__group52|sala_6:group2|sala_6:pasted__group1|sala_6:pasted__pasted__pCube1",
+      "bounds": [
+        -642.1896133182594,
+        -60.1445311554084,
+        -1482.1125576207226,
+        -633.4172580891253,
+        299.06771481644256,
+        -1273.1553731435008
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group59|pasted__group56|pasted__pasted__group55|pasted__pasted__pasted__group54|pasted__pasted__pasted__pasted__group52|sala_7:group1|sala_7:pasted__pCube1",
+      "bounds": [
+        -1697.9673982241766,
+        -50.422449823248314,
+        -1490.8201412305177,
+        -1244.2260112549602,
+        295.9325062645671,
+        -1474.4886331698783
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group60|pasted__group59|pasted__pasted__group56|pasted__pasted__pasted__group55|pasted__pasted__pasted__pasted__group54|pasted__pasted__pasted__pasted__pasted__group52|sala_8:group1|sala_8:pasted__pCube1",
+      "bounds": [
+        -1251.871356799725,
+        -51.23911132743979,
+        -1486.0237609313456,
+        -859.7569569943587,
+        295.11584476037564,
+        -1469.6922528707062
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group61|pasted__group60|pasted__pasted__group59|pasted__pasted__pasted__group56|pasted__pasted__pasted__pasted__group55|pasted__pasted__pasted__pasted__pasted__group54|pasted__pasted__pasted__pasted__pasted__pasted__group52|sala_9:group1|sala_9:pasted__pCube1",
+      "bounds": [
+        -860.4708860669086,
+        -50.963140965158175,
+        -1485.2687383607088,
+        -645.5813318840571,
+        295.39181512265725,
+        -1468.9372303000694
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group85|pasted__group52|sala_20:group4|sala_20:pasted__pCube3",
+      "bounds": [
+        -878.0549342102217,
+        -43.01482645905551,
+        -397.76082106516753,
+        -864.7673268538501,
+        302.625978961324,
+        306.64220812472024
+      ],
+      "faces": 18,
+      "visible": true
+    },
+    {
+      "name": "|group86|pasted__group85|pasted__pasted__group52|sala_21:group4|sala_21:pasted__pCube3",
+      "bounds": [
+        -879.923933953803,
+        -47.1761881819234,
+        296.6671475267057,
+        -418.4776117943652,
+        52.680167037614446,
+        309.9547548830773
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group87|pasted__group85|pasted__pasted__group52|sala_22:group4|sala_22:pasted__pCube3",
+      "bounds": [
+        -1298.643210467571,
+        -47.5226190007177,
+        -204.79271495721883,
+        -1285.3556031111993,
+        298.1181864196618,
+        327.6523399477256
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group88|pasted__group87|pasted__pasted__group85|pasted__pasted__pasted__group52|sala_23:group4|sala_23:pasted__pCube3",
+      "bounds": [
+        -2004.6609500148902,
+        -47.1761881819234,
+        306.11360127754915,
+        -1301.7975206981137,
+        52.680167037614446,
+        319.40120863392076
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group90|pasted__group88|pasted__pasted__group87|pasted__pasted__pasted__group85|pasted__pasted__pasted__pasted__group52|sala_24:group4|sala_24:pasted__pCube3",
+      "bounds": [
+        -867.919116395153,
+        152.54273905493574,
+        -398.7075973664008,
+        -854.6315090387814,
+        372.37865344282864,
+        304.15583195037595
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group91|pasted__group86|pasted__pasted__group85|pasted__pasted__pasted__group52|sala_25:group4|sala_25:pasted__pCube3",
+      "bounds": [
+        -1148.8194110329348,
+        -47.1761881819234,
+        788.5805096380678,
+        -403.3880615059108,
+        52.680167037614446,
+        801.8681169944394
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group92|pasted__group91|pasted__pasted__group86|pasted__pasted__pasted__group85|pasted__pasted__pasted__pasted__group52|sala_26:group4|sala_26:pasted__pCube3",
+      "bounds": [
+        -1898.6763551325118,
+        -47.1761881819234,
+        791.725075912214,
+        -1153.245005605488,
+        52.680167037614446,
+        805.0126832685856
+      ],
+      "faces": 6,
+      "visible": true
+    },
+    {
+      "name": "|group94|pasted__group92|pasted__pasted__group91|pasted__pasted__pasted__group86|pasted__pasted__pasted__pasted__group85|pasted__pasted__pasted__pasted__pasted__group52|sala_28:group4|sala_28:pasted__pCube3",
+      "bounds": [
+        -2802.76809181053,
+        -47.1761881819234,
+        789.1968720541005,
+        -2057.336742283506,
+        52.680167037614446,
+        802.4844794104721
+      ],
+      "faces": 6,
+      "visible": true
+    }
+  ]
+}

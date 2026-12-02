@@ -1,0 +1,48 @@
+Packages/com.unity.inputsystem/InputSystem/Runtime/Actions/InputActionAsset.cs
+Assets/Kevin Iglesias/Human Animations/Animations/Male/Movement/Walk/HumanM@Walk01_Forward.fbx
+Assets/Kevin Iglesias/Human Animations/Animations/Male/Combat/1H/HumanM@Attack1H01_L.fbx
+Packages/com.unity.inputsystem/InputSystem/Editor/Icons/InputSystemUIInputModule@64.png
+Assets/BTMAct2/Prefabs/Act2_TestDocument.prefab
+Assets/Kevin Iglesias/Human Animations/Animations/Male/Movement/Jump/HumanM@Fall01.fbx
+Assets/BTMAct2/Materials/Lab_Interactive.mat
+Packages/com.unity.ugui/Runtime/TMP/TextMeshProUGUI.cs
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader
+Packages/com.unity.ugui/Editor Resources/Gizmos/TMP - Text Component Icon.psd
+Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset
+Packages/com.unity.render-pipelines.universal/Editor/AssetVersion.cs
+Assets/Scripts/NoiseEmitter.cs
+Assets/BTMAct2/Materials/Lab_Wall.mat
+Packages/com.unity.inputsystem/InputSystem/Runtime/Actions/InputActionReference.cs
+Assets/BTMAct2/Prefabs/Act2_PlayerRig.prefab
+Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Image.cs
+Assets/Kevin Iglesias/Human Animations/Models/HumanM_Model.fbx
+Assets/BTMAct2/Prefabs/Act2_TestThrowable.prefab
+Assets/Kevin Iglesias/Human Animations/Models/Avatar Masks/Human Body Full Mask.mask
+Assets/Scripts/CameraController.cs
+Assets/Kevin Iglesias/Human Animations/Unity Demo Scenes/Human Melee Animations/Materials/HumanMeleeAnimations_Dummy-PlayerBlue.mat
+Assets/Kevin Iglesias/Human Animations/Unity Demo Scenes/Human Basic Motions/Textures/HumanBasicMotions.png
+Assets/Scripts/PlayerPickup.cs
+Assets/Kevin Iglesias/Human Animations/Unity Demo Scenes/Human Melee Animations/Shaders/HumanMeleeAnimationsScene.shader
+Packages/com.unity.render-pipelines.universal/Runtime/UniversalAdditionalCameraData.cs
+Assets/BTMAct2/Materials/Lab_Floor.mat
+Assets/Scripts/PlayerInteraction.cs
+Assets/Player Animator.controller
+Assets/Kevin Iglesias/Human Animations/Animations/Male/Movement/Run/HumanM@Run01_Forward.fbx
+Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Layout/CanvasScaler.cs
+Assets/Kevin Iglesias/Human Animations/Animations/Male/Idles/HumanM@Idle01.fbx
+Packages/com.unity.ugui/Editor Resources/Gizmos/TMP - Font Asset Icon.psd
+Packages/com.unity.inputsystem/InputSystem/Editor/AssetImporter/InputActionImporter.cs
+Assets/BTMAct2/Scenes/Act2_MechanicsLab.unity
+Packages/com.unity.ugui/Runtime/UGUI/UI/Core/GraphicRaycaster.cs
+Assets/Scripts/PlayerHealth.cs
+Packages/com.unity.ugui/Runtime/UGUI/EventSystem/EventSystem.cs
+Assets/Scripts/PlayerController.cs
+Packages/com.unity.inputsystem/InputSystem/Runtime/Plugins/PlayerInput/DefaultInputActions.inputactions
+Packages/com.unity.ugui/Runtime/TMP/TMP_FontAsset.cs
+Packages/com.unity.inputsystem/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs
+Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset
+Assets/Scripts/JournalUI.cs
+Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat
+Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader
+Assets/Scripts/Interactable.cs
+Assets/TextMesh Pro/Fonts/LiberationSans.ttf

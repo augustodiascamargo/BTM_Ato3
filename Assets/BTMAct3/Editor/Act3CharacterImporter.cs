@@ -1,0 +1,355 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+/// <summary>
+/// Importa os personagens rigados no Mixamo (ModelosParaRig/Rigados/*.fbx) para o Ato 3:
+/// - copia cada FBX para Assets/BTMAct3/Modelos/Personagens/&lt;Nome&gt;/;
+/// - importa como Humanoid (Avatar do próprio modelo), sem câmeras, luzes e animações;
+/// - extrai as texturas embutidas e cria materiais URP Lit ligados por remap (como Act3MapMaterials),
+///   com alpha clip e dupla face em cabelo, franja, cílios e sobrancelhas;
+/// - cria um prefab por personagem em Assets/BTMAct3/Prefabs/Personagens/ (Animator + Act3CharacterFit)
+///   com um controller simples de parado/andar (Kevin Iglesias), para testes e para a cutscene.
+/// Pode rodar de novo quando o time atualizar um modelo: tudo é refeito a partir dos FBX.
+/// </summary>
+public static class Act3CharacterImporter
+{
+    public const string SourceFolder = "ModelosParaRig/Rigados";
+    public const string ModelRoot = "Assets/BTMAct3/Modelos/Personagens";
+    public const string PrefabFolder = "Assets/BTMAct3/Prefabs/Personagens";
+    const string ControllerFolder = "Assets/BTMAct3/Animation/Personagens";
+    const string KevinAnims = "Assets/Kevin Iglesias/Human Animations/Animations/";
+
+    public sealed class Spec
+    {
+        public string Name;
+        public bool Female;
+        public string Role;
+    }
+
+    /// <summary>Personagens do Ato 3. Female escolhe as animações de teste (HumanF ou HumanM).</summary>
+    public static readonly Spec[] Characters =
+    {
+        new Spec { Name = "Elisa", Female = true, Role = "Jogadora na fábrica" },
+        new Spec { Name = "Ethan", Female = false, Role = "Protagonista no museu" },
+        new Spec { Name = "GuardaMuseu1", Female = true, Role = "Guarda do museu 1 (guarda mulher)" },
+        new Spec { Name = "GuardaMuseu2", Female = false, Role = "Guarda do museu 2" },
+        new Spec { Name = "GuardaMuseu3", Female = false, Role = "Guarda do museu 3 (substituto)" },
+        new Spec { Name = "Faxineira", Female = true, Role = "Funcionária (confere o catálogo)" },
+    };
+
+    public static string ModelPath(string name) => ModelRoot + "/" + name + "/" + name + ".fbx";
+    public static string PrefabPath(string name) => PrefabFolder + "/" + name + ".prefab";
+
+    [MenuItem("Beyond The Mirror/Ato 3/5. Importar personagens", priority = 6)]
+    public static void Run()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new Exception("Saia do Play Mode antes.");
+
+        var report = new StringBuilder();
+        var missing = new List<string>();
+        Directory.CreateDirectory(PrefabFolder);
+        Directory.CreateDirectory(ControllerFolder);
+        AssetDatabase.Refresh();
+        RuntimeAnimatorController female = BuildController("Act3_Personagem_F", "Female", "HumanF");
+        RuntimeAnimatorController male = BuildController("Act3_Personagem_M", "Male", "HumanM");
+
+        int ok = 0;
+        foreach (Spec spec in Characters)
+        {
+            string source = Path.Combine(SourceFolder, spec.Name + ".fbx");
+            if (!File.Exists(source))
+            {
+                missing.Add(source);
+                continue;
+            }
+            try
+            {
+                string line = Import(spec, spec.Female ? female : male, missing);
+                report.AppendLine(line);
+                ok++;
+            }
+            catch (Exception e)
+            {
+                report.AppendLine(spec.Name + ": ERRO " + e.Message);
+                Debug.LogException(e);
+            }
+        }
+        AssetDatabase.SaveAssets();
+
+        string summary = "ACT3_CHARACTERS: " + ok + "/" + Characters.Length + " personagens importados.\n" + report;
+        if (missing.Count > 0)
+            summary += "\nFaltando: " + string.Join(", ", missing);
+        if (ok == Characters.Length && missing.Count == 0)
+            Debug.Log(summary.Replace("ACT3_CHARACTERS:", "ACT3_CHARACTERS_OK:"));
+        else
+            Debug.LogWarning(summary);
+    }
+
+    // ------------------------------------------------------------------
+    static string Import(Spec spec, RuntimeAnimatorController controller, List<string> missing)
+    {
+        string folder = ModelRoot + "/" + spec.Name;
+        string textures = folder + "/Texturas";
+        string materials = folder + "/Materiais";
+        string model = ModelPath(spec.Name);
+        Directory.CreateDirectory(textures);
+        Directory.CreateDirectory(materials);
+
+        // 1) Copia o FBX rigado (só se mudou).
+        string source = Path.Combine(SourceFolder, spec.Name + ".fbx");
+        if (!File.Exists(model) || new FileInfo(model).Length != new FileInfo(source).Length ||
+            File.GetLastWriteTimeUtc(source) > File.GetLastWriteTimeUtc(model))
+            File.Copy(source, model, true);
+        AssetDatabase.Refresh();
+        AssetDatabase.ImportAsset(model, ImportAssetOptions.ForceUpdate);
+
+        // 2) Humanoid, sem câmeras/luzes/animações, materiais pela descrição do FBX.
+        var importer = (ModelImporter)AssetImporter.GetAtPath(model);
+        importer.animationType = ModelImporterAnimationType.Human;
+        importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+        importer.importCameras = false;
+        importer.importLights = false;
+        importer.importAnimation = false;
+        importer.importBlendShapes = true;
+        importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+        importer.SaveAndReimport();
+
+        // 3) Texturas embutidas → pasta Texturas.
+        if (Directory.GetFiles(textures).All(f => f.EndsWith(".meta")))
+        {
+            importer.ExtractTextures(textures);
+            AssetDatabase.Refresh();
+        }
+        // Reimporta para o Act3CharacterMaterialProbe anotar material → textura.
+        // Materiais já trocados por remap não passam pela descrição do FBX; sem desfazer os remaps,
+        // rodar o menu de novo deixava olhos e alguns cabelos sem textura.
+        importer = (ModelImporter)AssetImporter.GetAtPath(model);
+        foreach (var remap in importer.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).ToArray())
+            importer.RemoveRemap(remap);
+        importer.SaveAndReimport();
+        Act3CharacterMaterialProbe.Found.TryGetValue(model, out var probe);
+        probe ??= new Dictionary<string, Act3CharacterMaterialProbe.Info>();
+
+        string[] textureFiles = Directory.GetFiles(textures).Where(f => !f.EndsWith(".meta"))
+            .Select(f => f.Replace('\\', '/')).ToArray();
+
+        // 4) Um URP Lit por material do FBX, ligado por remap.
+        importer = (ModelImporter)AssetImporter.GetAtPath(model);
+        string[] embedded = AssetDatabase.LoadAllAssetsAtPath(model).OfType<Material>().Select(m => m.name)
+            .Concat(importer.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).Select(k => k.name))
+            .Distinct().ToArray();
+        var notes = new List<string>();
+        foreach (string matName in embedded)
+        {
+            probe.TryGetValue(matName, out var info);
+            string texture = FindTexture(textureFiles, info?.BaseTexture) ?? GuessTexture(textureFiles, matName);
+            if (texture == null && info?.BaseTexture != null)
+                missing.Add(spec.Name + "/" + matName + " → " + info.BaseTexture);
+            Material material = BuildMaterial(materials, matName, texture, info, notes);
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), matName), material);
+        }
+        importer.SaveAndReimport();
+
+        // 5) Avatar válido?
+        Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(model).OfType<Avatar>().FirstOrDefault();
+        bool avatarOk = avatar != null && avatar.isValid && avatar.isHuman;
+        if (!avatarOk)
+            throw new Exception("Avatar inválido (confira o rig no Mixamo).");
+
+        // 6) Prefab.
+        float height = BuildPrefab(spec, model, avatar, controller);
+        return spec.Name + ": Avatar ok, " + embedded.Length + " materiais (" + string.Join(", ", notes) + "), altura " +
+               height.ToString("0.00") + " m";
+    }
+
+    static string FindTexture(string[] files, string wanted)
+    {
+        if (string.IsNullOrEmpty(wanted))
+            return null;
+        string exact = files.FirstOrDefault(f => Path.GetFileName(f).Equals(wanted, StringComparison.OrdinalIgnoreCase));
+        if (exact != null)
+            return exact;
+        string stem = Path.GetFileNameWithoutExtension(wanted);
+        return files.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f).Equals(stem, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Sem conexão no FBX: tenta pelo nome (ex.: "Ethan_clothes" → "Ethan-clothes.png").</summary>
+    static string GuessTexture(string[] files, string material)
+    {
+        string key = Key(material);
+        string best = null;
+        int bestScore = 0;
+        foreach (string f in files)
+        {
+            string tk = Key(Path.GetFileNameWithoutExtension(f));
+            int score = tk == key ? 100 : tk.Contains(key) || key.Contains(tk) ? 50 : 0;
+            if (score > bestScore) { bestScore = score; best = f; }
+        }
+        return best;
+    }
+
+    static string Key(string s) => Regex.Replace(s.ToLowerInvariant(), "[^a-z]", "");
+
+    static bool IsCutout(string material, string texture)
+    {
+        string s = (material + " " + Path.GetFileName(texture ?? "")).ToLowerInvariant();
+        return s.Contains("hair") || s.Contains("cabelo") || s.Contains("franja") || s.Contains("lash") ||
+               s.Contains("cilio") || s.Contains("brow") || s.Contains("sobrancelha");
+    }
+
+    static Material BuildMaterial(string folder, string name, string texturePath, Act3CharacterMaterialProbe.Info info, List<string> notes)
+    {
+        string path = folder + "/" + Safe(name) + ".mat";
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+        if (material == null)
+        {
+            material = new Material(lit) { name = name };
+            AssetDatabase.CreateAsset(material, path);
+        }
+        material.shader = lit;
+
+        Texture2D baseMap = null;
+        if (texturePath != null)
+        {
+            if (AssetImporter.GetAtPath(texturePath) is TextureImporter t)
+            {
+                bool cutout = IsCutout(name, texturePath);
+                bool dirty = false;
+                if (t.maxTextureSize > 2048) { t.maxTextureSize = 2048; dirty = true; }
+                if (cutout && !t.alphaIsTransparency && t.DoesSourceTextureHaveAlpha()) { t.alphaIsTransparency = true; dirty = true; }
+                if (dirty) t.SaveAndReimport();
+            }
+            baseMap = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        }
+        material.SetTexture("_BaseMap", baseMap);
+        material.SetTexture("_MainTex", baseMap);
+        Color color = baseMap != null ? Color.white : info != null && info.HasBaseColor ? info.BaseColor : new Color(0.8f, 0.8f, 0.8f);
+        material.SetColor("_BaseColor", color);
+        material.SetColor("_Color", color);
+
+        string lower = name.ToLowerInvariant();
+        bool eye = lower.Contains("eye") && !lower.Contains("lash") && !lower.Contains("brow");
+        material.SetFloat("_Metallic", 0f);
+        material.SetFloat("_Smoothness", eye ? 0.75f : lower.Contains("skin") ? 0.35f : 0.2f);
+
+        // Cabelo, franja, cílios: recorte pelo alfa e as duas faces visíveis.
+        bool clip = IsCutout(name, texturePath);
+        material.SetFloat("_AlphaClip", clip ? 1f : 0f);
+        material.SetFloat("_Cutoff", 0.45f);
+        material.SetFloat("_Cull", clip ? 0f : 2f);
+        material.SetFloat("_Surface", 0f);
+        if (clip)
+        {
+            material.EnableKeyword("_ALPHATEST_ON");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            material.SetOverrideTag("RenderType", "TransparentCutout");
+            notes.Add(name + " recorte");
+        }
+        else
+        {
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.renderQueue = -1;
+            material.SetOverrideTag("RenderType", "");
+        }
+        if (baseMap == null)
+            notes.Add(name + " sem textura");
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    static float BuildPrefab(Spec spec, string modelPath, Avatar avatar, RuntimeAnimatorController controller)
+    {
+        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        try
+        {
+            instance.name = spec.Name;
+            Animator animator = instance.GetComponent<Animator>() ?? instance.AddComponent<Animator>();
+            animator.avatar = avatar;
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+            // Tamanho real do modelo (o Mixamo exporta em cm com escala de arquivo): não iguala ao jogador.
+            Act3CharacterFit fit = instance.GetComponent<Act3CharacterFit>() ?? instance.AddComponent<Act3CharacterFit>();
+            SerializedObject so = new SerializedObject(fit);
+            so.FindProperty("matchPlayerHeight").boolValue = false;
+            so.FindProperty("fixedHeight").floatValue = 0f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            foreach (SkinnedMeshRenderer r in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                r.updateWhenOffscreen = true; // pose da animação sai dos limites da pose em T
+                r.skinnedMotionVectors = true;
+            }
+
+            float height = 0f;
+            Transform head = FindBone(instance.transform, "Head");
+            if (head != null)
+                height = (head.position.y - instance.transform.position.y) * 1.12f;
+
+            PrefabUtility.SaveAsPrefabAsset(instance, PrefabPath(spec.Name));
+            return height;
+        }
+        finally
+        {
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    static Transform FindBone(Transform root, string suffix)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            if (t.name.EndsWith(":" + suffix) || t.name == suffix)
+                return t;
+        return null;
+    }
+
+    /// <summary>Controller simples: parado e andar (parâmetro Speed), com as animações da Kevin Iglesias.</summary>
+    static RuntimeAnimatorController BuildController(string name, string gender, string prefix)
+    {
+        string path = ControllerFolder + "/" + name + ".controller";
+        AnimationClip idle = Clip(KevinAnims + gender + "/Idles/" + prefix + "@Idle01.fbx");
+        AnimationClip walk = Clip(KevinAnims + gender + "/Movement/Walk/" + prefix + "@Walk01_Forward.fbx");
+        AssetDatabase.DeleteAsset(path);
+        AnimatorController c = AnimatorController.CreateAnimatorControllerAtPath(path);
+        c.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        AnimatorStateMachine sm = c.layers[0].stateMachine;
+        AnimatorState idleState = sm.AddState("Parado");
+        idleState.motion = idle;
+        AnimatorState walkState = sm.AddState("Andar", new Vector3(300f, 0f, 0f));
+        walkState.motion = walk;
+        sm.defaultState = idleState;
+        var toWalk = idleState.AddTransition(walkState);
+        toWalk.hasExitTime = false;
+        toWalk.duration = 0.2f;
+        toWalk.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+        var toIdle = walkState.AddTransition(idleState);
+        toIdle.hasExitTime = false;
+        toIdle.duration = 0.25f;
+        toIdle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+        EditorUtility.SetDirty(c);
+        return c;
+    }
+
+    static AnimationClip Clip(string path)
+    {
+        AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+            .FirstOrDefault(c => !c.name.StartsWith("__preview"));
+        if (clip == null)
+            throw new Exception("Animação não encontrada: " + path);
+        return clip;
+    }
+
+    static string Safe(string name) => string.Join("_", name.Split(Path.GetInvalidFileNameChars()));
+}
