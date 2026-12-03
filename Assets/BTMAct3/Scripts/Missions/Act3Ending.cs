@@ -2,11 +2,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Ato 3, parte 2 e final: cutscene no museu (câmera girando devagar pelo mapa do Ato 2)
-/// seguida da cutscene final. As falas ficam no Inspector para o time editar.
+/// Ato 3, parte 2 e final: cutscene no museu e cutscene final.
+/// Com uma cutscene 3D ligada em "Cutscene" (CutsceneDirector com Timeline), toca ela.
+/// Sem ela (plano B), mostra as falas abaixo em cartelas, com a câmera girando devagar pelo mapa do Ato 2.
 /// </summary>
 public sealed class Act3Ending : MonoBehaviour
 {
+    [Tooltip("Cutscene 3D do museu (Timeline). Vazio ou sem Timeline = plano B com cartelas.")]
+    [SerializeField] CutsceneDirector cutscene;
     [SerializeField] Camera cutsceneCamera;
     [SerializeField] Transform orbitCenter;
     [SerializeField] float orbitRadius = 3.5f;
@@ -43,9 +46,19 @@ public sealed class Act3Ending : MonoBehaviour
     float arcStart, arcEnd;
     bool sweep;
     float currentDistance;
+    bool cardsMode;
 
     void Start()
     {
+        if (cutscene != null && cutscene.HasTimeline)
+        {
+            // Cutscene 3D: ela cuida de câmera, falas e pausa; no fim, a tela "Fim." e volta ao menu.
+            cutscene.Finished += () => Act3Cards.Play("BEYOND THE MIRROR", new[] { "Fim." }, ReturnToMenu);
+            cutscene.Play();
+            return;
+        }
+
+        cardsMode = true;
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = false;
@@ -62,7 +75,7 @@ public sealed class Act3Ending : MonoBehaviour
 
     void LateUpdate()
     {
-        if (cutsceneCamera == null || orbitCenter == null)
+        if (!cardsMode || cutsceneCamera == null || orbitCenter == null)
             return;
 
         // Vai e volta pelo maior trecho sem paredes; se não houver, fica quase parada.
