@@ -21,7 +21,7 @@ public sealed class Act3MirrorPoint : MonoBehaviour
         go.transform.localPosition = Vector3.up * 2.2f;
         prompt = go.AddComponent<TextMeshPro>();
         prompt.font = TMP_Settings.defaultFontAsset;
-        prompt.fontSize = 2.6f;
+        prompt.fontSize = 0.9f; // 2,6 cobria a tela inteira na escala da fábrica
         prompt.alignment = TextAlignmentOptions.Center;
         prompt.color = new Color(0.86f, 0.9f, 1f);
         prompt.text = "";

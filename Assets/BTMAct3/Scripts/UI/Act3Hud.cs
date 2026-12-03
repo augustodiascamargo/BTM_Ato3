@@ -17,6 +17,11 @@ public sealed class Act3Hud : MonoBehaviour
     float damageTimer;
     CanvasGroup bannerGroup;
     float bannerTimer;
+    CanvasGroup comboGroup;
+    TMP_Text comboCount;
+    TMP_Text comboHint;
+    RectTransform comboTimer;
+    float comboPop;
 
     static readonly Color Paper = new Color(0.93f, 0.9f, 0.82f);
     static readonly Color FuryColor = new Color(0.78f, 0.27f, 0.18f);
@@ -76,6 +81,21 @@ public sealed class Act3Hud : MonoBehaviour
         hud.defenseText.text = (active ? "<color=#9FC8FF>DEFENDENDO</color>  " : "DEFESA  ") + "<b>" + pips + "</b>";
     }
 
+    /// <summary>Contador de combo (Act3FreeFlow): número, tempo restante (0 a 1) e dica do especial.</summary>
+    public static void SetCombo(int count, float timeLeft, string hint, bool changed)
+    {
+        Act3Hud hud = Get();
+        hud.comboGroup.alpha = count >= 2 ? 1f : Mathf.MoveTowards(hud.comboGroup.alpha, 0f, Time.unscaledDeltaTime * 3f);
+        if (count >= 2)
+            hud.comboCount.text = "×" + count;
+        hud.comboTimer.anchorMax = new Vector2(Mathf.Clamp01(timeLeft), 1f);
+        hud.comboHint.text = hint;
+        if (changed && count >= 2)
+            hud.comboPop = 1f;
+        Color c = count >= 8 ? FuryFullColor : count >= 5 ? new Color(1f, 0.6f, 0.3f) : Paper;
+        hud.comboCount.color = c;
+    }
+
     public static void Flash(string text, float seconds = 2.5f)
     {
         Act3Hud hud = Get();
@@ -95,6 +115,11 @@ public sealed class Act3Hud : MonoBehaviour
 
     void Update()
     {
+        if (comboPop > 0f)
+        {
+            comboPop = Mathf.Max(0f, comboPop - Time.unscaledDeltaTime * 5f);
+            comboCount.rectTransform.localScale = Vector3.one * (1f + 0.35f * comboPop);
+        }
         if (damageTimer > 0f)
         {
             damageTimer -= Time.unscaledDeltaTime;
@@ -147,6 +172,34 @@ public sealed class Act3Hud : MonoBehaviour
 
         defenseText = Label(transform, "", 18f, TextAlignmentOptions.Left);
         Place(defenseText.rectTransform, new Vector2(0f, 1f), new Vector2(40f, -252f), new Vector2(450f, 28f));
+
+        // Combo (lado direito, no meio da tela).
+        GameObject comboRoot = new GameObject("Combo", typeof(RectTransform), typeof(CanvasGroup));
+        comboRoot.transform.SetParent(transform, false);
+        comboGroup = comboRoot.GetComponent<CanvasGroup>();
+        comboGroup.alpha = 0f;
+        comboGroup.blocksRaycasts = false;
+        Place((RectTransform)comboRoot.transform, new Vector2(1f, 0.55f), new Vector2(-60f, 0f), new Vector2(300f, 170f));
+        TMP_Text comboLabel = Label(comboRoot.transform, "COMBO", 20f, TextAlignmentOptions.Right);
+        Place(comboLabel.rectTransform, new Vector2(1f, 1f), new Vector2(0f, -84f), new Vector2(300f, 26f));
+        comboLabel.characterSpacing = 6f;
+        comboCount = Label(comboRoot.transform, "", 76f, TextAlignmentOptions.Right);
+        Place(comboCount.rectTransform, new Vector2(1f, 1f), new Vector2(0f, 0f), new Vector2(300f, 84f));
+        comboCount.rectTransform.pivot = new Vector2(1f, 0.5f);
+        comboCount.fontStyle = FontStyles.Bold;
+        comboCount.outlineWidth = 0.15f;
+        comboCount.outlineColor = new Color32(0, 0, 0, 220);
+        Image timerTrack = Panel("Tempo", comboRoot.transform, new Color(1f, 1f, 1f, 0.15f));
+        Place(timerTrack.rectTransform, new Vector2(1f, 1f), new Vector2(0f, -116f), new Vector2(220f, 5f));
+        Image timerFill = Panel("Preenchimento", timerTrack.transform, Paper);
+        comboTimer = timerFill.rectTransform;
+        comboTimer.anchorMin = Vector2.zero;
+        comboTimer.anchorMax = Vector2.one;
+        comboTimer.offsetMin = comboTimer.offsetMax = Vector2.zero;
+        comboHint = Label(comboRoot.transform, "", 22f, TextAlignmentOptions.Right);
+        Place(comboHint.rectTransform, new Vector2(1f, 1f), new Vector2(0f, -128f), new Vector2(300f, 32f));
+        comboHint.color = FuryFullColor;
+        comboHint.fontStyle = FontStyles.Bold;
 
         // Aviso central.
         GameObject bannerRoot = new GameObject("Aviso", typeof(RectTransform), typeof(CanvasGroup));

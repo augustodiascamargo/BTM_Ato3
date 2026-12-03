@@ -42,6 +42,9 @@ public class PlayerController : MonoBehaviour
     /// <summary>Disparado logo antes de procurar o alvo do soco (para virar para o inimigo, por exemplo).</summary>
     public event System.Action BeforeAttack;
 
+    /// <summary>Guarda um soco para sair assim que puder (usado pelo salto até o alvo do Ato 3).</summary>
+    public void QueueAttack() => attackBufferTimer = attackBufferTime;
+
     [Tooltip("Velocidade com que o personagem ganha velocidade ao começar a andar.")]
     public float acceleration = 14f;
 

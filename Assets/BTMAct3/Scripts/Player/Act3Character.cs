@@ -61,6 +61,7 @@ public sealed class Act3Character : MonoBehaviour
         if (GetComponent<Act3LockOn>() == null) gameObject.AddComponent<Act3LockOn>();
         if (GetComponent<Act3Combat>() == null) gameObject.AddComponent<Act3Combat>();
         if (GetComponent<Act3AimFacing>() == null) gameObject.AddComponent<Act3AimFacing>();
+        if (GetComponent<Act3FreeFlow>() == null) gameObject.AddComponent<Act3FreeFlow>();
     }
 
     void OnDestroy()

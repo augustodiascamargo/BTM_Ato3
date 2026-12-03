@@ -115,7 +115,8 @@ public sealed class Act3Combat : MonoBehaviour
 
         // Sem soco durante cartas, defendendo ou segurando objeto (antes o dano saía mesmo assim, sem animação).
         controller.attackSuppressed = Act3Cards.IsPlaying || (pickup != null && pickup.IsHolding) ||
-                                      (defense != null && defense.IsBlocking);
+                                      (defense != null && defense.IsBlocking) ||
+                                      (Act3FreeFlow.Instance != null && Act3FreeFlow.Instance.IsDashing);
 
         if (hasBlock && defense != null)
             animator.SetBool(BlockHash, defense.IsBlocking);
