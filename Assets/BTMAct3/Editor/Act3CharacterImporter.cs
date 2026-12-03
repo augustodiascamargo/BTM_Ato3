@@ -32,6 +32,11 @@ public static class Act3CharacterImporter
         public string Name;
         public bool Female;
         public string Role;
+        /// <summary>
+        /// Quanto o braço pode descer (graus, padrão do Unity −60). Corpos largos usam menos (ex.: −18) para
+        /// as animações de corpo magro não enfiarem os braços dentro do corpo. 0 = padrão.
+        /// </summary>
+        public float ArmDownMin;
     }
 
     /// <summary>Personagens do Ato 3. Female escolhe as animações de teste (HumanF ou HumanM).</summary>
@@ -41,7 +46,7 @@ public static class Act3CharacterImporter
         new Spec { Name = "Ethan", Female = false, Role = "Protagonista no museu" },
         new Spec { Name = "GuardaMuseu1", Female = true, Role = "Guarda do museu 1 (guarda mulher)" },
         new Spec { Name = "GuardaMuseu2", Female = false, Role = "Guarda do museu 2" },
-        new Spec { Name = "GuardaMuseu3", Female = false, Role = "Guarda do museu 3 (substituto)" },
+        new Spec { Name = "GuardaMuseu3", Female = false, Role = "Guarda do museu 3 (corpo largo, rig feito no Blender)", ArmDownMin = -42f },
         new Spec { Name = "Faxineira", Female = true, Role = "Funcionária (confere o catálogo)" },
     };
 
@@ -94,6 +99,44 @@ public static class Act3CharacterImporter
             Debug.LogWarning(summary);
     }
 
+    public const string TestScene = "Assets/BTMAct3/Scenes/Act3_Teste_Personagens.unity";
+
+    /// <summary>Cena de teste (fora do Build): os personagens em fila, de frente para a câmera, com chão e luz.</summary>
+    [MenuItem("Beyond The Mirror/Ato 3/5c. Montar cena de teste dos personagens", priority = 8)]
+    public static void BuildTestScene()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new Exception("Saia do Play Mode antes.");
+        if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+        AssetDatabase.DeleteAsset(TestScene);
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+            UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects, UnityEditor.SceneManagement.NewSceneMode.Single);
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Chao";
+        ground.transform.localScale = new Vector3(2f, 1f, 2f);
+        var floor = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        floor.SetColor("_BaseColor", new Color(0.35f, 0.36f, 0.38f));
+        ground.GetComponent<Renderer>().sharedMaterial = floor;
+        for (int i = 0; i < Characters.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(Characters[i].Name));
+            if (prefab == null) continue;
+            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.transform.SetPositionAndRotation(new Vector3((i - (Characters.Length - 1) * 0.5f) * 1.25f, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
+        }
+        Camera cam = Camera.main;
+        cam.transform.SetPositionAndRotation(new Vector3(0f, 1.1f, -6.2f), Quaternion.Euler(4f, 0f, 0f));
+        cam.fieldOfView = 45f;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.16f, 0.17f, 0.2f);
+        Light light = Object.FindAnyObjectByType<Light>();
+        light.transform.rotation = Quaternion.Euler(35f, 160f, 0f);
+        light.intensity = 1.6f;
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, TestScene);
+        Debug.Log("ACT3_CHARACTERS: cena de teste montada em " + TestScene + " (dê Play para ver as animações).");
+    }
+
     // ------------------------------------------------------------------
     static string Import(Spec spec, RuntimeAnimatorController controller, List<string> missing)
     {
@@ -101,13 +144,24 @@ public static class Act3CharacterImporter
         string textures = folder + "/Texturas";
         string materials = folder + "/Materiais";
         string model = ModelPath(spec.Name);
-        Directory.CreateDirectory(textures);
-        Directory.CreateDirectory(materials);
 
         // 1) Copia o FBX rigado (só se mudou).
+        // Modelo trocado (ex.: guarda substituto → Guarda 3 rigado no Blender): apaga as texturas/materiais
+        // antigos e, mais abaixo, zera o mapeamento de ossos. Sem isso o Unity reaproveitava o mapeamento do
+        // modelo antigo ("Avatar creation failed") e não extraía as texturas novas. O FBX não é apagado,
+        // para o prefab do personagem não ficar apontando para um modelo inexistente.
         string source = Path.Combine(SourceFolder, spec.Name + ".fbx");
-        if (!File.Exists(model) || new FileInfo(model).Length != new FileInfo(source).Length ||
-            File.GetLastWriteTimeUtc(source) > File.GetLastWriteTimeUtc(model))
+        bool replaced = File.Exists(model) && (new FileInfo(model).Length != new FileInfo(source).Length ||
+                        File.GetLastWriteTimeUtc(source) > File.GetLastWriteTimeUtc(model));
+        bool changed = !File.Exists(model) || replaced;
+        if (replaced)
+        {
+            AssetDatabase.DeleteAsset(textures);
+            AssetDatabase.DeleteAsset(materials);
+        }
+        Directory.CreateDirectory(textures);
+        Directory.CreateDirectory(materials);
+        if (changed)
             File.Copy(source, model, true);
         AssetDatabase.Refresh();
         AssetDatabase.ImportAsset(model, ImportAssetOptions.ForceUpdate);
@@ -121,6 +175,14 @@ public static class Act3CharacterImporter
         importer.importAnimation = false;
         importer.importBlendShapes = true;
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+        if (replaced)
+        {
+            // Mapeamento de ossos do zero (o Unity acha os ossos do novo esqueleto sozinho).
+            importer.humanDescription = new HumanDescription();
+            importer.autoGenerateAvatarMappingIfUnspecified = true;
+            foreach (var remap in importer.GetExternalObjectMap().Keys.ToArray())
+                importer.RemoveRemap(remap);
+        }
         importer.SaveAndReimport();
 
         // 3) Texturas embutidas → pasta Texturas.
@@ -158,6 +220,37 @@ public static class Act3CharacterImporter
             importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), matName), material);
         }
         importer.SaveAndReimport();
+
+        // 4b) Limite dos braços para corpos largos (no Avatar humanoide).
+        if (spec.ArmDownMin < 0f)
+        {
+            importer = (ModelImporter)AssetImporter.GetAtPath(model);
+            HumanDescription description = importer.humanDescription;
+            HumanBone[] bones = description.human;
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(model);
+            for (int i = 0; i < bones.Length; i++)
+            {
+                if (bones[i].humanName != "LeftUpperArm" && bones[i].humanName != "RightUpperArm")
+                    continue;
+                HumanBodyBones forearm = bones[i].humanName == "LeftUpperArm" ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm;
+                string forearmName = bones.FirstOrDefault(b => b.humanName == forearm.ToString()).boneName;
+                Transform upper = FindBone(asset.transform, bones[i].boneName.Split(':').Last());
+                Transform lower = forearmName != null ? FindBone(asset.transform, forearmName.Split(':').Last()) : null;
+                float length = upper != null && lower != null ? Vector3.Distance(upper.position, lower.position) : 0.3f;
+                // Eixos do braço: x = torção, y = frente-trás, z = descer-subir (HumanTrait).
+                bones[i].limit = new HumanLimit
+                {
+                    useDefaultValues = false,
+                    min = new Vector3(-90f, -100f, spec.ArmDownMin),
+                    max = new Vector3(90f, 100f, 100f),
+                    center = Vector3.zero,
+                    axisLength = length,
+                };
+            }
+            description.human = bones;
+            importer.humanDescription = description;
+            importer.SaveAndReimport();
+        }
 
         // 5) Avatar válido?
         Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(model).OfType<Avatar>().FirstOrDefault();
@@ -273,6 +366,9 @@ public static class Act3CharacterImporter
         GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
         try
         {
+            // Prefab independente (não variante do FBX): se o FBX for trocado por outro com outra estrutura,
+            // uma variante perderia o pai e o Unity acusaria erro antes do menu recriar o prefab.
+            PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             instance.name = spec.Name;
             Animator animator = instance.GetComponent<Animator>() ?? instance.AddComponent<Animator>();
             animator.avatar = avatar;
