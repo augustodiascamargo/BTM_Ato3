@@ -46,7 +46,8 @@ public sealed class ActorMoveMixer : PlayableBehaviour
         Transform t = actor.transform;
 
         int count = playable.GetInputCount();
-        for (int i = 0; i < count; i++)
+        // Se dois clips se sobrepõem, vale o que começou por último (os clips ficam em ordem de início).
+        for (int i = count - 1; i >= 0; i--)
         {
             if (playable.GetInputWeight(i) <= 0f)
                 continue;
@@ -67,7 +68,7 @@ public sealed class ActorMoveMixer : PlayableBehaviour
 
             double time = input.GetTime(), duration = Math.Max(0.01, input.GetDuration());
             float n = Mathf.Clamp01((float)(time / duration));
-            t.position = Vector3.Lerp(from, to, b.Progress(n));
+            Vector3 position = Vector3.Lerp(from, to, b.Progress(n));
 
             Vector3 path = to - from;
             path.y = 0f;
@@ -80,7 +81,7 @@ public sealed class ActorMoveMixer : PlayableBehaviour
                 if (look.sqrMagnitude > 0.0025f)
                     rotation = Quaternion.Slerp(rotation, Quaternion.LookRotation(look), Mathf.SmoothStep(0f, 1f, (n - 0.75f) / 0.25f));
             }
-            t.rotation = rotation;
+            actor.Place(position, rotation);
 
             // Andando no meio do clip; para nas pontas (frear) para não "patinar".
             float moving = Mathf.Clamp01(Mathf.Min(n, 1f - n) / Mathf.Max(0.05f, b.suavizar));

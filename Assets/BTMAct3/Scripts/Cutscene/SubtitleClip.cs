@@ -10,6 +10,8 @@ public sealed class SubtitleClip : PlayableAsset, ITimelineClipAsset
     [Tooltip("Quem fala (fica em dourado). Vazio = narração. Use \"Elisa (diário)\" para as frases do diário.")]
     public string speaker = "";
     [TextArea(2, 5)] public string text = "";
+    [Tooltip("Ator que está falando: a boca dele mexe durante a legenda (vazio = ninguém, ex.: narração).")]
+    public ExposedReference<CutsceneActor> falante;
     [Tooltip("Tempo de entrada e saída da legenda (segundos).")]
     public float fadeSeconds = 0.25f;
 
@@ -38,6 +40,7 @@ public sealed class SubtitleClip : PlayableAsset, ITimelineClipAsset
         b.speaker = speaker;
         b.text = text;
         b.fadeSeconds = fadeSeconds;
+        b.falante = falante.Resolve(graph.GetResolver());
         return playable;
     }
 }
@@ -48,4 +51,5 @@ public sealed class SubtitleBehaviour : PlayableBehaviour
     public string speaker;
     public string text;
     public float fadeSeconds;
+    public CutsceneActor falante;
 }

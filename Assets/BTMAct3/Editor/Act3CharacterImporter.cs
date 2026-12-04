@@ -89,6 +89,10 @@ public static class Act3CharacterImporter
             }
         }
         AssetDatabase.SaveAssets();
+        // Os prefabs dependem das malhas com a forma "Falar" criadas no mesmo passo: reimporta para ligar.
+        foreach (Spec spec in Characters)
+            if (File.Exists(PrefabPath(spec.Name)))
+                AssetDatabase.ImportAsset(PrefabPath(spec.Name), ImportAssetOptions.ForceUpdate);
 
         string summary = "ACT3_CHARACTERS: " + ok + "/" + Characters.Length + " personagens importados.\n" + report;
         if (missing.Count > 0)
@@ -370,6 +374,8 @@ public static class Act3CharacterImporter
             // uma variante perderia o pai e o Unity acusaria erro antes do menu recriar o prefab.
             PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             instance.name = spec.Name;
+            // Boca para a cutscene (forma "Falar"), nos personagens que falam.
+            Act3MouthBuilder.Add(instance, spec.Name, ModelRoot + "/" + spec.Name);
             Animator animator = instance.GetComponent<Animator>() ?? instance.AddComponent<Animator>();
             animator.avatar = avatar;
             animator.runtimeAnimatorController = controller;

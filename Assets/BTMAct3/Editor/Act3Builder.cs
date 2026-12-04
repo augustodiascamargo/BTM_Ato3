@@ -156,6 +156,16 @@ public static class Act3Builder
     [MenuItem("Beyond The Mirror/Ato 3/2. Criar cena do museu (cutscene)", priority = 2)]
     public static void BuildMuseum()
     {
+        // Cutscene 3D no mapa novo do museu (Segundo Ato final). O modo antigo (cópia da cena do Ato 2
+        // com câmera girando e cartelas) continua em BuildMuseumCards.
+        EnsureCleanEditor();
+        Act3MuseumCutsceneBuilder.Build();
+        AddToBuild(MuseumScene);
+        AssetDatabase.SaveAssets();
+    }
+
+    public static void BuildMuseumCards()
+    {
         EnsureCleanEditor();
         string source = EditorBuildSettings.scenes.Select(s => s.path)
             .FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == "Act2_Area01_Museu" && File.Exists(p));
@@ -254,7 +264,20 @@ public static class Act3Builder
         if (File.Exists(MuseumScene))
         {
             EditorSceneManager.OpenScene(MuseumScene, OpenSceneMode.Single);
-            if (Object.FindAnyObjectByType<Act3Ending>() == null) problems.Add("Museu sem Act3Ending.");
+            Act3Ending ending = Object.FindAnyObjectByType<Act3Ending>();
+            if (ending == null) problems.Add("Museu sem Act3Ending.");
+            else
+            {
+                // Cutscene 3D: Timeline ligada, com todas as trilhas ligadas a algo da cena.
+                var cutscene = new SerializedObject(ending).FindProperty("cutscene").objectReferenceValue as CutsceneDirector;
+                if (cutscene == null || !cutscene.HasTimeline) problems.Add("Museu sem a cutscene 3D (rode \"2. Criar cena do museu\").");
+                else
+                    foreach (var track in ((UnityEngine.Timeline.TimelineAsset)cutscene.Director.playableAsset).GetOutputTracks())
+                        if (!(track is UnityEngine.Timeline.GroupTrack) && cutscene.Director.GetGenericBinding(track) == null)
+                            problems.Add("Trilha da cutscene sem ligação: " + track.name);
+            }
+            foreach (string actor in new[] { "Ethan", "GuardaMuseu1", "GuardaMuseu2", "GuardaMuseu3", "Faxineira" })
+                if (GameObject.Find(actor) == null) problems.Add("Cutscene do museu sem o personagem " + actor + ".");
         }
         string[] build = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         foreach (string path in new[] { FactoryScene, MuseumScene })

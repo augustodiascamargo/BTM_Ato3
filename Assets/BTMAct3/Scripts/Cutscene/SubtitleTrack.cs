@@ -26,6 +26,7 @@ public sealed class SubtitleTrack : TrackAsset
 public sealed class SubtitleMixer : PlayableBehaviour
 {
     CutsceneUI ui;
+    CutsceneActor talking;
 
     public override void ProcessFrame(Playable playable, FrameData info, object playerData)
     {
@@ -44,14 +45,21 @@ public sealed class SubtitleMixer : PlayableBehaviour
             float fade = Mathf.Max(0.01f, b.fadeSeconds);
             float alpha = Mathf.Clamp01(Mathf.Min((float)t / fade, (float)(d - t) / fade));
             ui.SetSubtitle(b.speaker, b.text, alpha);
+            // Boca de quem fala: mexe durante a fala, para no último trecho (respiração antes da próxima).
+            if (talking != null && talking != b.falante) talking.SetTalking(0f);
+            talking = b.falante;
+            if (talking != null) talking.SetTalking(t < d - 0.35 ? 1f : 0f);
             return;
         }
         ui.ClearSubtitle();
+        if (talking != null) { talking.SetTalking(0f); talking = null; }
     }
 
     public override void OnPlayableDestroy(Playable playable)
     {
         if (ui != null)
             ui.ClearSubtitle();
+        if (talking != null)
+            talking.SetTalking(0f);
     }
 }

@@ -90,6 +90,9 @@ public sealed class CutsceneUI : MonoBehaviour
         bool diary = speaker.ToLowerInvariant().Contains("diário") || speaker.ToLowerInvariant().Contains("diario");
         speakerText.text = speaker.ToUpperInvariant();
         lineText.text = line;
+        // O nome fica logo acima da fala, mesmo quando a fala quebra em duas linhas.
+        float lineHeight = string.IsNullOrEmpty(line) ? 0f : lineText.GetPreferredValues(line, lineText.rectTransform.sizeDelta.x, 0f).y;
+        speakerText.rectTransform.anchoredPosition = new Vector2(0f, lineText.rectTransform.anchoredPosition.y + lineHeight + 4f);
         lineText.fontStyle = string.IsNullOrEmpty(speaker) || diary ? FontStyles.Italic : FontStyles.Normal;
         subtitleGroup.alpha = string.IsNullOrEmpty(line) ? 0f : subtitleAlpha;
         // Legenda logo acima da barra de baixo (sobe junto com o letterbox).
@@ -131,6 +134,7 @@ public sealed class CutsceneUI : MonoBehaviour
         speakerText.fontStyle = FontStyles.Bold;
         speakerText.characterSpacing = 4f;
         lineText = Text("Fala", sub.transform, lineSize, lineColor, new Vector2(0f, 50f), new Vector2(1500f, 110f));
+        lineText.alignment = TextAlignmentOptions.Bottom; // cresce para cima a partir da base
         lineText.outlineWidth = 0.18f;
         lineText.outlineColor = new Color32(0, 0, 0, 200);
         speakerText.outlineWidth = 0.18f;
