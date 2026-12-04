@@ -15,7 +15,6 @@ public sealed class CutsceneUI : MonoBehaviour
     [Header("Legenda")]
     [SerializeField] Color speakerColor = new Color(0.91f, 0.79f, 0.55f);
     [SerializeField] Color lineColor = new Color(0.93f, 0.92f, 0.87f);
-    [SerializeField] float speakerSize = 28f;
     [SerializeField] float lineSize = 34f;
 
     [Header("Barras de cinema")]
@@ -39,7 +38,7 @@ public sealed class CutsceneUI : MonoBehaviour
     RectTransform topBar, bottomBar;
     Image fadeImage;
     CanvasGroup subtitleGroup;
-    TMP_Text speakerText, lineText;
+    Act3DialogBox box;
     CanvasGroup skipGroup;
     TMP_Text skipText;
     RectTransform skipFill;
@@ -88,16 +87,10 @@ public sealed class CutsceneUI : MonoBehaviour
         fadeImage.color = new Color(0f, 0f, 0f, Mathf.Max(fade, timelineFade));
 
         bool diary = speaker.ToLowerInvariant().Contains("diário") || speaker.ToLowerInvariant().Contains("diario");
-        speakerText.text = speaker.ToUpperInvariant();
-        lineText.text = line;
-        // O nome fica logo acima da fala, mesmo quando a fala quebra em duas linhas.
-        float lineHeight = string.IsNullOrEmpty(line) ? 0f : lineText.GetPreferredValues(line, lineText.rectTransform.sizeDelta.x, 0f).y;
-        speakerText.rectTransform.anchoredPosition = new Vector2(0f, lineText.rectTransform.anchoredPosition.y + lineHeight + 4f);
-        lineText.fontStyle = string.IsNullOrEmpty(speaker) || diary ? FontStyles.Italic : FontStyles.Normal;
+        box.Show(speaker, line, diary);
         subtitleGroup.alpha = string.IsNullOrEmpty(line) ? 0f : subtitleAlpha;
-        // Legenda logo acima da barra de baixo (sobe junto com o letterbox).
-        ((RectTransform)subtitleGroup.transform).anchorMin = new Vector2(0.5f, Mathf.Max(h, 0.04f) + 0.015f);
-        ((RectTransform)subtitleGroup.transform).anchorMax = ((RectTransform)subtitleGroup.transform).anchorMin;
+        // A caixa de diálogo fica sobre a barra de baixo (desce um pouco para dentro dela).
+        box.Root.anchoredPosition = new Vector2(0f, Mathf.Max(0f, h * 1080f - 105f) + 12f);
 
         skipGroup.alpha = skipVisible ? 1f : 0f;
         skipFill.anchorMax = new Vector2(skipProgress, 1f);
@@ -127,18 +120,12 @@ public sealed class CutsceneUI : MonoBehaviour
         GameObject sub = new GameObject("Legenda", typeof(RectTransform));
         sub.transform.SetParent(root.transform, false);
         RectTransform subRect = (RectTransform)sub.transform;
-        subRect.pivot = new Vector2(0.5f, 0f);
-        subRect.sizeDelta = new Vector2(1500f, 170f);
+        subRect.anchorMin = Vector2.zero;
+        subRect.anchorMax = Vector2.one;
+        subRect.offsetMin = subRect.offsetMax = Vector2.zero;
         subtitleGroup = sub.AddComponent<CanvasGroup>();
-        speakerText = Text("Personagem", sub.transform, speakerSize, speakerColor, new Vector2(0f, 120f), new Vector2(1500f, 44f));
-        speakerText.fontStyle = FontStyles.Bold;
-        speakerText.characterSpacing = 4f;
-        lineText = Text("Fala", sub.transform, lineSize, lineColor, new Vector2(0f, 50f), new Vector2(1500f, 110f));
-        lineText.alignment = TextAlignmentOptions.Bottom; // cresce para cima a partir da base
-        lineText.outlineWidth = 0.18f;
-        lineText.outlineColor = new Color32(0, 0, 0, 200);
-        speakerText.outlineWidth = 0.18f;
-        speakerText.outlineColor = new Color32(0, 0, 0, 200);
+        // Caixa de diálogo com a arte do time (nome na aba, fala no corpo).
+        box = Act3DialogBox.Create(sub.transform, 840f, 12f, lineSize * 0.85f, speakerColor, lineColor);
 
         GameObject skip = new GameObject("Pular", typeof(RectTransform));
         skip.transform.SetParent(root.transform, false);

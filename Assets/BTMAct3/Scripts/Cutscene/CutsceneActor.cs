@@ -124,6 +124,14 @@ public sealed class CutsceneActor : MonoBehaviour
         {
             grabObject = target;
             attached = false;
+            regrab = false;
+        }
+        else if (attached && grabPhase < 0f && phase >= 0f)
+        {
+            // O objeto já está na mão (soltou o gesto antes): só traz de novo para a frente, sem alcançar.
+            regrab = true;
+            grabFrom = grabObject.position;
+            grabFromRotation = grabObject.rotation;
         }
         grabPhase = phase;
     }
@@ -183,8 +191,18 @@ public sealed class CutsceneActor : MonoBehaviour
 
     void UpdateGrab(Animator a)
     {
-        if (grabObject == null || grabPhase < 0f)
+        if (grabObject == null)
             return;
+        if (grabPhase < 0f)
+        {
+            // Soltou o gesto: se já tinha pego, o objeto fica preso à mão e acompanha a animação.
+            if (attached && grabObject.parent != heldBy)
+            {
+                heldBy = a.GetBoneTransform(rightHand ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                if (heldBy != null) grabObject.SetParent(heldBy, true);
+            }
+            return;
+        }
         Transform hand = a.GetBoneTransform(rightHand ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
         Transform head = a.GetBoneTransform(HumanBodyBones.Head);
         Transform foot = a.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -197,42 +215,215 @@ public sealed class CutsceneActor : MonoBehaviour
         ArmPose.Side side = rightHand ? ArmPose.Side.Right : ArmPose.Side.Left;
         ArmPose.Side other = rightHand ? ArmPose.Side.Left : ArmPose.Side.Right;
         Vector3 sideDir = rightHand ? right : -right;
-
-        if (grabPhase < 0.4f)
+        if (handleOf != grabObject)
         {
-            // Estende o braço até o objeto.
-            float w = Mathf.SmoothStep(0f, 1f, grabPhase / 0.4f);
-            if (!attached) grabFrom = grabObject.position;
-            ArmPose.Solve(a, side, grabFrom, sideDir * 0.3f - Vector3.up, Vector3.zero, w);
+            handleOf = grabObject;
+            cachedHandle = FindHandle(grabObject);
+        }
+        Transform handle = cachedHandle;
+
+        if (!attached && grabPhase < 0.4f)
+        {
+            grabFrom = grabObject.position;
+            grabFromRotation = grabObject.rotation;
+        }
+        // Pegando de novo: pula o alcance (a fase 0–1 vira 0,4–1).
+        float phase = regrab ? Mathf.Lerp(0.4f, 1f, grabPhase) : grabPhase;
+
+        if (phase < 0.4f)
+        {
+            // Estende o braço: a palma desce sobre a borda mais próxima do objeto (ou sobre o cabo).
+            float w = Mathf.SmoothStep(0f, 1f, phase / 0.4f);
+            Bounds local = LocalBounds(grabObject);
+            Vector3 grip = handle != null ? RendererCenter(handle) : ClosestTopEdge(grabObject, local, hand.position);
+            Vector3 reach = Vector3.ProjectOnPlane(grip - hand.position, Vector3.up);
+            reach = reach.sqrMagnitude > 1e-6f ? reach.normalized : forward;
+            Vector3 wrist = grip + Vector3.up * (0.035f * h / 1.6f) - reach * PalmLength(a, rightHand) * 0.8f;
+            Curl(a, rightHand, 0.7f * w);
+            ArmPose.Solve(a, side, wrist, sideDir * 0.3f - Vector3.up, Vector3.zero, w);
             return;
         }
 
-        if (!attached)
+        attached = true;
+        float bring = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((phase - 0.4f) / 0.3f));
+        Vector3 toFace = head.position - readPoint;
+        Quaternion readRotation = Quaternion.LookRotation(-forward, Vector3.Lerp(Vector3.up, toFace.normalized, 0.6f));
+
+        if (handle != null)
         {
-            // Pega: o objeto passa a seguir a mão.
-            grabObject.SetParent(hand, true);
-            attached = true;
+            // Objeto com cabo (o espelho): uma mão só, cabo na palma, o vidro virado para o rosto.
+            Vector3 wrist = Vector3.Lerp(grabFrom, readPoint + sideDir * (0.05f * h) - Vector3.up * (0.08f * h), bring);
+            Curl(a, rightHand, 0.85f);
+            ArmPose.Solve(a, side, wrist, sideDir * 0.4f - Vector3.up, Vector3.zero, 1f);
+            grabObject.rotation = Quaternion.Slerp(grabFromRotation, HandleRotation(grabObject, handle, head.position - wrist), bring);
+            Vector3 palm = Palm(a, rightHand);
+            grabObject.position += palm - RendererCenter(handle);
         }
-
-        float bring = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((grabPhase - 0.4f) / 0.3f));
-        Vector3 target = Vector3.Lerp(grabFrom, readPoint + sideDir * (0.06f * h), bring);
-        ArmPose.Solve(a, side, target, sideDir * 0.4f - Vector3.up, Vector3.zero, 1f);
-        // A outra mão vem segurar do outro lado.
-        ArmPose.Solve(a, other, readPoint - sideDir * (0.06f * h), -sideDir * 0.4f - Vector3.up, Vector3.zero, bring);
-
-        // O objeto fica de frente para o rosto, inclinado como um livro aberto.
-        Vector3 toFace = head.position - grabObject.position;
-        if (toFace.sqrMagnitude > 0.0001f)
-            grabObject.rotation = Quaternion.Slerp(grabObject.rotation,
-                Quaternion.LookRotation(-forward, Vector3.Lerp(Vector3.up, toFace.normalized, 0.6f)), bring);
-        grabObject.position = Vector3.Lerp(grabObject.position, (hand.position + a.GetBoneTransform(rightHand ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand).position) * 0.5f + Vector3.up * 0.02f * h, bring);
+        else
+        {
+            // Livro/caderno: o objeto vai para a frente do peito e as duas mãos seguram as laterais.
+            grabObject.SetPositionAndRotation(Vector3.Lerp(grabFrom, readPoint, bring),
+                Quaternion.Slerp(grabFromRotation, readRotation, bring));
+            Bounds local = LocalBounds(grabObject);
+            Vector3 axis = grabObject.TransformDirection(Vector3.right);
+            Vector3 center = grabObject.TransformPoint(local.center);
+            float half = local.extents.x * grabObject.lossyScale.x;
+            Vector3 outward = Vector3.Dot(axis, sideDir) >= 0f ? axis : -axis;
+            float palm = PalmLength(a, rightHand);
+            // Pulso um pouco para fora e para baixo da borda: os dedos dobram por trás da capa.
+            Vector3 mainWrist = center + outward * (half + palm * 0.12f) - Vector3.up * (0.03f * h) + forward * 0.015f;
+            Vector3 otherWrist = center - outward * (half + palm * 0.12f) - Vector3.up * (0.03f * h) + forward * 0.015f;
+            Curl(a, rightHand, 0.7f);
+            Curl(a, !rightHand, 0.7f * bring);
+            ArmPose.Solve(a, side, mainWrist, sideDir * 0.5f - Vector3.up, Vector3.up, 1f);
+            ArmPose.Solve(a, other, otherWrist, -sideDir * 0.5f - Vector3.up, Vector3.up, bring);
+        }
 
         CutsceneProp prop = grabObject.GetComponent<CutsceneProp>();
         if (prop != null)
-            prop.SetOpen(grabPhase >= 0.7f);
-        if (grabPhase >= 0.6f)
+            prop.SetOpen(phase >= 0.7f);
+        if (phase >= 0.6f)
             SetLook(grabObject, 1f);
     }
+
+    // ------------------------------------------------------------------ mãos
+    Transform heldBy;
+    bool regrab;
+    Transform handleOf, cachedHandle;
+    Quaternion grabFromRotation;
+
+    static Transform FindHandle(Transform obj)
+    {
+        foreach (Transform t in obj.GetComponentsInChildren<Transform>())
+            if (t.name.EndsWith("pCylinder4") || t.name.StartsWith("Cabo"))
+                return t;
+        return null;
+    }
+
+    /// <summary>Giro do objeto com cabo: cabo para baixo, vidro (pDisc2, eixo Y) virado para o rosto.</summary>
+    static Quaternion HandleRotation(Transform obj, Transform handle, Vector3 toFace)
+    {
+        Transform glass = null;
+        foreach (Transform t in obj.GetComponentsInChildren<Transform>())
+            if (t.name.EndsWith("pDisc2")) { glass = t; break; }
+        Vector3 normal = glass != null ? glass.up : obj.forward;
+        Vector3 up = (glass != null ? RendererCenter(glass) : obj.position) - RendererCenter(handle);
+        if (up.sqrMagnitude < 1e-6f || toFace.sqrMagnitude < 1e-6f)
+            return obj.rotation;
+        Quaternion current = Quaternion.LookRotation(normal, up);
+        Quaternion wanted = Quaternion.LookRotation(toFace.normalized, Vector3.up);
+        return wanted * Quaternion.Inverse(current) * obj.rotation;
+    }
+
+    static Vector3 RendererCenter(Transform t)
+    {
+        // Centro da malha pela transformação (Renderer.bounds pode estar atrasado dentro do mesmo quadro).
+        MeshFilter mf = t.GetComponent<MeshFilter>();
+        return mf != null && mf.sharedMesh != null ? t.TransformPoint(mf.sharedMesh.bounds.center) : t.position;
+    }
+
+    /// <summary>Caixa do objeto no espaço dele (só as partes visíveis: livro aberto ou fechado).</summary>
+    static Bounds LocalBounds(Transform obj)
+    {
+        bool any = false;
+        Bounds b = new Bounds();
+        foreach (MeshFilter mf in obj.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mf.sharedMesh == null) continue;
+            Bounds m = mf.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = m.center + Vector3.Scale(m.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                Vector3 p = obj.InverseTransformPoint(mf.transform.TransformPoint(corner));
+                if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+            }
+        }
+        return any ? b : new Bounds(Vector3.zero, Vector3.one * 0.1f);
+    }
+
+    /// <summary>Ponto no meio da borda de cima mais perto da mão (onde a palma pousa para pegar).</summary>
+    static Vector3 ClosestTopEdge(Transform obj, Bounds local, Vector3 from)
+    {
+        Vector3 f = obj.InverseTransformPoint(from);
+        Vector3 c = local.center, e = local.extents;
+        Vector3[] edges =
+        {
+            new Vector3(c.x + e.x, c.y + e.y, c.z), new Vector3(c.x - e.x, c.y + e.y, c.z),
+            new Vector3(c.x, c.y + e.y, c.z + e.z), new Vector3(c.x, c.y + e.y, c.z - e.z),
+        };
+        Vector3 best = edges[0];
+        foreach (Vector3 p in edges)
+            if ((p - f).sqrMagnitude < (best - f).sqrMagnitude) best = p;
+        // Um pouco para dentro da borda, para os dedos ficarem em cima do objeto.
+        return obj.TransformPoint(Vector3.Lerp(best, new Vector3(c.x, c.y + e.y, c.z), 0.2f));
+    }
+
+    static Vector3 Palm(Animator a, bool right)
+    {
+        Transform hand = a.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+        Transform middle = a.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+        return middle != null ? Vector3.Lerp(hand.position, middle.position, 0.6f) : hand.position;
+    }
+
+    static float PalmLength(Animator a, bool right)
+    {
+        Transform hand = a.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+        Transform middle = a.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+        return hand != null && middle != null ? Vector3.Distance(hand.position, middle.position) : 0.09f;
+    }
+
+    /// <summary>
+    /// Fecha os dedos (0 = solto, 1 = punho) girando os ossos dos dedos na direção da palma.
+    /// A palma é achada pela geometria da mão (linha dos nós dos dedos × direção dos dedos), então vale para qualquer rig.
+    /// Chame antes do ArmPose.Solve (os dedos são filhos da mão e acompanham o giro do braço).
+    /// </summary>
+    static void Curl(Animator a, bool right, float amount)
+    {
+        amount = Mathf.Clamp01(amount);
+        if (amount <= 0.01f)
+            return;
+        Transform hand = a.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+        Transform index = a.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
+        Transform little = a.GetBoneTransform(right ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+        Transform middle = a.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+        if (hand == null || index == null || little == null || middle == null)
+            return;
+        Vector3 palm = Vector3.Cross(index.position - little.position, middle.position - hand.position);
+        if (right) palm = -palm;
+        if (palm.sqrMagnitude < 1e-8f)
+            return;
+        palm.Normalize();
+
+        HumanBodyBones first = right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal;
+        for (int finger = 0; finger < 4; finger++) // indicador, médio, anelar, mínimo
+        {
+            Transform previous = hand;
+            for (int joint = 0; joint < 3; joint++)
+            {
+                Transform bone = a.GetBoneTransform(first + finger * 3 + joint);
+                if (bone == null) break;
+                Transform next = joint < 2 ? a.GetBoneTransform(first + finger * 3 + joint + 1) : (bone.childCount > 0 ? bone.GetChild(0) : null);
+                Vector3 dir = next != null ? next.position - bone.position : bone.position - previous.position;
+                Vector3 axis = Vector3.Cross(dir, palm);
+                if (axis.sqrMagnitude > 1e-10f)
+                    bone.rotation = Quaternion.AngleAxis(FingerAngles[joint] * amount, axis.normalized) * bone.rotation;
+                previous = bone;
+            }
+        }
+        // Polegar: só fecha um pouco por cima dos dedos.
+        HumanBodyBones thumb = right ? HumanBodyBones.RightThumbProximal : HumanBodyBones.LeftThumbProximal;
+        for (int joint = 0; joint < 2; joint++)
+        {
+            Transform bone = a.GetBoneTransform(thumb + joint);
+            Transform next = a.GetBoneTransform(thumb + joint + 1);
+            if (bone == null || next == null) break;
+            Vector3 axis = Vector3.Cross(next.position - bone.position, palm);
+            if (axis.sqrMagnitude > 1e-10f)
+                bone.rotation = Quaternion.AngleAxis(22f * amount, axis.normalized) * bone.rotation;
+        }
+    }
+
+    static readonly float[] FingerAngles = { 55f, 70f, 45f };
 
     void UpdateLook(Animator a, float dt)
     {

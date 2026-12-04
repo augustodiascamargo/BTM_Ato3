@@ -21,8 +21,7 @@ public sealed class Act3Cards : MonoBehaviour
 
     CanvasGroup group;
     TMP_Text titleText;
-    TMP_Text speakerText;
-    TMP_Text lineText;
+    Act3DialogBox box;
     readonly List<Behaviour> paused = new List<Behaviour>();
 
     public static void Play(string title, string[] lines, Action onDone, bool opaque = true)
@@ -97,14 +96,12 @@ public sealed class Act3Cards : MonoBehaviour
                 text = raw.Substring(split + 1).Trim();
             }
 
-            speakerText.text = speaker.ToUpperInvariant();
-            lineText.text = text;
-            lineText.fontStyle = string.IsNullOrEmpty(speaker) ? FontStyles.Italic : FontStyles.Normal;
+            box.Show(speaker, text, false);
+            box.Group.alpha = 1f;
             yield return Hold(Mathf.Clamp(2.2f + text.Length * 0.035f, 2.6f, 7f));
         }
 
-        speakerText.text = "";
-        lineText.text = "";
+        box.Group.alpha = 0f;
         yield return Fade(1f, 0f, 0.45f);
 
         IsPlaying = false;
@@ -163,12 +160,11 @@ public sealed class Act3Cards : MonoBehaviour
         titleText = Text("Titulo", 52f, new Vector2(0.5f, 0.6f), new Vector2(1400f, 100f), new Color(0.91f, 0.79f, 0.55f));
         titleText.fontStyle = FontStyles.Bold;
         titleText.characterSpacing = 6f;
-        speakerText = Text("Personagem", 26f, new Vector2(0.5f, 0.5f), new Vector2(1300f, 50f), new Color(0.91f, 0.79f, 0.55f));
-        speakerText.fontStyle = FontStyles.Bold;
-        speakerText.characterSpacing = 4f;
-        lineText = Text("Fala", 32f, new Vector2(0.5f, 0.38f), new Vector2(1320f, 220f), new Color(0.93f, 0.92f, 0.87f));
+        // Caixa de diálogo ornamentada (arte do time) na parte de baixo, como no Exemplos/Fábrica.png.
+        box = Act3DialogBox.Create(transform, 1480f, 40f, 34f, new Color(0.91f, 0.79f, 0.55f), new Color(0.93f, 0.92f, 0.87f));
+        box.Group.alpha = 0f;
 
-        TMP_Text hint = Text("Dica", 17f, new Vector2(0.5f, 0.06f), new Vector2(900f, 40f), new Color(1f, 1f, 1f, 0.45f));
+        TMP_Text hint = Text("Dica", 17f, new Vector2(0.5f, 0.022f), new Vector2(900f, 40f), new Color(1f, 1f, 1f, 0.45f));
         hint.text = "Espaço / clique para avançar";
     }
 

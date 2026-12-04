@@ -64,9 +64,11 @@ public sealed class Act3Fury : MonoBehaviour
         {
             if (wasEmpowered)
                 Value = 0f;
-            if (Time.time >= pausedUntil)
+            // A fúria é do Ethan: com a Elisa (fase furtiva) ela só guarda o bônus de passar despercebida.
+            bool ethan = Act3Character.Instance == null || Act3Character.Instance.Current == Act3Character.Who.Ethan;
+            if (ethan && Time.time >= pausedUntil)
                 Value = Mathf.Min(1f, Value + Time.deltaTime / secondsToFill);
-            if (Value >= 1f)
+            if (ethan && Value >= 1f)
                 Activate();
         }
         wasEmpowered = Empowered;

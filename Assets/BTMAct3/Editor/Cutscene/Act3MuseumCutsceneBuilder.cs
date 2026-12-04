@@ -242,6 +242,9 @@ public static class Act3MuseumCutsceneBuilder
         double f1 = Speak(lines, f1Start + 0.2, museum[5], fax, c);
         CutsceneBuilderKit.Shot(c, camTrack, f1Start + 5.5, 2.2, camNecklace);
         CutsceneBuilderKit.Shot(c, camTrack, f1Start + 7.7, 2.2, camMirrorHand);
+        // Para o inserto, Ethan ergue de novo o espelho que está na mão (começa fora de quadro, no inserto do colar).
+        if (mirror != null)
+            Grab(c, ethanGrab, f1Start + 6.2, 4.3, mirror, false);
         double f2Start = Math.Max(f1 + 0.2, f1Start + 5.6);
         double f2 = Speak(lines, f2Start, museum[6], fax, c);
         CutsceneBuilderKit.Look(c, look[fax], f2Start, f2 - f2Start, ethan.transform);
@@ -295,7 +298,7 @@ public static class Act3MuseumCutsceneBuilder
         double take = lib + 4.2;
         TimelineClip diaryGrab = Grab(c, ethanGrab, take, 120.0, diary, true);
         CinemachineCamera camRead = CutsceneBuilderKit.Camera(cams, "6b_Lendo_Diario",
-            new Vector3(6.45f, 1.35f, 18.0f), new Vector3(5.75f, 0.55f, 17.2f), 36f, null);
+            new Vector3(6.4f, 1.32f, 17.45f), new Vector3(5.72f, 0.78f, 17.17f), 38f, null); // por cima do ombro direito, olhando o diário nas mãos
         double readStart = Math.Max(n2, take + 2.4);
         CutsceneBuilderKit.Shot(c, camTrack, lib, readStart + 0.2 - lib, camLib);
         double d1 = Speak(lines, readStart + 0.3, final[2], null, c);
@@ -310,6 +313,10 @@ public static class Act3MuseumCutsceneBuilder
         // Escurece no fim (a Timeline acaba aqui; depois vem "BEYOND THE MIRROR — Fim.").
         CutsceneBuilderKit.Fade(fade, end - 1.2, 1.2, FadeClip.Tipo.Escurecer);
 
+        // Corpo vivo: andar enquanto se desloca e respirar (Idle) quando está parado.
+        foreach (CutsceneActor a in move.Keys)
+            FillBodyAnimation(c, anim[a], move[a], a == fax || a == g1, end);
+
         EditorUtility.SetDirty(CutsceneBuilderKit.Timeline(c));
         AssetDatabase.SaveAssets();
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -317,6 +324,79 @@ public static class Act3MuseumCutsceneBuilder
     }
 
     // ------------------------------------------------------------------ atores e trilhas
+    /// <summary>
+    /// Preenche a trilha de animação do ator: Walk durante os clips "Mover" (com a velocidade do passo
+    /// ajustada à distância), Idle em todo o resto. Clips já colocados (levantar, falar) têm prioridade.
+    /// Os clips gerados se sobrepõem 0,25 s aos vizinhos e a Timeline mistura um no outro.
+    /// </summary>
+    static void FillBodyAnimation(CutsceneDirector c, AnimationTrack track, ActorMoveTrack moves, bool female, double end)
+    {
+        string g = female ? "Female" : "Male", x = female ? "HumanF" : "HumanM";
+        AnimationClip idle = CutsceneClips.Kevin(g + "/Idles/" + x + "@Idle01");
+        AnimationClip walk = CutsceneClips.Kevin(g + "/Movement/Walk/" + x + "@Walk01_Forward");
+        AnimationClip walkRm = CutsceneClips.Kevin(g + "/Movement/Walk/RootMotion/" + x + "@Walk01_Forward [RM]");
+        float stride = walkRm != null && walkRm.averageSpeed.magnitude > 0.3f ? walkRm.averageSpeed.magnitude : 1.3f;
+        if (idle == null || walk == null)
+        {
+            Debug.LogWarning("Faltam as animações Idle/Walk do Kevin Iglesias para " + track.name);
+            return;
+        }
+
+        var fixedClips = track.GetClips().Select(k => (k.start, k.end)).ToList();
+        var walks = new List<(double start, double end, double speed)>();
+        foreach (TimelineClip k in moves.GetClips())
+        {
+            var m = (ActorMoveClip)k.asset;
+            if (m.velocidadeAnimacao <= 0f || k.duration < 0.35) continue;
+            Transform from = c.Director.GetReferenceValue(m.origem.exposedName, out bool okA) as Transform;
+            Transform to = c.Director.GetReferenceValue(m.destino.exposedName, out bool okB) as Transform;
+            if (!okA || !okB || from == null || to == null) continue;
+            float dist = Vector3.Distance(from.position, to.position);
+            if (dist < 0.3f) continue;
+            walks.Add((k.start, k.end, dist / k.duration));
+        }
+
+        // Fatias da linha do tempo: cada uma é "fixo", "andar" ou "parado".
+        var cuts = new SortedSet<double> { 0, end };
+        foreach (var f in fixedClips) { cuts.Add(Math.Max(0, f.start)); cuts.Add(Math.Min(end, f.end)); }
+        foreach (var w in walks) { cuts.Add(Math.Max(0, w.start)); cuts.Add(Math.Min(end, w.end)); }
+        double[] times = cuts.Where(v => v >= 0 && v <= end).ToArray();
+        var spans = new List<(double start, double end, int kind, double speed)>(); // 1 andar, 2 parado
+        for (int i = 0; i + 1 < times.Length; i++)
+        {
+            double a = times[i], b = times[i + 1], mid = (a + b) * 0.5;
+            if (b - a < 0.01 || fixedClips.Any(f => mid >= f.start && mid < f.end)) continue;
+            int wi = walks.FindIndex(w => mid >= w.start && mid < w.end);
+            int kind = wi >= 0 ? 1 : 2;
+            double speed = wi >= 0 ? walks[wi].speed : 0;
+            if (spans.Count > 0 && spans[^1].kind == kind && Math.Abs(spans[^1].end - a) < 0.01 && Math.Abs(spans[^1].speed - speed) < 0.05)
+                spans[^1] = (spans[^1].start, b, kind, speed);
+            else
+                spans.Add((a, b, kind, speed));
+        }
+
+        const double overlap = 0.25;
+        foreach (var span in spans)
+        {
+            double s0 = Math.Max(0, span.start - overlap), s1 = Math.Min(end, span.end + overlap);
+            TimelineClip clip = track.CreateClip(span.kind == 1 ? walk : idle);
+            clip.start = s0;
+            clip.duration = s1 - s0;
+            if (span.kind == 1)
+            {
+                clip.timeScale = Mathf.Clamp((float)span.speed / stride, 0.6f, 1.6f);
+                clip.displayName = "Andar";
+            }
+            else
+            {
+                // Cada ator começa o Idle num ponto diferente, para não respirarem todos juntos.
+                clip.clipIn = (track.name.GetHashCode() & 0xff) / 255.0 * idle.length;
+                clip.displayName = "Parado";
+            }
+            ((AnimationPlayableAsset)clip.asset).loop = AnimationPlayableAsset.LoopMode.On;
+        }
+    }
+
     static CutsceneActor Actor(string name, Vector3 position, float yaw)
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Act3CharacterImporter.PrefabPath(name));

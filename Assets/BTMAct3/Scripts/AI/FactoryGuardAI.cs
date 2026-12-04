@@ -133,6 +133,25 @@ public sealed class FactoryGuardAI : MonoBehaviour
     float stunnedUntil; // contra-ataque/onda de choque: o próximo OnHurt não encurta o atordoamento
     Canvas healthBar;
 
+    /// <summary>Quanto ele já percebeu o jogador (0 a 1; 1 = detectado). Usado pelo HUD de furtividade.</summary>
+    public float Detection01 => HasDetectedPlayer ? 1f : Mathf.Clamp01(detection / secondsToDetect);
+    /// <summary>Está vendo o jogador agora (HUD: câmera acesa).</summary>
+    public bool SeesPlayer => !IsDead && vision != null && vision.CanSeePlayer;
+
+    /// <summary>O mais desconfiado dos guardas vivos (0 a 1) e se algum está vendo o jogador agora.</summary>
+    public static float HighestDetection(out bool anyoneSees)
+    {
+        float best = 0f;
+        anyoneSees = false;
+        foreach (FactoryGuardAI g in All)
+        {
+            if (g == null || g.IsDead) continue;
+            best = Mathf.Max(best, g.Detection01);
+            anyoneSees |= g.SeesPlayer;
+        }
+        return best;
+    }
+
     /// <summary>Piscando antes do golpe: é a hora do contra-ataque (botão direito).</summary>
     public bool IsTelegraphing => !IsDead && state == State.Windup;
 
