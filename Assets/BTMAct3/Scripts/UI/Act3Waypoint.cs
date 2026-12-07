@@ -21,6 +21,7 @@ public sealed class Act3Waypoint : MonoBehaviour
     bool hasTarget;
     string title;
 
+    const float nearHide = 2.5f;
     static readonly Color MarkColor = new Color(0.55f, 0.85f, 1f);
 
     static Act3Waypoint Get()
@@ -121,8 +122,16 @@ public sealed class Act3Waypoint : MonoBehaviour
     void LateUpdate()
     {
         Camera cam = Camera.main;
-        bool visible = hasTarget && cam != null && !Act3Cards.IsPlaying;
         if (target != null) point = target.position;
+        float dist = 0f;
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+        {
+            Vector3 d = point - player.transform.position; d.y = 0f;
+            dist = d.magnitude;
+        }
+        // Já ao lado do alvo, quem avisa é o selo de interação (Act3InteractMarker).
+        bool visible = hasTarget && cam != null && !Act3Cards.IsPlaying && (player == null || dist > nearHide);
         group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, Time.unscaledDeltaTime * 4f);
         if (beacon.enabled)
         {
@@ -144,13 +153,6 @@ public sealed class Act3Waypoint : MonoBehaviour
         sp.y = Mathf.Clamp(sp.y, marginY, Screen.height - marginY);
         root.position = new Vector3(sp.x, sp.y, 0f);
 
-        float dist = 0f;
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
-        {
-            Vector3 d = point - player.transform.position; d.y = 0f;
-            dist = d.magnitude;
-        }
         // Fora da tela: setas indicam para que lado virar a câmera.
         bool left = sp.x < Screen.width * 0.5f;
         string arrow = off && left ? "<< " : "";

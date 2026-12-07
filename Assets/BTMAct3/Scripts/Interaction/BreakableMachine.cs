@@ -1,10 +1,10 @@
 using System;
-using TMPro;
 using UnityEngine;
 
 /// <summary>
 /// Máquina da metalurgia que pode ser sabotada.
 /// Segurar E perto dela ou acertá-la com um objeto arremessado conta um golpe; cada golpe faz barulho.
+/// O aviso é o selo "E" (Act3InteractMarker) em cima da máquina; o anel enche enquanto segura.
 /// </summary>
 public sealed class BreakableMachine : MonoBehaviour
 {
@@ -25,7 +25,7 @@ public sealed class BreakableMachine : MonoBehaviour
     public bool IsBroken { get; private set; }
 
     Transform player;
-    TextMeshPro prompt;
+    Vector3 promptOffset;
     ParticleSystem sparks;
     ParticleSystem smoke;
     MaterialPropertyBlock block;
@@ -70,7 +70,6 @@ public sealed class BreakableMachine : MonoBehaviour
         if (!near)
         {
             hold = 0f;
-            prompt.text = "";
             return;
         }
 
@@ -90,10 +89,8 @@ public sealed class BreakableMachine : MonoBehaviour
 
         if (IsBroken)
             return;
-        string bar = hold > 0f ? "\n" + Bar(hold / sabotageHoldSeconds) : "";
-        prompt.text = "Segure E para sabotar  (" + hits + "/" + hitsToBreak + ")" + bar;
-        if (Camera.main != null)
-            prompt.transform.rotation = Camera.main.transform.rotation;
+        Act3InteractMarker.Request(transform.position + promptOffset,
+            "Sabotar  " + hits + "/" + hitsToBreak, hold / sabotageHoldSeconds);
     }
 
     void OnCollisionEnter(Collision collision)
@@ -119,7 +116,6 @@ public sealed class BreakableMachine : MonoBehaviour
     void Break()
     {
         IsBroken = true;
-        prompt.text = "";
         foreach (Renderer r in bodyRenderers)
         {
             if (r == null) continue;
@@ -139,26 +135,14 @@ public sealed class BreakableMachine : MonoBehaviour
         Broken?.Invoke(this);
     }
 
-    static string Bar(float t)
-    {
-        int filled = Mathf.RoundToInt(Mathf.Clamp01(t) * 12f);
-        return "<color=#FFC860>" + new string('I', filled) + "</color><color=#5A5A5A>" + new string('I', 12 - filled) + "</color>";
-    }
-
+    /// <summary>Ponto do aviso: um pouco abaixo do topo da máquina (o martelo é alto e sairia da tela).</summary>
     void BuildPrompt()
     {
-        GameObject go = new GameObject("Aviso_Sabotagem");
-        go.transform.SetParent(transform, false);
-        float top = 2.5f;
+        float top = 2.2f;
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
-            top = Mathf.Max(top, r.bounds.max.y - transform.position.y);
-        go.transform.position = transform.position + Vector3.up * (top + 0.4f);
-        prompt = go.AddComponent<TextMeshPro>();
-        prompt.font = TMP_Settings.defaultFontAsset;
-        prompt.fontSize = 2.6f;
-        prompt.alignment = TextAlignmentOptions.Center;
-        prompt.color = new Color(0.95f, 0.9f, 0.78f);
-        prompt.text = "";
+            if (!(r is ParticleSystemRenderer))
+                top = Mathf.Max(top, r.bounds.max.y - transform.position.y);
+        promptOffset = Vector3.up * Mathf.Min(top * 0.6f, 2.4f);
     }
 
     ParticleSystem BuildParticles(string name, Color color, bool loop)

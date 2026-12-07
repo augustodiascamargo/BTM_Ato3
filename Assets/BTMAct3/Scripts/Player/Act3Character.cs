@@ -38,6 +38,7 @@ public sealed class Act3Character : MonoBehaviour
     public float BaseDamage => punchDamage;
 
     PlayerController controller;
+    PlayerPickup pickup;
     float baseWalk, baseSprint, baseCrouch;
     float nextStepNoise;
 
@@ -52,6 +53,10 @@ public sealed class Act3Character : MonoBehaviour
         baseSprint = controller.sprintSpeed;
         baseCrouch = controller.crouchSpeed;
         controller.canJump = false; // o Ato 3 não tem pulo
+        // O aviso "[ E ] PEGAR OBJETO" no centro da tela vira o selo em cima do objeto (Act3InteractMarker).
+        pickup = GetComponent<PlayerPickup>();
+        if (pickup != null)
+            pickup.showCenterPrompt = false;
         controller.attackForwardOffset = 0f;
         controller.attackRadius = punchReach;
         controller.attackArc = punchArc;
@@ -126,11 +131,27 @@ public sealed class Act3Character : MonoBehaviour
 
     void Update()
     {
+        ShowPickupMarker();
         if (Current != Who.Ethan || Act3Cards.IsPlaying)
             return;
         if (!controller.IsMoving() || controller.IsCrouching || Time.time < nextStepNoise)
             return;
         nextStepNoise = Time.time + ethanStepInterval;
         Act3Noise.Emit(transform.position, ethanStepNoiseRadius);
+    }
+
+    /// <summary>Selo "E · Pegar" em cima da peça que seria pega agora.</summary>
+    void ShowPickupMarker()
+    {
+        if (pickup == null || !pickup.enabled)
+            return;
+        Rigidbody target = pickup.PickupTarget;
+        if (target == null)
+            return;
+        Vector3 top = target.position;
+        Renderer r = target.GetComponentInChildren<Renderer>();
+        if (r != null)
+            top = new Vector3(r.bounds.center.x, r.bounds.max.y, r.bounds.center.z);
+        Act3InteractMarker.Request(top + Vector3.up * 0.35f, "Pegar");
     }
 }

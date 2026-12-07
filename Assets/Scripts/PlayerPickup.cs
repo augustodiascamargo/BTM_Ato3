@@ -39,6 +39,11 @@ public class PlayerPickup : MonoBehaviour
     [Header("Tag do objeto")]
     [SerializeField] private string throwableTag = "Throwable";
 
+    [Tooltip("Mostra o aviso \"[ E ] PEGAR OBJETO\" no centro da tela. O Ato 3 desliga e usa o próprio selo.")]
+    public bool showCenterPrompt = true;
+    /// <summary>Objeto que seria pego ao apertar E agora (null se não houver ou se já está segurando algo).</summary>
+    public Rigidbody PickupTarget => heldBody == null ? targetBody : null;
+
     private Rigidbody heldBody;
     private Rigidbody targetBody;
     private float chargeTimer;
@@ -569,7 +574,7 @@ public class PlayerPickup : MonoBehaviour
         if (hudRoot == null)
             return;
 
-        bool hasTarget = heldBody == null && targetBody != null;
+        bool hasTarget = showCenterPrompt && heldBody == null && targetBody != null;
         bool isHolding = heldBody != null;
         pickupPromptGroup.alpha = Mathf.MoveTowards(
             pickupPromptGroup.alpha,
