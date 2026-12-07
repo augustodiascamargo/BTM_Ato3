@@ -1217,7 +1217,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a701906382a540c4ba0c5ad8559e9a5c, type: 2}
+  - {fileID: 2100000, guid: 6fcc729a5fb607249b96a7d6372bc794, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1504,7 +1504,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_LocalScale: {x: 0.7022047, y: 0.7022047, z: 0.7022047}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5178805338504330139}
@@ -1625,8 +1625,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyVision
   player: {fileID: 0}
-  playerTargetHeight: 0.5882653
-  eyeHeight: 1.000051
+  playerTargetHeight: 0.6884711
+  eyeHeight: 1.1704009
   viewAngle: 110
   viewDistance: 9
   visionLayers:
@@ -1644,7 +1644,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f18c4a971b43c5a0b766b1a4e6d283, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyModelAnimator
-  locomotionController: {fileID: 9100000, guid: 7091a67fb0144c047a2f7ca7c3f48c36, type: 2}
+  locomotionController: {fileID: 9100000, guid: 2775a1e93a5569a47b16b410a506c33d, type: 2}
   runBlendSpeed: 3.5
   animationDampTime: 0.18
 --- !u!114 &5080052957068510018
@@ -1678,6 +1678,9 @@ MonoBehaviour:
   waitAtPoint: 2
   secondsToDetect: 5
   crouchDetectionRate: 0.6
+  closeDetectionMultiplier: 1.6
+  farDetectionMultiplier: 0.35
+  farDetectionDistance: 9
   startAggressive: 0
   maxHealth: 7
   damage: 1
@@ -1686,8 +1689,22 @@ MonoBehaviour:
   windup: 0.65
   recover: 0.9
   telegraphColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  staggerHits: 3
+  poiseRegenDelay: 1.5
+  braceTime: 0.25
+  counterWindup: 0.45
+  counterColor: {r: 1, g: 0.35, b: 0.08, a: 1}
+  groupAttackSpacing: 0.9
+  counteredStun: 1.4
+  healthBarWidth: 0.7
+  healthBarHideDistance: 1.6
   maxSimultaneousAttackers: 2
   sneakPastDistance: 2.5
+  investigateThreshold: 0.8
+  lostSightPause: 0.7
+  investigateSpeedMultiplier: 1.25
+  lookAroundSeconds: 3.5
+  lookAroundAngle: 70
 --- !u!1 &8043707507898130509
 GameObject:
   m_ObjectHideFlags: 0

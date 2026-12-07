@@ -37,6 +37,8 @@ public static class Act3Builder
     static readonly Color MetalColor = new Color(0.22f, 0.25f, 0.3f);
     static readonly Color CrateColor = new Color(0.35f, 0.33f, 0.31f);
     static readonly Color WorkerColor = new Color(0.52f, 0.56f, 0.63f);
+    // Farda azul-marinho dos guardas: escura, para o aviso de golpe (amarelo/laranja) aparecer bem.
+    static readonly Color GuardColor = new Color(0.13f, 0.16f, 0.26f);
     static readonly Color TownColor = new Color(0.2f, 0.22f, 0.27f);
 
     // ==================================================================
@@ -351,6 +353,7 @@ public static class Act3Builder
         public readonly Material Metal = Mat("Act3_Metal", MetalColor);
         public readonly Material Crate = Mat("Act3_Caixote", CrateColor);
         public readonly Material Worker = Mat("Act3_Trabalhador", WorkerColor);
+        public readonly Material Guard = Mat("Act3_Guarda", GuardColor);
         public readonly Material Town = Mat("Act3_Cidade", TownColor);
         public readonly Material Lamp = Mat("Act3_Lampada", new Color(1f, 0.75f, 0.45f), new Color(1.6f, 1.05f, 0.5f));
         public readonly Material Dark = Mat("Act3_Escuro", new Color(0.02f, 0.02f, 0.025f));
@@ -664,7 +667,7 @@ public static class Act3Builder
             SceneManager.MoveGameObjectToScene(guard, destination);
             guard.name = "Act3_GuardaFabrica";
             Strip(guard, keepVision: true);
-            ReplaceVisual(guard, DummyPath + "HumanM_Dummy_Red.prefab", null);
+            ReplaceVisual(guard, DummyPath + "HumanM_Dummy_Red.prefab", m.Guard);
             NormalizeHeight(guard, targetHeight);
             SerializedObject vision = new SerializedObject(guard.GetComponent<EnemyVision>());
             vision.FindProperty("player").objectReferenceValue = null; // apontava para o jogador da SampleScene

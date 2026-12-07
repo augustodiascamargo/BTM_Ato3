@@ -35,6 +35,7 @@ public sealed class Act3Hud : MonoBehaviour
 
     Image orb;
     Image orbGlow;
+    TMP_Text furyHint;
     Image healthFill;
     Image cameraIcon;
     Image portrait;
@@ -74,6 +75,13 @@ public sealed class Act3Hud : MonoBehaviour
     {
         if (instance == this)
             instance = null;
+    }
+
+    /// <summary>Mostra/esconde a HUD inteira (a apresentação de combate esconde durante a cena).</summary>
+    public static void SetVisible(bool visible)
+    {
+        if (instance != null && instance.TryGetComponent(out Canvas canvas))
+            canvas.enabled = visible;
     }
 
     public static void SetObjective(string text)
@@ -195,8 +203,12 @@ public sealed class Act3Hud : MonoBehaviour
             // Ethan: orbe de fúria; quando a fúria está ativa ele brilha pulsando.
             orb.sprite = Step("Orbe_Furia", furyValue);
             cameraIcon.enabled = false;
-            float pulse = furyEmpowered ? 0.45f + 0.35f * Mathf.Sin(Time.unscaledTime * 8f) : 0f;
+            bool ready = Act3Fury.Instance != null && Act3Fury.Instance.Ready;
+            float pulse = furyEmpowered ? 0.45f + 0.35f * Mathf.Sin(Time.unscaledTime * 8f)
+                : ready ? 0.3f + 0.25f * Mathf.Sin(Time.unscaledTime * 4f) : 0f;
             orbGlow.color = new Color(1f, 0.55f, 0.2f, Mathf.Max(0f, pulse));
+            furyHint.text = ready ? Act3Fury.Instance.ActivateKey + "  ·  FÚRIA" : "";
+            furyHint.alpha = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 4f);
         }
         else
         {
@@ -205,6 +217,7 @@ public sealed class Act3Hud : MonoBehaviour
             bool hidden = controller != null && controller.IsCrouching && !seen;
             orb.sprite = Step(hidden ? "Orbe_Escondida" : "Orbe_Furtividade", shownStealth);
             cameraIcon.enabled = true;
+            furyHint.text = "";
             cameraIcon.sprite = Sprite(seen ? "Camera_Ligada" : "Camera_Desligada");
             orbGlow.color = seen ? new Color(1f, 0.15f, 0.1f, 0.25f + 0.2f * Mathf.Sin(Time.unscaledTime * 10f)) : Color.clear;
         }
@@ -285,6 +298,13 @@ public sealed class Act3Hud : MonoBehaviour
 
         cameraIcon = Art("Camera", transform, "Camera_Desligada");
         Place(cameraIcon.rectTransform, new Vector2(0f, 1f), new Vector2(232f, -136f), new Vector2(104f, 80f));
+
+        furyHint = Label(transform, "", 17f, TextAlignmentOptions.Center);
+        Place(furyHint.rectTransform, new Vector2(0f, 1f), new Vector2(14f, -176f), new Vector2(205f, 26f));
+        furyHint.color = new Color(1f, 0.78f, 0.45f);
+        furyHint.characterSpacing = 3f;
+        furyHint.outlineWidth = 0.2f;
+        furyHint.outlineColor = new Color32(0, 0, 0, 220);
 
         defenseText = Label(transform, "", 18f, TextAlignmentOptions.Left);
         Place(defenseText.rectTransform, new Vector2(0f, 1f), new Vector2(350f, -150f), new Vector2(450f, 28f));

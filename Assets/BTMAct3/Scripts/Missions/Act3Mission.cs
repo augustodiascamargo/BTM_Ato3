@@ -24,6 +24,8 @@ public sealed class Act3Mission : MonoBehaviour
     [SerializeField] int wave1Count = 3;
     [SerializeField] int wave2Count = 4;
     [SerializeField] int escortInterceptors = 2;
+    [Tooltip("Apresentação de entrada em combate no começo de cada onda.")]
+    [SerializeField] bool presentCombat = true;
 
     [Header("Escolta")]
     [SerializeField] EscortWorker[] workers;
@@ -138,7 +140,7 @@ public sealed class Act3Mission : MonoBehaviour
                     alive++;
             Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
                 " — Derrote os guardas  (restantes: " + alive + ")\n" +
-                "Clique: soco • Botão direito: defender • Q: esquiva • Tab: travar mira");
+                "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Tab: travar mira");
             if (alive == 0 && !Act3Cards.IsPlaying && !waveSpawning)
             {
                 if (stage == Stage.Wave1) StartCoroutine(NextWave());
@@ -198,6 +200,7 @@ public sealed class Act3Mission : MonoBehaviour
             wave.Add(guard);
         }
         Spawn(Mathf.Max(0, wave1Count - wave.Count), wave);
+        yield return Present("Guardas da Metalurgia", "Onda 1 de 2");
         waveSpawning = false;
     }
 
@@ -209,7 +212,26 @@ public sealed class Act3Mission : MonoBehaviour
         Act3Hud.Flash("Mais guardas chegando!", 2.5f);
         yield return new WaitForSeconds(2.5f);
         Spawn(wave2Count, wave);
+        yield return Present("Reforços da Fábrica", "Onda 2 de 2");
         waveSpawning = false;
+    }
+
+    /// <summary>Apresentação de entrada em combate (inimigos → herói → "LUTE!"). Espera terminar.</summary>
+    IEnumerator Present(string enemyName, string waveLabel)
+    {
+        if (!presentCombat || playerHealth == null)
+            yield break;
+        // Um quadro para os guardas recém-criados se posicionarem no NavMesh.
+        yield return null;
+        int alive = 0;
+        foreach (FactoryGuardAI g in wave) if (g != null && !g.IsDead) alive++;
+        bool ethan = Act3Character.Instance == null || Act3Character.Instance.Current == Act3Character.Who.Ethan;
+        Act3CombatIntro.Play(playerHealth.transform, wave,
+            ethan ? "Ethan" : "Elisa", ethan ? "no corpo de Elisa" : "a operária",
+            enemyName, waveLabel + "  —  " + alive + (alive == 1 ? " guarda" : " guardas"));
+        yield return null;
+        while (Act3CombatIntro.IsPlaying)
+            yield return null;
     }
 
     void BeginEscort()

@@ -51,6 +51,7 @@ public sealed class Act3Character : MonoBehaviour
         baseWalk = controller.walkSpeed;
         baseSprint = controller.sprintSpeed;
         baseCrouch = controller.crouchSpeed;
+        controller.canJump = false; // o Ato 3 não tem pulo
         controller.attackForwardOffset = 0f;
         controller.attackRadius = punchReach;
         controller.attackArc = punchArc;

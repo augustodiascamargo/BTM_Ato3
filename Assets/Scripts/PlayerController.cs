@@ -8,6 +8,8 @@ public class PlayerController : MonoBehaviour
     public float walkSpeed = 3f;
     public float sprintSpeed = 6f;
     public float jumpHeight = 1.5f;
+    [Tooltip("Desligado no Ato 3 (Act3Character): sem pulo.")]
+    public bool canJump = true;
     [Tooltip("Guarda o comando de pulo por um breve instante se ele for apertado antes de tocar o chão.")]
     public float jumpBufferTime = 0.18f;
     [Tooltip("Permite pular por alguns instantes depois de sair de uma borda.")]
@@ -133,7 +135,7 @@ public class PlayerController : MonoBehaviour
         if ((JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen)
             return;
 
-        if (Input.GetButtonDown("Jump") || Input.GetKeyDown(KeyCode.Space))
+        if (canJump && (Input.GetButtonDown("Jump") || Input.GetKeyDown(KeyCode.Space)))
             jumpBufferTimer = jumpBufferTime;
         else
             jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - Time.deltaTime);
