@@ -8,6 +8,8 @@ using UnityEngine.UI;
 /// Quem quer mostrar o aviso chama <see cref="Request"/> a cada quadro; vence o pedido mais perto do jogador.
 /// Sem pedidos no quadro, o selo some suavemente.
 /// </summary>
+// Depois da câmera, da colisão (50) e do tremor (Act3Juice, 1000): projeta com a câmera final do quadro.
+[DefaultExecutionOrder(1100)]
 public sealed class Act3InteractMarker : MonoBehaviour
 {
     static Act3InteractMarker instance;
@@ -104,11 +106,11 @@ public sealed class Act3InteractMarker : MonoBehaviour
         progress.fillAmount = 0f;
         back.transform.SetAsFirstSibling();
 
-        key = MakeText("Tecla", ProjectFonts.Title != null ? ProjectFonts.Title : TMP_Settings.defaultFontAsset, 30f, Parchment);
+        key = MakeText("Tecla", Act3Fonts.Title, 30f, Parchment);
         key.rectTransform.sizeDelta = new Vector2(56f, 56f);
         key.rectTransform.anchoredPosition = new Vector2(0f, 1f);
 
-        label = MakeText("Acao", TMP_Settings.defaultFontAsset, 19f, Parchment);
+        label = MakeText("Acao", Act3Fonts.Body, 19f, Parchment);
         label.rectTransform.sizeDelta = new Vector2(260f, 30f);
         label.rectTransform.anchoredPosition = new Vector2(0f, -44f);
         label.characterSpacing = 3f;

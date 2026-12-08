@@ -319,7 +319,7 @@ public sealed class Act3Hud : MonoBehaviour
         portraitRect.anchoredPosition = new Vector2(-40f - 82.5f, -20f);
         characterText = Label(transform, "ELISA", 18f, TextAlignmentOptions.Center);
         Place(characterText.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -200f), new Vector2(165f, 26f));
-        characterText.fontStyle = FontStyles.Bold;
+        characterText.font = Act3Fonts.Title;
         characterText.characterSpacing = 4f;
         characterText.outlineWidth = 0.2f;
         characterText.outlineColor = new Color32(0, 0, 0, 220);
@@ -352,11 +352,12 @@ public sealed class Act3Hud : MonoBehaviour
         TMP_Text comboLabel = Label(comboRoot.transform, "COMBO", 20f, TextAlignmentOptions.Center);
         Place(comboLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(240f, 26f));
         comboLabel.characterSpacing = 6f;
+        comboLabel.font = Act3Fonts.Title;
         comboCount = Label(comboRoot.transform, "", 70f, TextAlignmentOptions.Center);
         Place(comboCount.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -58f), new Vector2(240f, 80f));
         comboCount.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         comboCount.rectTransform.anchoredPosition = new Vector2(0f, -98f);
-        comboCount.fontStyle = FontStyles.Bold;
+        comboCount.font = Act3Fonts.Title;
         comboCount.outlineWidth = 0.15f;
         comboCount.outlineColor = new Color32(0, 0, 0, 220);
         Image timerTrack = Panel("Tempo", comboRoot.transform, new Color(1f, 1f, 1f, 0.15f));
@@ -431,7 +432,7 @@ public sealed class Act3Hud : MonoBehaviour
         GameObject go = new GameObject("Texto", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         go.transform.SetParent(parent, false);
         TMP_Text label = go.GetComponent<TMP_Text>();
-        label.font = TMP_Settings.defaultFontAsset;
+        label.font = Act3Fonts.Body;
         label.text = text;
         label.fontSize = size;
         label.color = Paper;

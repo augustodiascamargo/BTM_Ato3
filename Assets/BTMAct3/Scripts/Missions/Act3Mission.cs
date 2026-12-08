@@ -110,6 +110,9 @@ public sealed class Act3Mission : MonoBehaviour
         Act3Cards.Play("ATO 3 — A NOITE DO ATAQUE", introLines, BeginSabotage);
     }
 
+    int shownAlive = -1;
+    Stage shownWaveStage;
+
     void Update()
     {
         if (playerHealth != null && playerHealth.IsDead)
@@ -138,9 +141,15 @@ public sealed class Act3Mission : MonoBehaviour
             foreach (FactoryGuardAI guard in wave)
                 if (guard != null && !guard.IsDead)
                     alive++;
-            Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
-                " — Derrote os guardas  (restantes: " + alive + ")\n" +
-                "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Tab: travar mira");
+            // Só reescreve o objetivo quando o número muda (antes criava o texto todo quadro).
+            if (alive != shownAlive || stage != shownWaveStage)
+            {
+                shownAlive = alive;
+                shownWaveStage = stage;
+                Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
+                    " — Derrote os guardas  (restantes: " + alive + ")\n" +
+                    "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Tab: travar mira");
+            }
             if (alive == 0 && !Act3Cards.IsPlaying && !waveSpawning)
             {
                 if (stage == Stage.Wave1) StartCoroutine(NextWave());

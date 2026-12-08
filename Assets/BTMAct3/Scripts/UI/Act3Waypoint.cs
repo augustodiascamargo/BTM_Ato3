@@ -7,6 +7,8 @@ using UnityEngine.UI;
 /// Se o alvo está fora da tela (ou atrás da câmera), o marcador gruda na borda apontando para ele.
 /// No mundo, uma luz pulsante marca o lugar (ex.: a porta dos fundos).
 /// </summary>
+// Depois da câmera, da colisão (50) e do tremor (Act3Juice, 1000): projeta com a câmera final do quadro.
+[DefaultExecutionOrder(1100)]
 public sealed class Act3Waypoint : MonoBehaviour
 {
     static Act3Waypoint instance;
@@ -17,6 +19,7 @@ public sealed class Act3Waypoint : MonoBehaviour
     CanvasGroup group;
     Light beacon;
     Transform target;
+    GameObject player;
     Vector3 point;
     bool hasTarget;
     string title;
@@ -93,7 +96,7 @@ public sealed class Act3Waypoint : MonoBehaviour
         GameObject t = new GameObject("Texto", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         t.transform.SetParent(root, false);
         label = t.GetComponent<TMP_Text>();
-        label.font = TMP_Settings.defaultFontAsset;
+        label.font = Act3Fonts.Body;
         label.fontSize = 22f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
@@ -124,7 +127,8 @@ public sealed class Act3Waypoint : MonoBehaviour
         Camera cam = Camera.main;
         if (target != null) point = target.position;
         float dist = 0f;
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null)
+            player = GameObject.FindGameObjectWithTag("Player"); // procura uma vez e guarda
         if (player != null)
         {
             Vector3 d = point - player.transform.position; d.y = 0f;

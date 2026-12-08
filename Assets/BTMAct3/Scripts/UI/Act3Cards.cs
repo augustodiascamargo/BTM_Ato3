@@ -158,7 +158,7 @@ public sealed class Act3Cards : MonoBehaviour
         bgRect.offsetMin = bgRect.offsetMax = Vector2.zero;
 
         titleText = Text("Titulo", 52f, new Vector2(0.5f, 0.6f), new Vector2(1400f, 100f), new Color(0.91f, 0.79f, 0.55f));
-        titleText.fontStyle = FontStyles.Bold;
+        titleText.font = Act3Fonts.Title;
         titleText.characterSpacing = 6f;
         // Caixa de diálogo ornamentada (arte do time) na parte de baixo, como no Exemplos/Fábrica.png.
         box = Act3DialogBox.Create(transform, 1480f, 40f, 34f, new Color(0.91f, 0.79f, 0.55f), new Color(0.93f, 0.92f, 0.87f));
@@ -173,7 +173,7 @@ public sealed class Act3Cards : MonoBehaviour
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         go.transform.SetParent(transform, false);
         TMP_Text text = go.GetComponent<TMP_Text>();
-        text.font = TMP_Settings.defaultFontAsset;
+        text.font = Act3Fonts.Body;
         text.fontSize = size;
         text.color = color;
         text.alignment = TextAlignmentOptions.Center;

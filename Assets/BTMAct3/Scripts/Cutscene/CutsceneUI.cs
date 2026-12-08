@@ -184,7 +184,7 @@ public sealed class CutsceneUI : MonoBehaviour
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         go.transform.SetParent(parent, false);
         TMP_Text text = go.GetComponent<TMP_Text>();
-        text.font = TMP_Settings.defaultFontAsset;
+        text.font = Act3Fonts.Body;
         text.fontSize = size;
         text.color = color;
         text.alignment = TextAlignmentOptions.Center;

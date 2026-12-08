@@ -35,8 +35,9 @@ public class PlayerInteraction : MonoBehaviour
         controls.Player.Interact.performed += OnInteract;
     }
 
-    private void OnEnable() => controls.Enable();
-    private void OnDisable() => controls.Disable();
+    // "?." porque, se a Unity recompilar durante o Play, OnEnable/OnDisable rodam sem passar pelo Awake.
+    private void OnEnable() => controls?.Enable();
+    private void OnDisable() => controls?.Disable();
 
     private void OnDestroy()
     {

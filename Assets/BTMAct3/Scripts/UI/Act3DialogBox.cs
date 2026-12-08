@@ -42,7 +42,7 @@ public sealed class Act3DialogBox
         Fill(box.frame.rectTransform, new Rect(0f, 0f, 1f, 1f));
 
         box.Speaker = Text("Personagem", root.transform, lineSize * 0.85f, speakerColor, TabArea);
-        box.Speaker.fontStyle = FontStyles.Bold;
+        box.Speaker.font = Act3Fonts.Title;
         box.Speaker.characterSpacing = 4f;
         box.Speaker.enableAutoSizing = true;
         box.Speaker.fontSizeMin = 12f;
@@ -79,7 +79,7 @@ public sealed class Act3DialogBox
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         go.transform.SetParent(parent, false);
         TMP_Text text = go.GetComponent<TMP_Text>();
-        text.font = TMP_Settings.defaultFontAsset;
+        text.font = Act3Fonts.Body;
         text.fontSize = size;
         text.color = color;
         text.alignment = TextAlignmentOptions.Center;

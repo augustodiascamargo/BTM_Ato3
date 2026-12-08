@@ -57,6 +57,10 @@ public sealed class Act3Character : MonoBehaviour
         pickup = GetComponent<PlayerPickup>();
         if (pickup != null)
             pickup.showCenterPrompt = false;
+        // A câmera do time não tem colisão; o Ato 3 completa com o Act3CameraCollision.
+        CameraController orbit = Camera.main != null ? Camera.main.GetComponent<CameraController>() : null;
+        if (orbit != null && orbit.GetComponent<Act3CameraCollision>() == null)
+            orbit.gameObject.AddComponent<Act3CameraCollision>();
         controller.attackForwardOffset = 0f;
         controller.attackRadius = punchReach;
         controller.attackArc = punchArc;
