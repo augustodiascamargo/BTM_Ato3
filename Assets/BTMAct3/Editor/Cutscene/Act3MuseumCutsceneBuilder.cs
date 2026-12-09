@@ -122,13 +122,13 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Anim(anim[ethan], 0, getUp);
         double upEnd = getUp.length;
         CinemachineCamera camFloor = CutsceneBuilderKit.Camera(cams, "1a_Despertar",
-            new Vector3(15.9f, 0.15f, -6.1f), new Vector3(14.7f, -0.3f, -5.0f), 40f, Head(ethan));
+            new Vector3(14.4f, 0.2f, -7.4f), new Vector3(14.7f, -0.35f, -5.1f), 40f, Head(ethan)); // do sul: a mesa coberta fica ao fundo, não na frente
         CinemachineCamera camUp = CutsceneBuilderKit.Camera(cams, "1b_Levantando",
             new Vector3(16.4f, 0.9f, -6.5f), new Vector3(14.4f, 0.3f, -4.7f), 45f, Head(ethan));
         CinemachineCamera camTable = CutsceneBuilderKit.Camera(cams, "1c_Mesa_Espelho",
             new Vector3(12.3f, 1.0f, -5.0f), new Vector3(13.6f, 0.3f, -3.7f), 40f, null);
         CinemachineCamera camInHand = CutsceneBuilderKit.Camera(cams, "1d_Espelho_Na_Mao",
-            new Vector3(13.3f, 1.05f, -3.2f), new Vector3(13.7f, 0.8f, -3.95f), 34f, mirror);
+            new Vector3(14.55f, 1.15f, -3.55f), new Vector3(13.8f, 0.8f, -4.25f), 34f, mirror); // ao lado do Ethan, longe do pano branco
         CutsceneBuilderKit.Shot(c, camTrack, 0, 4.0, camFloor);
         CutsceneBuilderKit.Shot(c, camTrack, 4.0, upEnd + 0.4 - 4.0, camUp);
         double walkToMirror = upEnd + 0.2;
@@ -167,10 +167,10 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Shot(c, camTrack, t, 5.0, camArrive);
         double talk1 = t + 5.0;
         CinemachineCamera camG1 = CutsceneBuilderKit.Camera(cams, "2b_Guarda1_Fala",
-            CutsceneBuilderKit.OverShoulder(ethanMirror.position, g1End.position, 0.6f, 1.1f, 1.6f + Floor),
+            CutsceneBuilderKit.OverShoulder(ethanMirror.position, g1End.position, -0.75f, 1.3f, 1.62f),
             CutsceneBuilderKit.Eyes(g1End.position, 1.5f), 32f, Head(g1));
         CinemachineCamera camG2 = CutsceneBuilderKit.Camera(cams, "2c_Guarda2_Fala",
-            CutsceneBuilderKit.OverShoulder(ethanMirror.position, g2End.position, -0.4f, 0.8f, 1.6f + Floor),
+            CutsceneBuilderKit.OverShoulder(ethanMirror.position, g2End.position, 0.75f, 1.3f, 1.62f),
             CutsceneBuilderKit.Eyes(g2End.position, 1.5f), 34f, Head(g2));
         foreach (CutsceneActor g in new[] { g1, g2, g3 })
             CutsceneBuilderKit.Look(c, look[g], arrive + 2.0, talk1 + 9.0 - arrive, ethan.transform);
@@ -223,9 +223,9 @@ public static class Act3MuseumCutsceneBuilder
         Grab(c, faxGrab, room + 0.3, 16.0, catalog, false);
         // Câmeras da sala dos fundos: entre as pessoas e de lado (por trás de alguém, o corpo tapa tudo).
         CinemachineCamera camRoom = CutsceneBuilderKit.Camera(cams, "4a_Sala_Fundos",
-            new Vector3(-5.8f, 1.8f, 4.6f), new Vector3(-7.8f, 0.2f, 1.8f), 55f, null);
+            new Vector3(-7.9f, 1.95f, 6.2f), new Vector3(-7.6f, 0.25f, 1.3f), 52f, null);
         CinemachineCamera camFax = CutsceneBuilderKit.Camera(cams, "4b_Funcionaria",
-            CutsceneBuilderKit.OverShoulder(eRoom.position, fax.transform.position, 0.4f, 0.8f, 1.6f + Floor),
+            CutsceneBuilderKit.OverShoulder(eRoom.position, fax.transform.position, -0.55f, 1.0f, 1.62f),
             CutsceneBuilderKit.Eyes(fax.transform.position, 1.55f), 30f, Head(fax));
         CinemachineCamera camEthanRoom = CutsceneBuilderKit.Camera(cams, "4c_Ethan_Ouvindo",
             new Vector3(-7.25f, 1.05f, 3.35f), CutsceneBuilderKit.Eyes(eRoom.position, 1.55f), 35f, Head(ethan));
@@ -256,7 +256,8 @@ public static class Act3MuseumCutsceneBuilder
 
         // ================================================================== 5. LIBERADO
         CinemachineCamera camG3 = CutsceneBuilderKit.Camera(cams, "5a_Guarda3_Sem_Provas",
-            new Vector3(-7.45f, 1.05f, 1.3f), CutsceneBuilderKit.Eyes(g3Room.position, 1.55f), 38f, Head(g3));
+            CutsceneBuilderKit.OverShoulder(eRoom.position, g3Room.position, 0.7f, 1.3f, 1.62f),
+            CutsceneBuilderKit.Eyes(g3Room.position, 1.55f), 34f, Head(g3));
         TimelineClip g3Shot = CutsceneBuilderKit.Shot(c, camTrack, t, 5.4, camG3);
         CutsceneBuilderKit.Look(c, look[ethan], t, 5.0, g3.transform);
         double g3Line = Speak(lines, t + 0.2, museum[7], g3, c);
@@ -298,7 +299,7 @@ public static class Act3MuseumCutsceneBuilder
         double take = lib + 4.2;
         TimelineClip diaryGrab = Grab(c, ethanGrab, take, 120.0, diary, true);
         CinemachineCamera camRead = CutsceneBuilderKit.Camera(cams, "6b_Lendo_Diario",
-            new Vector3(6.4f, 1.32f, 17.45f), new Vector3(5.72f, 0.78f, 17.17f), 38f, null); // por cima do ombro direito, olhando o diário nas mãos
+            new Vector3(6.75f, 1.55f, 17.75f), new Vector3(5.65f, 0.72f, 17.1f), 40f, null); // por cima do ombro direito, olhando o diário nas mãos
         double readStart = Math.Max(n2, take + 2.4);
         CutsceneBuilderKit.Shot(c, camTrack, lib, readStart + 0.2 - lib, camLib);
         double d1 = Speak(lines, readStart + 0.3, final[2], null, c);
