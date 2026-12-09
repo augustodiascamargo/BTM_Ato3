@@ -22,6 +22,11 @@ public static class Act3Builder
     const string FactoryScene = Root + "/Scenes/Act3_Fabrica_Metalurgia.unity";
     const string MuseumScene = Root + "/Scenes/Act3_Museu_Cutscene.unity";
     const string GuardPrefabPath = Root + "/Prefabs/Act3_GuardaFabrica.prefab";
+    /// <summary>Um prefab por modelo de guarda do time (o 1º é o GuardPrefabPath).</summary>
+    public static readonly string[] GuardPrefabPaths =
+        { GuardPrefabPath, Root + "/Prefabs/Act3_GuardaFabrica2.prefab", Root + "/Prefabs/Act3_GuardaFabrica3.prefab" };
+    static readonly string[] GuardModels = { "GuardaFabrica1", "GuardaFabrica2", "GuardaFabrica3" };
+    const string WorkerModel = "TrabalhadoraFabrica";
     const string WorkerFPrefabPath = Root + "/Prefabs/Act3_Trabalhadora.prefab";
     const string WorkerMPrefabPath = Root + "/Prefabs/Act3_Trabalhador.prefab";
 
@@ -101,16 +106,20 @@ public static class Act3Builder
         // 4) Prefabs de guarda e trabalhadores a partir do guarda de combate da SampleScene.
         BuildCharacterPrefabs(scene, targetHeight, m);
         GameObject guardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GuardPrefabPath);
+        GameObject[] guardPrefabs = GuardPrefabPaths.Select(AssetDatabase.LoadAssetAtPath<GameObject>).ToArray();
 
         Transform people = new GameObject("Personagens").transform;
         Transform routes = new GameObject("Rotas_Guardas").transform;
         string[] guardNames = { "Guarda_Armazens", "Guarda_Martelos", "Guarda_Forjas" };
         var stealthGuards = new List<FactoryGuardAI>();
         for (int i = 0; i < spots.Routes.Length; i++)
-            stealthGuards.Add(PlaceGuard(guardPrefab, people, routes, guardNames[i % guardNames.Length], spots.Routes[i].a, spots.Routes[i].b));
+            stealthGuards.Add(PlaceGuard(guardPrefabs[i % guardPrefabs.Length], people, routes, guardNames[i % guardNames.Length], spots.Routes[i].a, spots.Routes[i].b));
 
         string[] workerPrefabs = { WorkerFPrefabPath, WorkerMPrefabPath, WorkerMPrefabPath };
-        string[] workerNames = { "Trabalhadora_1", "Trabalhador_2", "Trabalhador_3" };
+        bool realWorker = HasCharacter(WorkerModel);
+        string[] workerNames = realWorker
+            ? new[] { "Trabalhadora_1", "Trabalhadora_2", "Trabalhadora_3" }
+            : new[] { "Trabalhadora_1", "Trabalhador_2", "Trabalhador_3" };
         var workers = new List<EscortWorker>();
         for (int i = 0; i < spots.Workers.Length; i++)
             workers.Add(PlaceWorker(workerPrefabs[i % 3], people, workerNames[i % 3], spots.Workers[i]));
@@ -133,6 +142,7 @@ public static class Act3Builder
         SetArray(so, "machines", machines);
         SetArray(so, "stealthGuards", stealthGuards.ToArray());
         so.FindProperty("guardPrefab").objectReferenceValue = guardPrefab;
+        SetArray(so, "guardVariants", guardPrefabs.Skip(1).ToArray());
         SetArray(so, "waveSpawns", spawns);
         SetArray(so, "workers", workers.ToArray());
         so.FindProperty("exitPoint").objectReferenceValue = exitPoint;
@@ -224,7 +234,7 @@ public static class Act3Builder
     {
         EnsureCleanEditor();
         var problems = new List<string>();
-        foreach (string path in new[] { GuardPrefabPath, WorkerFPrefabPath, WorkerMPrefabPath, FactoryScene, MuseumScene })
+        foreach (string path in GuardPrefabPaths.Concat(new[] { WorkerFPrefabPath, WorkerMPrefabPath, FactoryScene, MuseumScene }))
             if (!File.Exists(path)) problems.Add("Falta: " + path);
 
         // Personagens do Mixamo (menu "5. Importar personagens"): prefab com Animator e Avatar humanoide válido.
@@ -662,33 +672,45 @@ public static class Act3Builder
             if (template == null) throw new Exception("SampleScene não tem mais o guarda de combate (EnemyAI) usado como base.");
             SceneManager.SetActiveScene(destination);
 
-            // Guarda da fábrica: corpo de combate, visão e vida do projeto + FactoryGuardAI.
-            GameObject guard = Object.Instantiate(template);
-            SceneManager.MoveGameObjectToScene(guard, destination);
-            guard.name = "Act3_GuardaFabrica";
-            Strip(guard, keepVision: true);
-            ReplaceVisual(guard, DummyPath + "HumanM_Dummy_Red.prefab", m.Guard);
-            NormalizeHeight(guard, targetHeight);
-            SerializedObject vision = new SerializedObject(guard.GetComponent<EnemyVision>());
-            vision.FindProperty("player").objectReferenceValue = null; // apontava para o jogador da SampleScene
-            vision.FindProperty("viewAngle").floatValue = 110f;
-            vision.FindProperty("viewDistance").floatValue = 9f;
-            vision.FindProperty("eyeHeight").floatValue = targetHeight * 0.85f;
-            vision.FindProperty("playerTargetHeight").floatValue = targetHeight * 0.5f;
-            vision.ApplyModifiedPropertiesWithoutUndo();
-            guard.AddComponent<FactoryGuardAI>();
-            PrefabUtility.SaveAsPrefabAsset(guard, GuardPrefabPath);
-            Object.DestroyImmediate(guard);
+            // Guardas da fábrica: corpo de combate, visão e vida do projeto + FactoryGuardAI. Um prefab por
+            // modelo do time (menu "5. Importar personagens"); sem o modelo, fica o boneco com a farda azul.
+            for (int g = 0; g < GuardPrefabPaths.Length; g++)
+            {
+                GameObject guard = Object.Instantiate(template);
+                SceneManager.MoveGameObjectToScene(guard, destination);
+                guard.name = Path.GetFileNameWithoutExtension(GuardPrefabPaths[g]);
+                Strip(guard, keepVision: true);
+                if (HasCharacter(GuardModels[g]))
+                    ReplaceVisual(guard, Act3CharacterImporter.PrefabPath(GuardModels[g]), null);
+                else
+                    ReplaceVisual(guard, DummyPath + "HumanM_Dummy_Red.prefab", m.Guard);
+                NormalizeHeight(guard, targetHeight);
+                SerializedObject vision = new SerializedObject(guard.GetComponent<EnemyVision>());
+                vision.FindProperty("player").objectReferenceValue = null; // apontava para o jogador da SampleScene
+                vision.FindProperty("viewAngle").floatValue = 110f;
+                vision.FindProperty("viewDistance").floatValue = 9f;
+                vision.FindProperty("eyeHeight").floatValue = targetHeight * 0.85f;
+                vision.FindProperty("playerTargetHeight").floatValue = targetHeight * 0.5f;
+                vision.ApplyModifiedPropertiesWithoutUndo();
+                guard.AddComponent<FactoryGuardAI>();
+                PrefabUtility.SaveAsPrefabAsset(guard, GuardPrefabPaths[g]);
+                Object.DestroyImmediate(guard);
+            }
 
-            // Trabalhadores: mesmo corpo com locomoção, sem combate, roupa cinza-azulada.
+            // Trabalhadores: mesmo corpo com locomoção, sem combate. Modelo da trabalhadora do time
+            // (ou o boneco cinza-azulado, se ela ainda não foi importada).
+            bool realWorker = HasCharacter(WorkerModel);
             foreach (var (path, model) in new[] { (WorkerFPrefabPath, "HumanF_Dummy_Red.prefab"), (WorkerMPrefabPath, "HumanM_Dummy_Red.prefab") })
             {
                 GameObject worker = Object.Instantiate(template);
                 SceneManager.MoveGameObjectToScene(worker, destination);
                 worker.name = Path.GetFileNameWithoutExtension(path);
                 Strip(worker, keepVision: false);
-                ReplaceVisual(worker, DummyPath + model, m.Worker);
-                NormalizeHeight(worker, targetHeight * (model.StartsWith("HumanF") ? 0.95f : 1f));
+                if (realWorker)
+                    ReplaceVisual(worker, Act3CharacterImporter.PrefabPath(WorkerModel), null);
+                else
+                    ReplaceVisual(worker, DummyPath + model, m.Worker);
+                NormalizeHeight(worker, targetHeight * (realWorker || model.StartsWith("HumanF") ? 0.95f : 1f));
                 worker.AddComponent<EscortWorker>();
                 PrefabUtility.SaveAsPrefabAsset(worker, path);
                 Object.DestroyImmediate(worker);
@@ -700,6 +722,9 @@ public static class Act3Builder
             SceneManager.SetActiveScene(destination);
         }
     }
+
+    static bool HasCharacter(string name) =>
+        AssetDatabase.LoadAssetAtPath<GameObject>(Act3CharacterImporter.PrefabPath(name)) != null;
 
     static void Strip(GameObject go, bool keepVision)
     {

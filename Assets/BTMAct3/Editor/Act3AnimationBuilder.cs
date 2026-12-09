@@ -23,7 +23,6 @@ public static class Act3AnimationBuilder
     public const string HandLayer = "Maos";
     const string Clips = "Assets/Kevin Iglesias/Human Animations/Animations/Male/Combat/";
     const string FactoryScene = "Assets/BTMAct3/Scenes/Act3_Fabrica_Metalurgia.unity";
-    const string GuardPrefab = "Assets/BTMAct3/Prefabs/Act3_GuardaFabrica.prefab";
     const string PlayerRig = "Assets/BTMAct2/Prefabs/Act2_PlayerRig.prefab";
     const string GuardLocomotionGuid = "e84a2a7a6eb2ad1418fd44f775c55dd5"; // controller de locomoção original dos guardas
 
@@ -66,22 +65,26 @@ public static class Act3AnimationBuilder
             EditorUtility.SetDirty(animator);
         }
 
-        GameObject guard = PrefabUtility.LoadPrefabContents(GuardPrefab);
-        try
+        foreach (string path in Act3Builder.GuardPrefabPaths)
         {
-            EnemyModelAnimator model = guard.GetComponent<EnemyModelAnimator>();
-            if (model != null)
+            if (!File.Exists(path)) continue;
+            GameObject guard = PrefabUtility.LoadPrefabContents(path);
+            try
             {
-                SerializedObject so = new SerializedObject(model);
-                so.FindProperty("locomotionController").objectReferenceValue =
-                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(GuardController);
-                so.ApplyModifiedPropertiesWithoutUndo();
+                EnemyModelAnimator model = guard.GetComponent<EnemyModelAnimator>();
+                if (model != null)
+                {
+                    SerializedObject so = new SerializedObject(model);
+                    so.FindProperty("locomotionController").objectReferenceValue =
+                        AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(GuardController);
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                PrefabUtility.SaveAsPrefabAsset(guard, path);
             }
-            PrefabUtility.SaveAsPrefabAsset(guard, GuardPrefab);
-        }
-        finally
-        {
-            PrefabUtility.UnloadPrefabContents(guard);
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(guard);
+            }
         }
     }
 

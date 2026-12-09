@@ -87,8 +87,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: openPBR_shader2
+    second: {fileID: 2100000, guid: 2c87ad3cf9ba0734b96ab152048e8e8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: pasted__rampShader5
     second: {fileID: 2100000, guid: 33b9083f6eb860c49bdaa95ec352ca35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: porta_de_metal
+    second: {fileID: 2100000, guid: 7f23f76e45b9986429999bbb7559d13c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -104,6 +114,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: standardSurface22
     second: {fileID: 2100000, guid: 71bdc9ea65451ab4bbddc7a313a3cd52, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: standardSurface25
+    second: {fileID: 2100000, guid: 68e05cc1254792c4187ecd2b196d77b2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

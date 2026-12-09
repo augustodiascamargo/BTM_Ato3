@@ -48,6 +48,11 @@ public static class Act3CharacterImporter
         new Spec { Name = "GuardaMuseu2", Female = false, Role = "Guarda do museu 2" },
         new Spec { Name = "GuardaMuseu3", Female = false, Role = "Guarda do museu 3 (corpo largo, rig feito no Blender)", ArmDownMin = -42f },
         new Spec { Name = "Faxineira", Female = true, Role = "Funcionária (confere o catálogo)" },
+        // Fábrica (rig automático: ModelosParaRig/Ferramentas/rig_auto.py).
+        new Spec { Name = "GuardaFabrica1", Female = false, Role = "Guarda da metalurgia 1" },
+        new Spec { Name = "GuardaFabrica2", Female = false, Role = "Guarda da metalurgia 2" },
+        new Spec { Name = "GuardaFabrica3", Female = false, Role = "Guarda da metalurgia 3" },
+        new Spec { Name = "TrabalhadoraFabrica", Female = true, Role = "Trabalhadora da metalurgia (escolta)" },
     };
 
     public static string ModelPath(string name) => ModelRoot + "/" + name + "/" + name + ".fbx";

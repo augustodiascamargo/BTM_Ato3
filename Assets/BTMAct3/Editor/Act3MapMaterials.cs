@@ -50,6 +50,10 @@ public static class Act3MapMaterials
         ["Default_Material"] = new Spec { Base = "painted_concrete_02_diff_4k.jpg", Normal = "painted_concrete_02_nor_gl_4k.jpg", Tint = new Color(0.42f, 0.46f, 0.55f) },
         ["pasted__rampShader5"] = new Spec { Base = "painted_concrete_02_diff_4k.jpg", Normal = "painted_concrete_02_nor_gl_4k.jpg", Tint = new Color(0.5f, 0.52f, 0.56f), Tiling = new Vector2(8f, 8f) },
         ["rampShader12"] = new Spec { Tint = new Color(0.16f, 0.15f, 0.15f) },
+        // Versão de 30/11 do mapa: porta de metal no canto noroeste e materiais renomeados no Maya.
+        ["porta_de_metal"] = new Spec { Base = "Porta_Metal_BaseColor.png", Normal = "Porta_Metal_Normal.png", Metallic = 0.6f, Smoothness = 0.35f },
+        ["openPBR_shader2"] = new Spec { Base = "painted_concrete_02_diff_4k.jpg", Normal = "painted_concrete_02_nor_gl_4k.jpg", Tint = new Color(0.42f, 0.46f, 0.55f), Tiling = new Vector2(3f, 1f) },
+        ["standardSurface25"] = new Spec { Tint = new Color(0.16f, 0.15f, 0.15f) },
     };
 
     [MenuItem("Beyond The Mirror/Ato 3/Aplicar materiais do mapa", priority = 5)]

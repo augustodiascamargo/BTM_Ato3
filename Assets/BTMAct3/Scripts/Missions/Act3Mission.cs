@@ -20,6 +20,8 @@ public sealed class Act3Mission : MonoBehaviour
 
     [Header("Ondas")]
     [SerializeField] GameObject guardPrefab;
+    [Tooltip("Outros modelos de guarda (opcional): reforços e brigas alternam entre o guardPrefab e estes.")]
+    [SerializeField] GameObject[] guardVariants;
     [SerializeField] Transform[] waveSpawns;
     [SerializeField] int wave1Count = 3;
     [SerializeField] int wave2Count = 4;
@@ -308,7 +310,7 @@ public sealed class Act3Mission : MonoBehaviour
         {
             foreach (Transform spot in brawlSpots)
                 if (spot != null)
-                    brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, spot.position, spot.eulerAngles.y));
+                    brawls.Add(Act3Brawl.Spawn(workerTemplate, GuardModel(brawls.Count + 1), spot.position, spot.eulerAngles.y));
             return;
         }
         // Posições padrão da metalurgia: perto dos fornos, da bancada e do armazenamento de peças.
@@ -345,6 +347,15 @@ public sealed class Act3Mission : MonoBehaviour
     }
 
     // ---------- Utilidades ----------
+    /// <summary>Alterna os modelos de guarda (guardPrefab e guardVariants) para a turma não ser igual.</summary>
+    GameObject GuardModel(int index)
+    {
+        int count = 1 + (guardVariants != null ? guardVariants.Length : 0);
+        int k = ((index % count) + count) % count;
+        GameObject g = k == 0 ? guardPrefab : guardVariants[k - 1];
+        return g != null ? g : guardPrefab;
+    }
+
     void Spawn(int count, List<FactoryGuardAI> into)
     {
         if (guardPrefab == null || waveSpawns == null || waveSpawns.Length == 0)
@@ -355,7 +366,7 @@ public sealed class Act3Mission : MonoBehaviour
             Vector3 position = spawn.position + new Vector3((i / waveSpawns.Length) * 1.2f, 0f, 0f);
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
                 position = hit.position;
-            GameObject guard = Instantiate(guardPrefab, position, spawn.rotation);
+            GameObject guard = Instantiate(GuardModel(into.Count), position, spawn.rotation);
             guard.name = "Guarda_Reforco_" + (into.Count + 1);
             FactoryGuardAI ai = guard.GetComponent<FactoryGuardAI>();
             ai.MakeAggressive();
