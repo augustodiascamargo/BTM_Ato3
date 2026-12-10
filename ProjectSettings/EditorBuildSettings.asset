@@ -6,8 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Act2_Area01_Museu.unity
-    guid: 34376a1f5e4ba4a4097eb759c9b2a85a
+    path: Assets/Scenes/MenuInicial.unity
+    guid: dce6b5439f6f4894ea9675857f4d5655
+  - enabled: 1
+    path: Assets/BTMAct2/Scenes/Primeira Parte.unity
+    guid: 1e750569f8a2fa24c96adf103b1210c5
+  - enabled: 1
+    path: Assets/BTMAct2/Scenes/Segunda Parte.unity
+    guid: 7ab1de428ca34de8af3e521c97e80b60
   - enabled: 1
     path: Assets/BTMAct3/Scenes/Act3_Fabrica_Metalurgia.unity
     guid: 681b58295e387b0458b11dd389bc8620

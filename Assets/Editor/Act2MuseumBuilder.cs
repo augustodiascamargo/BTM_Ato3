@@ -12,7 +12,7 @@ public static class Act2MuseumBuilder
 {
     const string Root = "Assets/BTMAct2";
     const string Model = Root + "/Areas/Area01_CorredoresBiblioteca/Models/Act2_Museum_Source.fbx";
-    const string ScenePath = Root + "/Scenes/Act2_Area01_Museu.unity";
+    const string ScenePath = Root + "/Scenes/Primeira Parte.unity";
 
     [MenuItem("Beyond The Mirror/Ato 2/Criar inicio no mapa do museu")]
     public static void Build()

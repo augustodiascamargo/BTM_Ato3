@@ -45,6 +45,8 @@ public class EnemyVision : MonoBehaviour
 
     private bool CheckPlayerVisibility()
     {
+        if (Act2HidingSpot.IsHidden)
+            return false;
         if (player == null)
             return false;
 

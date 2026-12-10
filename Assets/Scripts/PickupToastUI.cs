@@ -9,6 +9,29 @@ public class PickupToastUI : MonoBehaviour
 {
     private static PickupToastUI instance;
     public static bool IsOpen { get; private set; }
+    public static bool IsLiveConversation { get; private set; }
+
+    public static void ShowLiveConversation(string title, string message)
+    {
+        if (instance == null) CreateInstance();
+        if (IsOpen) return;
+        instance.ShowMessage(title, message);
+        IsLiveConversation = true;
+        Time.timeScale = instance.previousTimeScale;
+        instance.openCooldown = 5f;
+    }
+
+    public static void DismissImmediately()
+    {
+        if (instance == null || !IsOpen) return;
+        instance.StopAllCoroutines();
+        instance.transform.Find("PainelLeitura").gameObject.SetActive(false);
+        instance.transform.Find("FundoEscurecido").gameObject.SetActive(false);
+        Time.timeScale = instance.previousTimeScale;
+        IsOpen = false;
+        IsLiveConversation = false;
+        instance.isClosing = false;
+    }
 
     private CanvasGroup backdropGroup;
     private CanvasGroup panelGroup;
@@ -111,6 +134,8 @@ public class PickupToastUI : MonoBehaviour
         if (openCooldown > 0f)
         {
             openCooldown -= Time.unscaledDeltaTime;
+            if (IsLiveConversation)
+                closeText.text = openCooldown > 0f ? "CONVERSANDO COM ELISA…" : "PRESSIONE [E] PARA VOLTAR";
             return;
         }
 
@@ -130,6 +155,7 @@ public class PickupToastUI : MonoBehaviour
         openCooldown = 0.3f;
 
         titleText.text = string.IsNullOrWhiteSpace(title) ? "ITEM ENCONTRADO" : title.ToUpperInvariant();
+        closeText.text = "PRESSIONE [E] PARA VOLTAR";
         messageText.text = message;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -179,6 +205,7 @@ public class PickupToastUI : MonoBehaviour
             transform.Find("PainelLeitura").gameObject.SetActive(false);
             transform.Find("FundoEscurecido").gameObject.SetActive(false);
             IsOpen = false;
+            IsLiveConversation = false;
             isClosing = false;
             Time.timeScale = previousTimeScale;
         }
@@ -193,6 +220,7 @@ public class PickupToastUI : MonoBehaviour
             Time.timeScale = previousTimeScale;
 
         IsOpen = false;
+        IsLiveConversation = false;
         instance = null;
     }
 

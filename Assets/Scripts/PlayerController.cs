@@ -8,8 +8,8 @@ public class PlayerController : MonoBehaviour
     public float walkSpeed = 3f;
     public float sprintSpeed = 6f;
     public float jumpHeight = 1.5f;
-    [Tooltip("Desligado no Ato 3 (Act3Character): sem pulo.")]
-    public bool canJump = true;
+    [Tooltip("Pulo. Desligado por padrão: os Atos 2 e 3 não têm pulo (o Ato 2 do time tirou o pulo).")]
+    public bool canJump = false;
     [Tooltip("Guarda o comando de pulo por um breve instante se ele for apertado antes de tocar o chão.")]
     public float jumpBufferTime = 0.18f;
     [Tooltip("Permite pular por alguns instantes depois de sair de uma borda.")]
@@ -17,7 +17,12 @@ public class PlayerController : MonoBehaviour
     public float gravity = -9.81f;
     public float turnSpeed = 720f;
 
+    [Tooltip("Mantém o personagem voltado para a direção horizontal da câmera, inclusive parado.")]
+    public bool faceCameraDirection;
+
     [Header("Combate")]
+    [Tooltip("Desligado nas fases furtivas do Ato 2 (sem combate).")]
+    public bool combatEnabled = true;
     [Tooltip("Dano causado por um ataque corpo a corpo.")]
     public float attackDamage = 35f;
     [Tooltip("Tempo mínimo entre ataques.")]
@@ -105,10 +110,35 @@ public class PlayerController : MonoBehaviour
 
     public bool IsCrouching => isCrouching;
 
+    // Agachamento com clipes próprios no Animator (Ato 2): IsCrouching (bool) + CrouchSpeed (float).
+    private bool hasCrouchAnimation;
+
+    /// <summary>Jogo parado: pausa, diário, aviso de item ou inventário do Ato 2 aberto.</summary>
+    public static bool IsGameplayBlocked =>
+        Time.timeScale <= 0f ||
+        PickupToastUI.IsOpen ||
+        Act2Inventory.IsOpen ||
+        (JournalUI.Instance != null && JournalUI.Instance.IsReading);
+
+    public bool IsSprinting =>
+        enabled &&
+        !IsGameplayBlocked &&
+        sprintToggled &&
+        !isCrouching &&
+        currentMoveSpeed > walkSpeed + 0.1f;
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
+
+        bool hasCrouchFlag = false, hasCrouchSpeed = false;
+        foreach (var parameter in animator.parameters)
+        {
+            if (parameter.name == "IsCrouching" && parameter.type == AnimatorControllerParameterType.Bool) hasCrouchFlag = true;
+            if (parameter.name == "CrouchSpeed" && parameter.type == AnimatorControllerParameterType.Float) hasCrouchSpeed = true;
+        }
+        hasCrouchAnimation = hasCrouchFlag && hasCrouchSpeed;
 
         standingHeight = controller.height;
 
@@ -132,7 +162,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if ((JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen)
+        if (IsGameplayBlocked)
             return;
 
         if (canJump && (Input.GetButtonDown("Jump") || Input.GetKeyDown(KeyCode.Space)))
@@ -227,20 +257,17 @@ public class PlayerController : MonoBehaviour
             speedChangeRate * Time.deltaTime
         );
 
-        if (hasMoveInput)
+        if (faceCameraDirection || hasMoveInput)
         {
-            Quaternion targetRotation =
-                Quaternion.LookRotation(
-                    desiredMoveDirection,
-                    Vector3.up
-                );
+            Vector3 facingDirection = desiredMoveDirection;
+            if (faceCameraDirection && Camera.main != null)
+                facingDirection = Vector3.ProjectOnPlane(Camera.main.transform.forward, Vector3.up).normalized;
 
-            transform.rotation =
-                Quaternion.RotateTowards(
-                    transform.rotation,
-                    targetRotation,
-                    turnSpeed * Time.deltaTime
-                );
+            if (facingDirection.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+            }
         }
 
         Vector3 movement =
@@ -286,6 +313,14 @@ public class PlayerController : MonoBehaviour
             0.18f,
             Time.deltaTime
         );
+
+        if (hasCrouchAnimation)
+        {
+            animator.SetBool("IsCrouching", isCrouching);
+            animator.SetFloat("CrouchSpeed", isCrouching && hasMoveInput
+                ? Mathf.Clamp01(currentMoveSpeed / Mathf.Max(0.01f, crouchSpeed))
+                : 0f);
+        }
 
         if (jumpBufferTimer > 0f &&
             coyoteTimer > 0f &&
@@ -343,6 +378,8 @@ public class PlayerController : MonoBehaviour
 
     private void TryAttack()
     {
+        if (!combatEnabled)
+            return;
         if (Time.time < nextAttackTime)
             return;
 
@@ -468,7 +505,8 @@ public class PlayerController : MonoBehaviour
 
         if (visualModelRoot != null)
         {
-            float crouchAmount = Mathf.InverseLerp(standingHeight, crouchingHeight, controller.height);
+            // Com clipes próprios de agachar, a pose vem do Animator (sem achatar o modelo).
+            float crouchAmount = hasCrouchAnimation ? 0f : Mathf.InverseLerp(standingHeight, crouchingHeight, controller.height);
             float targetScaleY = Mathf.Lerp(1f, crouchVisualScale, crouchAmount);
             Vector3 targetScale = new Vector3(visualBaseScale.x, visualBaseScale.y * targetScaleY, visualBaseScale.z);
             visualModelRoot.localScale = Vector3.Lerp(visualModelRoot.localScale, targetScale, crouchTransitionSpeed * Time.deltaTime);

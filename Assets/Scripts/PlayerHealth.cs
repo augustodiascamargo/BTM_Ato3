@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>Vida do jogador e HUD de combate criado em tempo de execução.</summary>
 [RequireComponent(typeof(CharacterController))]
@@ -28,10 +29,18 @@ public class PlayerHealth : MonoBehaviour
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public bool IsDead => currentHealth <= 0f;
+    public void CaptureForAct2()
+    {
+        currentHealth = 0;
+        GetComponent<Act2OfficialHUD>()?.Captured();
+        RefreshHUD();
+    }
 
     private void Awake()
     {
         currentHealth = maxHealth;
+        if (SceneManager.GetActiveScene().name == "Primeira Parte" || SceneManager.GetActiveScene().name == "Segunda Parte")
+            gameObject.AddComponent<Act2OfficialHUD>();
         BuildHUD();
         RefreshHUD();
     }
@@ -98,6 +107,8 @@ public class PlayerHealth : MonoBehaviour
 
     private void BuildHUD()
     {
+        // A primeira fase do Ato 2 é furtiva e não possui combate; não mostrar a vida herdada.
+        if (SceneManager.GetActiveScene().name == "Primeira Parte" || SceneManager.GetActiveScene().name == "Segunda Parte") return;
         GameObject canvasObject = new GameObject("HealthHUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;

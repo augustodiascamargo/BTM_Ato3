@@ -59,7 +59,7 @@ public class GameFlowManager : MonoBehaviour
         if (objectivePanel == null)
             return;
 
-        bool modalIsOpen = (JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen;
+        bool modalIsOpen = (JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen || Act2Inventory.IsOpen;
         if (objectivePanel.activeSelf == modalIsOpen)
             objectivePanel.SetActive(!modalIsOpen);
     }

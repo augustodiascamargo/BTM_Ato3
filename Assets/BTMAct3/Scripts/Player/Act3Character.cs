@@ -57,10 +57,12 @@ public sealed class Act3Character : MonoBehaviour
         pickup = GetComponent<PlayerPickup>();
         if (pickup != null)
             pickup.showCenterPrompt = false;
-        // A câmera do time não tem colisão; o Ato 3 completa com o Act3CameraCollision.
-        CameraController orbit = Camera.main != null ? Camera.main.GetComponent<CameraController>() : null;
-        if (orbit != null && orbit.GetComponent<Act3CameraCollision>() == null)
-            orbit.gameObject.AddComponent<Act3CameraCollision>();
+        // A câmera do time (versão do Ato 2) já tem colisão própria: o Act3CameraCollision não entra mais.
+        // Ela também cria um CombatLockOn (mira do Ato 2, botão do meio) no jogador. No Ato 3 a mira é o
+        // Act3LockOn, que aceita Tab e o botão do meio: o do Ato 2 fica desligado para não haver duas miras.
+        CombatLockOn act2LockOn = GetComponent<CombatLockOn>();
+        if (act2LockOn == null) act2LockOn = gameObject.AddComponent<CombatLockOn>();
+        act2LockOn.enabled = false;
         controller.attackForwardOffset = 0f;
         controller.attackRadius = punchReach;
         controller.attackArc = punchArc;

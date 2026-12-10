@@ -1,4 +1,10 @@
 Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Models/Act2_Museum_Source.fbx filter=lfs diff=lfs merge=lfs -text
 Assets/BTMAct3/Modelos/Metalurgia/Metalurgia.fbx filter=lfs diff=lfs merge=lfs -text
 Assets/BTMAct3/Modelos/Museu/SegundoAtoFinal.fbx filter=lfs diff=lfs merge=lfs -text
+Assets/BTMAct2/Areas/**/Models/*.fbx filter=lfs diff=lfs merge=lfs -text
+Assets/BTMAct2/Areas/**/Textures/**/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/BTMAct2/Characters/**/*.fbx filter=lfs diff=lfs merge=lfs -text
 /Assets/BTMAct3/Modelos/Museu/Texturas/Espelho[[:space:]]de[[:space:]]mãoUV[[:space:]]2[[:space:]]teste.psd filter=lfs diff=lfs merge=lfs -text
+/Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Textures/Complementares/Espelho[[:space:]]de[[:space:]]m+úoUV[[:space:]]2[[:space:]]teste.psd filter=lfs diff=lfs merge=lfs -text
+/Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Textures/ReformuladoEmbedded/Espelho[[:space:]]de[[:space:]]m+úoUV[[:space:]]2[[:space:]]teste.psd filter=lfs diff=lfs merge=lfs -text
+/Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Textures/SegundoAtoFinal/Espelho[[:space:]]de[[:space:]]m+úoUV[[:space:]]2[[:space:]]teste.psd filter=lfs diff=lfs merge=lfs -text

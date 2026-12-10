@@ -6,6 +6,8 @@ public class PlayerPickup : MonoBehaviour
 {
     /// <summary>True enquanto há um objeto na mão (usado pela defesa do Ato 3).</summary>
     public bool IsHolding => heldBody != null;
+    /// <summary>Mesmo que IsHolding (nome usado pelo Ato 2).</summary>
+    public bool IsHoldingObject => heldBody != null;
 
     [Header("Referências")]
     [SerializeField] private Camera playerCamera;
@@ -13,7 +15,7 @@ public class PlayerPickup : MonoBehaviour
     [SerializeField] private Transform playerRoot;
 
     [Header("Configuração de pegar")]
-    [SerializeField] private float pickupDistance = 3f;
+    [SerializeField] private float pickupDistance = 1.5f;
     [SerializeField] private float throwSpawnOffset = 1.2f;
     [SerializeField] private LayerMask pickupLayers = ~0;
 
@@ -80,9 +82,28 @@ public class PlayerPickup : MonoBehaviour
 
     private void Awake()
     {
-        playerAnimator = playerRoot != null
-            ? playerRoot.GetComponent<Animator>()
-            : GetComponent<Animator>();
+        RefreshAnimatorReferences();
+        BuildHud();
+    }
+
+    public void RefreshAnimatorReferences()
+    {
+        Transform root = playerRoot != null ? playerRoot : transform;
+        playerAnimator = root.GetComponent<Animator>();
+        if (playerAnimator != null && !playerAnimator.isActiveAndEnabled)
+            playerAnimator = null;
+
+        if (playerAnimator == null)
+        {
+            foreach (Animator candidate in root.GetComponentsInChildren<Animator>(false))
+            {
+                if (candidate.isHuman)
+                {
+                    playerAnimator = candidate;
+                    break;
+                }
+            }
+        }
 
         if (playerAnimator != null && playerAnimator.isHuman)
         {
@@ -99,9 +120,27 @@ public class PlayerPickup : MonoBehaviour
                     if (parameter.nameHash == handPoseHash && parameter.type == AnimatorControllerParameterType.Int)
                         hasHandPose = true;
         }
+        if (playerAnimator == null || !playerAnimator.isHuman)
+        {
+            playerHead = null;
+            playerNeck = null;
+            playerFoot = null;
+        }
         playerCapsule = playerRoot != null ? playerRoot.GetComponent<CharacterController>() : GetComponent<CharacterController>();
+    }
 
-        BuildHud();
+    private void Start()
+    {
+        if (playerRoot == null) playerRoot = transform;
+        if (playerAnimator == null || playerHead == null)
+            RefreshAnimatorReferences();
+        if (playerCamera == null) playerCamera = Camera.main;
+        if (holdPosition == null)
+        {
+            holdPosition = new GameObject("Apoio_Objeto_Arremessavel").transform;
+            holdPosition.SetParent(playerRoot, false);
+            holdPosition.localPosition = new Vector3(0, 1.8f, 0.65f);
+        }
     }
 
     /// <summary>Altura do personagem (pé até a cabeça), para as medidas acompanharem a escala.</summary>
@@ -634,7 +673,7 @@ public class PlayerPickup : MonoBehaviour
 
     private bool IsModalOpen()
     {
-        return (JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen;
+        return PlayerController.IsGameplayBlocked || (JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen || Act2Inventory.IsOpen;
     }
 
     private static GameObject CreateRect(string objectName, Transform parent)

@@ -3,7 +3,8 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Mira travada no combate: Tab trava/destrava no guarda mais perto do centro da tela.
+/// Mira travada no combate: Tab (ou o botão do meio do mouse, como no Ato 2) trava/destrava no guarda
+/// mais perto do centro da tela.
 /// Com a mira travada, mexer o mouse para um lado troca para o guarda mais perto daquele lado
 /// (a roda do mouse também troca). Com a mira travada, Elisa/Ethan fica de frente para o guarda
 /// (os socos vão nele) e a câmera mantém os dois no quadro.
@@ -40,7 +41,7 @@ public sealed class Act3LockOn : MonoBehaviour
         if (Act3Cards.IsPlaying)
             return;
 
-        if (Input.GetKeyDown(key))
+        if (Input.GetKeyDown(key) || Input.GetMouseButtonDown(2))
         {
             if (Target == null) Lock(FindBest(null));
             else Unlock();

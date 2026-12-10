@@ -7,26 +7,31 @@ using UnityEngine.UI;
 /// <summary>Introdução narrativa curta da chegada de Ethan ao museu no Ato 2.</summary>
 public sealed class Act2OpeningCutscene : MonoBehaviour
 {
-    static bool playedThisRun;
     CanvasGroup group;
     TMP_Text title;
     TMP_Text narration;
     PlayerController player;
     CameraController cameraController;
+    Coroutine playback;
+    bool closing;
+    bool advanceRequested;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Register()
     {
-        playedThisRun = false; // sem recarregar o domínio, o valor do Play anterior sobrava
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name != "Act2_Area01_Museu" || playedThisRun) return;
-        playedThisRun = true;
-        new GameObject("Introducao_Ato2").AddComponent<Act2OpeningCutscene>();
+        if (scene.name != "Primeira Parte") return;
+        // O cabeçalho legado não deve reaparecer quando a introdução é pulada no reinício.
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                if (child.name == "Ato2_Abertura") child.gameObject.SetActive(false);
+        // A Primeira Parte começa diretamente no Corredor 3.
+        return;
     }
 
     void Start()
@@ -38,7 +43,31 @@ public sealed class Act2OpeningCutscene : MonoBehaviour
         if (player != null) player.enabled = false;
         if (cameraController != null) cameraController.enabled = false;
         BuildOverlay();
-        StartCoroutine(Play());
+        playback = StartCoroutine(Play());
+    }
+
+    void Update()
+    {
+        if (!closing && Input.GetKeyDown(KeyCode.Space))
+            advanceRequested = true;
+    }
+
+    void Skip()
+    {
+        if (closing) return;
+        closing = true;
+        if (playback != null) StopCoroutine(playback);
+        if (group != null) group.alpha = 0f;
+        Finish();
+    }
+
+    void Finish()
+    {
+        if (player != null) player.enabled = true;
+        if (cameraController != null) cameraController.enabled = true;
+        Transform overlay = transform.Find("Cartela_Introducao_Ato2");
+        if (overlay != null) Destroy(overlay.gameObject);
+        Destroy(gameObject);
     }
 
     void BuildOverlay()
@@ -75,14 +104,13 @@ public sealed class Act2OpeningCutscene : MonoBehaviour
 
     IEnumerator Play()
     {
-        yield return new WaitForSecondsRealtime(0.8f);
+        yield return WaitOrAdvance(0.8f);
         yield return ShowCard("ATO 2", 1.7f);
-        yield return ShowCard("Ethan voltou ao museu.", 2.8f);
-        yield return ShowCard("O roubo continua sem resposta.\nCada passo agora pode levantar suspeitas.", 3.2f);
+        yield return ShowCard("No dia seguinte, Ethan voltou ao museu com o colar que havia escondido.", 3.2f);
+        yield return ShowCard("Durante a noite, ele preparou uma lista de lugares para procurar informações. Pela lógica, começaria pela Sala das Revoltas.", 4f);
+        yield return ShowCard("O roubo do artefato continua sem resposta. Os guardas observam os funcionários antigos; Ethan precisa agir sem chamar atenção.", 4f);
         yield return FadeOut(1f);
-        if (player != null) player.enabled = true;
-        if (cameraController != null) cameraController.enabled = true;
-        Destroy(gameObject);
+        Finish();
     }
 
     IEnumerator ShowCard(string copy, float duration)
@@ -95,7 +123,20 @@ public sealed class Act2OpeningCutscene : MonoBehaviour
             yield return null;
         }
         narration.alpha = 1f;
-        yield return new WaitForSecondsRealtime(duration);
+        // Cada toque de Espaço encerra apenas esta descrição e avança para a próxima.
+        advanceRequested = false;
+        yield return WaitOrAdvance(duration);
+    }
+
+    IEnumerator WaitOrAdvance(float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration && !advanceRequested)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        advanceRequested = false;
     }
 
     IEnumerator FadeOut(float duration)

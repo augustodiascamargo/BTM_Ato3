@@ -1,28 +1,36 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
-using UnityEngine.UI;
 
 public class PlayerInteraction : MonoBehaviour
 {
     [Header("Configurações de Interação")]
-    public float interactionDistance = 2.75f;
+    public float interactionDistance = 1.5f;
     public GameObject interactionUI;
 
     private PlayerControls controls;
     private Interactable currentInteractable;
     private CollectibleItem currentCollectible;
     private KeyPickup currentKey;
-    private TMP_Text promptText;
-    private string currentPrompt;
+
     private CharacterController characterController;
-    private GameObject promptBackground;
-    private TMP_Text keyHintText;
+
+    // Indicador de interação 3D
+    private GameObject worldPromptObject;
+    private TextMeshPro worldPromptText;
+    private Transform promptTarget;
 
     public void HideInteractionPrompt()
     {
-        if (interactionUI != null) interactionUI.SetActive(false);
-        if (promptBackground != null) promptBackground.SetActive(false);
+        if (interactionUI != null)
+            interactionUI.SetActive(false);
+
+        if (worldPromptObject != null)
+            worldPromptObject.SetActive(false);
+
+        promptTarget = null;
+
         currentInteractable = null;
         currentCollectible = null;
         currentKey = null;
@@ -31,6 +39,7 @@ public class PlayerInteraction : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+
         controls = new PlayerControls();
         controls.Player.Interact.performed += OnInteract;
     }
@@ -50,12 +59,12 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Start()
     {
+        // Desativa a antiga interface central
         if (interactionUI != null)
-        {
             interactionUI.SetActive(false);
-            promptText = interactionUI.GetComponent<TMP_Text>();
-            StyleInteractionPrompt();
-        }
+
+        // Cria o novo indicador [E]
+        CreateWorldPrompt();
     }
 
     private void Update()
@@ -65,15 +74,21 @@ public class PlayerInteraction : MonoBehaviour
 
     private void CheckForInteractables()
     {
-        if ((JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen)
+        // Esconde o indicador enquanto o jogador está ocupado
+        if ((JournalUI.Instance != null &&
+            JournalUI.Instance.IsReading)
+            || PickupToastUI.IsOpen
+            || Act2Inventory.IsOpen)
         {
-            if (interactionUI != null && interactionUI.activeSelf)
-                interactionUI.SetActive(false);
-            if (promptBackground != null)
-                promptBackground.SetActive(false);
+            if (worldPromptObject != null)
+                worldPromptObject.SetActive(false);
+
+            promptTarget = null;
+
             currentInteractable = null;
             currentCollectible = null;
             currentKey = null;
+
             return;
         }
 
@@ -85,33 +100,94 @@ public class PlayerInteraction : MonoBehaviour
             interactionOrigin,
             interactionDistance,
             Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Collide);
+            QueryTriggerInteraction.Collide
+        );
+
         Interactable closestInteractable = null;
         CollectibleItem closestCollectible = null;
         KeyPickup closestKey = null;
+
         float minDistance = float.MaxValue;
 
         foreach (Collider col in colliders)
         {
-            if (col.gameObject == gameObject || col.transform.IsChildOf(transform))
+            if (col.gameObject == gameObject ||
+                col.transform.IsChildOf(transform))
                 continue;
 
-            Interactable interactable = col.GetComponentInParent<Interactable>();
-            WarehouseDoor door = interactable != null ? interactable.GetComponent<WarehouseDoor>() : null;
+            Act2MissionInteractable missionInteraction =
+                col.GetComponentInParent<Act2MissionInteractable>();
+
+            if (missionInteraction != null &&
+                !missionInteraction.CanInteractNow)
+                continue;
+
+            Interactable interactable =
+                col.GetComponentInParent<Interactable>();
+
+            if (interactable != null &&
+                !Act2MapMirrorInteraction.AllowsInteraction(
+                    interactable, transform))
+                continue;
+
+            Act2FactoryRecipient recipient =
+                interactable != null
+                    ? interactable.GetComponent<Act2FactoryRecipient>()
+                    : null;
+
+            if (recipient != null && !recipient.Available)
+                continue;
+
+            WarehouseDoor door =
+                interactable != null
+                    ? interactable.GetComponent<WarehouseDoor>()
+                    : null;
+
             if (door != null && door.IsOpen)
                 interactable = null;
-            CollectibleItem collectible = col.GetComponentInParent<CollectibleItem>();
-            KeyPickup key = col.GetComponentInParent<KeyPickup>();
 
-            if (interactable != null || collectible != null || key != null)
+            CollectibleItem collectible =
+                col.GetComponentInParent<CollectibleItem>();
+
+            KeyPickup key =
+                col.GetComponentInParent<KeyPickup>();
+
+            if (interactable != null ||
+                collectible != null ||
+                key != null)
             {
-                // Calcula a distância real até a superfície do colisor
-                float distance = Vector3.Distance(interactionOrigin, col.ClosestPoint(interactionOrigin));
+                float distance;
 
-                // Valida estritamente se está dentro da distância limite
-                if (distance <= interactionDistance && distance < minDistance)
+                // Triggers não aumentam o alcance real
+                if (col.isTrigger)
+                {
+                    Transform candidateTarget =
+                        missionInteraction != null
+                            ? missionInteraction.transform
+                            : interactable != null
+                                ? interactable.transform
+                                : collectible != null
+                                    ? collectible.transform
+                                    : key.transform;
+
+                    distance = Vector3.Distance(
+                        interactionOrigin,
+                        candidateTarget.position
+                    );
+                }
+                else
+                {
+                    distance = Vector3.Distance(
+                        interactionOrigin,
+                        col.ClosestPoint(interactionOrigin)
+                    );
+                }
+
+                if (distance <= interactionDistance &&
+                    distance < minDistance)
                 {
                     minDistance = distance;
+
                     closestInteractable = interactable;
                     closestCollectible = collectible;
                     closestKey = key;
@@ -119,109 +195,162 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
 
+        // Atualiza o alvo mais próximo
         currentInteractable = closestInteractable;
         currentCollectible = closestCollectible;
         currentKey = closestKey;
 
-        string prompt = currentKey != null
-            ? "PEGAR A CHAVE"
-            : currentCollectible != null
-                ? "PEGAR BILHETE"
-                : currentInteractable != null
-                    ? currentInteractable.GetInteractionPrompt()
-                    : string.Empty;
+        // Define o objeto que receberá o [E]
+        Transform promptTransform = null;
 
-        if (promptText != null && currentPrompt != prompt)
+        if (currentInteractable != null)
         {
-            promptText.text = prompt;
-            currentPrompt = prompt;
+            promptTransform = currentInteractable.transform;
+        }
+        else if (currentCollectible != null)
+        {
+            promptTransform = currentCollectible.transform;
+        }
+        else if (currentKey != null)
+        {
+            promptTransform = currentKey.transform;
         }
 
+        promptTarget = promptTransform;
+
+        // Mostra ou esconde o indicador
+        if (worldPromptObject != null)
+        {
+            worldPromptObject.SetActive(
+                promptTransform != null
+            );
+        }
+
+        // Mantém a antiga interface central desativada
         if (interactionUI != null)
+            interactionUI.SetActive(false);
+    }
+
+    // Cria o indicador [E] no mundo 3D
+    private void CreateWorldPrompt()
+    {
+        worldPromptObject = new GameObject(
+            "WorldInteractionPrompt"
+        );
+
+        worldPromptText =
+            worldPromptObject.AddComponent<TextMeshPro>();
+
+        worldPromptText.text = "[E]";
+
+        worldPromptText.font = ProjectFonts.DisplayBold;
+
+        // TAMANHO MAIOR
+        worldPromptText.fontSize = 8f;
+
+        worldPromptText.fontStyle = FontStyles.Bold;
+
+        worldPromptText.alignment =
+            TextAlignmentOptions.Center;
+
+        worldPromptText.color =
+            new Color(0.96f, 0.95f, 0.89f, 1f);
+
+        // Contorno para melhorar a visibilidade
+        worldPromptText.outlineWidth = 0.18f;
+
+        worldPromptText.outlineColor =
+            new Color(0.08f, 0.07f, 0.06f, 1f);
+
+        worldPromptText.enableWordWrapping = false;
+
+        worldPromptText.rectTransform.sizeDelta =
+            new Vector2(4f, 1.5f);
+
+        // ESCALA MAIOR
+        worldPromptObject.transform.localScale =
+            Vector3.one * 0.2f;
+
+        worldPromptObject.SetActive(false);
+    }
+
+    // Mantém o [E] acima do NPC ou objeto
+    private void LateUpdate()
+    {
+        if (worldPromptObject == null ||
+            promptTarget == null ||
+            !worldPromptObject.activeSelf)
+            return;
+
+        Bounds bounds = new Bounds();
+
+        bool hasBounds = false;
+
+        Renderer[] renderers =
+            promptTarget.GetComponentsInChildren<Renderer>();
+
+        foreach (Renderer renderer in renderers)
         {
-            bool showPrompt = currentInteractable != null || currentCollectible != null || currentKey != null;
-            interactionUI.SetActive(showPrompt);
-            if (promptBackground != null)
-                promptBackground.SetActive(showPrompt);
+            if (!renderer.enabled)
+                continue;
+
+            if (!hasBounds)
+            {
+                bounds = renderer.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+
+        float promptHeight;
+
+        if (hasBounds)
+        {
+            promptHeight = bounds.max.y + 0.35f;
+
+            // Evita que o indicador suba demais
+            promptHeight = Mathf.Min(
+                promptHeight,
+                promptTarget.position.y + 2.8f
+            );
+        }
+        else
+        {
+            promptHeight = promptTarget.position.y + 2.3f;
+        }
+
+        worldPromptObject.transform.position =
+            new Vector3(
+                promptTarget.position.x,
+                promptHeight,
+                promptTarget.position.z
+            );
+
+        // Sempre fica voltado para a câmera
+        Camera cam = Camera.main;
+
+        if (cam != null)
+        {
+            worldPromptObject.transform.rotation =
+                cam.transform.rotation;
         }
     }
 
-    private void StyleInteractionPrompt()
+    // Executa a interação ao pressionar E
+    private void OnInteract(
+        InputAction.CallbackContext context)
     {
-        if (interactionUI == null)
+        if ((JournalUI.Instance != null &&
+            JournalUI.Instance.IsReading)
+            || PickupToastUI.IsOpen
+            || Act2Inventory.IsOpen)
             return;
 
-        RectTransform textRect = interactionUI.GetComponent<RectTransform>();
-        if (textRect != null)
-        {
-            textRect.anchorMin = textRect.anchorMax = new Vector2(0.5f, 0.5f);
-            textRect.sizeDelta = new Vector2(320f, 54f);
-            textRect.anchoredPosition = new Vector2(42f, -66f);
-        }
-
-        if (promptText != null)
-        {
-            promptText.font = ProjectFonts.DisplayBold;
-            promptText.fontSize = 22f;
-            promptText.fontStyle = FontStyles.Bold;
-            promptText.color = new Color(0.949f, 0.929f, 0.8f, 1f);
-            promptText.alignment = TextAlignmentOptions.MidlineLeft;
-            promptText.characterSpacing = 1.2f;
-            promptText.raycastTarget = false;
-        }
-
-        if (textRect == null || textRect.parent == null)
-            return;
-
-        promptBackground = new GameObject("InteractionPromptBackground", typeof(RectTransform), typeof(Image), typeof(Outline));
-        promptBackground.transform.SetParent(textRect.parent, false);
-        promptBackground.transform.SetSiblingIndex(interactionUI.transform.GetSiblingIndex());
-
-        RectTransform backgroundRect = promptBackground.GetComponent<RectTransform>();
-        backgroundRect.anchorMin = backgroundRect.anchorMax = new Vector2(0.5f, 0.5f);
-        backgroundRect.sizeDelta = new Vector2(440f, 72f);
-        backgroundRect.anchoredPosition = new Vector2(0f, -66f);
-
-        Image background = promptBackground.GetComponent<Image>();
-        background.color = new Color(0.11f, 0.14f, 0.22f, 0.96f);
-        background.raycastTarget = false;
-        Outline outline = promptBackground.GetComponent<Outline>();
-        outline.effectColor = new Color(0.37f, 0.4f, 0.46f, 0.9f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
-
-        GameObject keyBadge = new GameObject("TeclaE", typeof(RectTransform), typeof(Image), typeof(Outline));
-        keyBadge.transform.SetParent(promptBackground.transform, false);
-        RectTransform badgeRect = keyBadge.GetComponent<RectTransform>();
-        badgeRect.anchorMin = badgeRect.anchorMax = new Vector2(0f, 0.5f);
-        badgeRect.pivot = new Vector2(0f, 0.5f);
-        badgeRect.anchoredPosition = new Vector2(12f, 0f);
-        badgeRect.sizeDelta = new Vector2(44f, 44f);
-        keyBadge.GetComponent<Image>().color = new Color(0.18f, 0.19f, 0.24f, 1f);
-        Outline badgeOutline = keyBadge.GetComponent<Outline>();
-        badgeOutline.effectColor = new Color(0.84f, 0.75f, 0.57f, 1f);
-        badgeOutline.effectDistance = new Vector2(1f, -1f);
-        GameObject keyLabel = new GameObject("LetraE", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        keyLabel.transform.SetParent(keyBadge.transform, false);
-        RectTransform keyRect = keyLabel.GetComponent<RectTransform>();
-        keyRect.anchorMin = Vector2.zero;
-        keyRect.anchorMax = Vector2.one;
-        keyRect.offsetMin = Vector2.zero;
-        keyRect.offsetMax = Vector2.zero;
-        keyHintText = keyLabel.GetComponent<TextMeshProUGUI>();
-        keyHintText.font = ProjectFonts.DisplayBold;
-        keyHintText.text = "E";
-        keyHintText.fontSize = 23f;
-        keyHintText.fontStyle = FontStyles.Bold;
-        keyHintText.alignment = TextAlignmentOptions.Center;
-        keyHintText.color = new Color(0.949f, 0.929f, 0.8f, 1f);
-        keyHintText.raycastTarget = false;
-        promptBackground.SetActive(false);
-    }
-
-    private void OnInteract(InputAction.CallbackContext context)
-    {
-        if ((JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen)
-            return;
+        // Atualiza o alcance antes da interação
+        CheckForInteractables();
 
         if (currentKey != null)
         {
@@ -242,9 +371,14 @@ public class PlayerInteraction : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.green;
+
         Vector3 origin = characterController != null
             ? characterController.bounds.center
             : transform.position;
-        Gizmos.DrawWireSphere(origin, interactionDistance);
+
+        Gizmos.DrawWireSphere(
+            origin,
+            interactionDistance
+        );
     }
 }

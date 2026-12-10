@@ -13694,7 +13694,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!33 &3715216426287967116
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -25978,7 +25978,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 6329158148709259305, guid: ac6a064e9fcb03145a17545564e37ce2, type: 3}
+  m_Mesh: {fileID: 4300000, guid: ae69c8ef47c57a2478583f950d34768f, type: 2}
 --- !u!4 &7294371486313460520
 Transform:
   m_ObjectHideFlags: 0
@@ -26292,7 +26292,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 8321685774571456786, guid: ac6a064e9fcb03145a17545564e37ce2, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 34d5b0de38e79854794b26ec194cf9f1, type: 2}
 --- !u!4 &7389909794426739350
 Transform:
   m_ObjectHideFlags: 0
