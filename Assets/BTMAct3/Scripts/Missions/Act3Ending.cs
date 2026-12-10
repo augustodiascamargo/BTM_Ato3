@@ -26,9 +26,9 @@ public sealed class Act3Ending : MonoBehaviour
         "Na mão dele, o espelho de Elisa está partido ao meio.",
         "Guarda|O que você fez, Ethan?! Isso é peça do acervo!",
         "Guarda|Você vem com a gente. Agora.",
-        "Ethan é levado para uma sala nos fundos. Os funcionários conferem o catálogo, peça por peça.",
-        "Funcionária|Não está aqui. Nem o espelho, nem o colar. Nenhum dos dois é do museu.",
-        "Funcionária|Os registros dizem que eles apareceram na vitrine no dia do roubo. Alguém levou uma peça... e deixou estas duas no lugar.",
+        "Ethan é levado para uma sala nos fundos. Os guardas conferem o catálogo, peça por peça.",
+        "Guarda|Não está aqui. Nem o espelho, nem o colar. Nenhum dos dois é do museu.",
+        "Guarda|Os registros dizem que eles apareceram na vitrine no dia do roubo. Alguém levou uma peça... e deixou estas duas no lugar.",
         "Guarda|Sem provas, não temos como te segurar. Mas estamos de olho em você.",
         "Ethan é liberado. O espelho quebrado continua no bolso do casaco."
     };

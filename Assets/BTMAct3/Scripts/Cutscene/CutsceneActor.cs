@@ -462,6 +462,16 @@ public sealed class CutsceneActor : MonoBehaviour
         if (a == null || !a.isHuman)
             return;
         noFingers = a.GetBoneTransform(HumanBodyBones.RightIndexProximal) == null;
+        // Direção do rosto medida na pose T (o rosto aponta exatamente para a frente do corpo). Antes era
+        // medida na 1ª vez que o ator olhava, já no meio da animação: se a cabeça estivesse inclinada naquele
+        // quadro, o erro ficava para a cutscene inteira (rosto torto).
+        Transform head = a.GetBoneTransform(HumanBodyBones.Head);
+        if (head != null)
+        {
+            headForwardLocal = Quaternion.Inverse(head.rotation) * transform.forward;
+            headUpLocal = Quaternion.Inverse(head.rotation) * transform.up;
+            headForwardReady = true;
+        }
         for (int i = 0; i < 2; i++)
         {
             Transform hand = a.GetBoneTransform(i == 1 ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);

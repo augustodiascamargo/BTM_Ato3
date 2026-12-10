@@ -150,7 +150,7 @@ public sealed class Act3Mission : MonoBehaviour
                 shownWaveStage = stage;
                 Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
                     " — Derrote os guardas  (restantes: " + alive + ")\n" +
-                    "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Tab: travar mira");
+                    "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Tab: travar mira (mouse troca o alvo)");
             }
             if (alive == 0 && !Act3Cards.IsPlaying && !waveSpawning)
             {

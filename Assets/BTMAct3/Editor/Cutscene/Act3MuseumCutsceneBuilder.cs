@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 /// <summary>
 /// Cutscene 3D do museu (fim do Ato 3) no mapa "Segundo Ato final" do time:
 /// 1. Despertar (Ethan levanta perto do espelho partido e o pega) → 2. os 3 guardas chegam →
-/// 3. levado para os fundos → 4. interrogatório com a Funcionária (catálogo, insertos do espelho e colar) →
+/// 3. levado para os fundos → 4. interrogatório: a Guarda 1 confere o catálogo ( insertos do espelho e colar) →
 /// 5. liberado → 6. dias depois, no canto da biblioteca, lê o diário de Elisa → reflexo na vitrine.
 /// As falas vêm do Act3Ending (museumLines/finalLines); tudo fica editável na Timeline depois.
 /// Posições no mapa (metros, piso em y = -0,5) medidas na planta de colisão do mapa.
@@ -72,7 +72,8 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneActor g1 = Actor("GuardaMuseu1", new Vector3(7.6f, Floor, -1.9f), 90f);
         CutsceneActor g2 = Actor("GuardaMuseu2", new Vector3(6.8f, Floor, -2.6f), 90f);
         CutsceneActor g3 = Actor("GuardaMuseu3", new Vector3(6.0f, Floor, -1.9f), 90f);
-        CutsceneActor fax = Actor("Faxineira", new Vector3(-7.75f, Floor, 3.95f), 180f);
+        // Quem confere o catálogo na sala dos fundos é a Guarda 1 (antes era a Funcionária, sem sentido na história).
+        CutsceneActor fax = g1;
 
         // ---------------------------------------------------------- câmeras
         Camera main = new GameObject("Camera_Cutscene", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
@@ -99,7 +100,7 @@ public static class Act3MuseumCutsceneBuilder
         var move = new Dictionary<CutsceneActor, ActorMoveTrack>();
         var look = new Dictionary<CutsceneActor, ActorLookTrack>();
         var anim = new Dictionary<CutsceneActor, AnimationTrack>();
-        foreach (CutsceneActor a in new[] { ethan, g1, g2, g3, fax })
+        foreach (CutsceneActor a in new[] { ethan, g1, g2, g3 })
         {
             string n = Short(a);
             move[a] = CutsceneBuilderKit.Track<ActorMoveTrack>(c, n + " - Mover", a);
@@ -107,7 +108,7 @@ public static class Act3MuseumCutsceneBuilder
             anim[a] = CutsceneBuilderKit.Track<AnimationTrack>(c, n + " - Animação", a.GetComponent<Animator>());
         }
         ActorGrabTrack ethanGrab = CutsceneBuilderKit.Track<ActorGrabTrack>(c, "Ethan - Pegar objeto", ethan);
-        ActorGrabTrack faxGrab = CutsceneBuilderKit.Track<ActorGrabTrack>(c, "Funcionária - Pegar objeto", fax);
+        ActorGrabTrack faxGrab = CutsceneBuilderKit.Track<ActorGrabTrack>(c, "Guarda 1 - Pegar objeto", fax);
         ActivationTrack mirrorShown = mirror != null ? CutsceneBuilderKit.Track<ActivationTrack>(c, "Espelho (vai para o bolso)", mirror.gameObject) : null;
 
         AnimationClip getUp = CutsceneClips.GetUp(4.0f);
@@ -213,7 +214,7 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Fade(fade, t - 0.9, 1.8); // tela preta em t
         double room = t;
         Transform eRoom = Mark(marks, "Ethan_Sala", new Vector3(-7.7f, Floor, 2.15f), 0f);
-        Transform g1Room = Mark(marks, "G1_Sala", new Vector3(-6.9f, Floor, 0.9f), -30f);
+        Transform g1Room = Mark(marks, "G1_Sala_Catalogo", new Vector3(-7.75f, Floor, 3.95f), 180f); // na mesa do catálogo
         Transform g2Room = Mark(marks, "G2_Sala", new Vector3(-8.5f, Floor, 0.7f), 30f);
         Transform g3Room = Mark(marks, "G3_Sala", new Vector3(-7.7f, Floor, -0.3f), 0f);
         Place(c, move[ethan], room - 0.15, eRoom);
@@ -224,9 +225,9 @@ public static class Act3MuseumCutsceneBuilder
         // Câmeras da sala dos fundos: entre as pessoas e de lado (por trás de alguém, o corpo tapa tudo).
         CinemachineCamera camRoom = CutsceneBuilderKit.Camera(cams, "4a_Sala_Fundos",
             new Vector3(-7.9f, 1.95f, 6.2f), new Vector3(-7.6f, 0.25f, 1.3f), 52f, null);
-        CinemachineCamera camFax = CutsceneBuilderKit.Camera(cams, "4b_Funcionaria",
-            CutsceneBuilderKit.OverShoulder(eRoom.position, fax.transform.position, -0.55f, 1.0f, 1.62f),
-            CutsceneBuilderKit.Eyes(fax.transform.position, 1.55f), 30f, Head(fax));
+        CinemachineCamera camFax = CutsceneBuilderKit.Camera(cams, "4b_Guarda1_Catalogo",
+            CutsceneBuilderKit.OverShoulder(eRoom.position, g1Room.position, -0.55f, 1.0f, 1.62f),
+            CutsceneBuilderKit.Eyes(g1Room.position, 1.55f), 30f, Head(fax));
         CinemachineCamera camEthanRoom = CutsceneBuilderKit.Camera(cams, "4c_Ethan_Ouvindo",
             new Vector3(-7.25f, 1.05f, 3.35f), CutsceneBuilderKit.Eyes(eRoom.position, 1.55f), 35f, Head(ethan));
         CinemachineCamera camNecklace = CutsceneBuilderKit.Camera(cams, "4d_Inserto_Colar",
@@ -234,7 +235,7 @@ public static class Act3MuseumCutsceneBuilder
         CinemachineCamera camMirrorHand = CutsceneBuilderKit.Camera(cams, "4e_Inserto_Espelho_Na_Mao",
             eRoom.position + new Vector3(0.85f, 1.05f, 0.75f), eRoom.position + new Vector3(0.25f, 0.75f, 0f), 32f, mirror);
         CutsceneBuilderKit.Shot(c, camTrack, room, 3.6, camRoom);
-        foreach (CutsceneActor g in new[] { g1, g2, g3 })
+        foreach (CutsceneActor g in new[] { g2, g3 }) // a Guarda 1 olha o catálogo (o gesto de pegar já vira a cabeça)
             CutsceneBuilderKit.Look(c, look[g], room + 0.5, 30.0, ethan.transform);
         CutsceneBuilderKit.Look(c, look[ethan], room + 2.0, 22.0, fax.transform);
         double f1Start = room + 3.6;
@@ -290,7 +291,7 @@ public static class Act3MuseumCutsceneBuilder
         Transform eLibB = Mark(marks, "Ethan_Mesa_Diario", new Vector3(6.05f, Floor, 17.2f), -90f);
         Place(c, move[ethan], lib - 0.15, eLibA); // muda de lugar no preto
         CutsceneBuilderKit.Move(c, move[ethan], lib + 0.4, 3.6, eLibA, eLibB, diary);
-        foreach (CutsceneActor g in new[] { g1, g2, g3, fax }) // os outros saem de cena
+        foreach (CutsceneActor g in new[] { g1, g2, g3 }) // os outros saem de cena
             Place(c, move[g], lib - 0.15, Mark(marks, Short(g) + "_Fora", new Vector3(-30f, Floor, -30f), 0f));
         CinemachineCamera camLib = CutsceneBuilderKit.Camera(cams, "6a_Biblioteca",
             new Vector3(4.0f, 1.7f, 19.6f), new Vector3(5.8f, 0.3f, 14.5f), 50f, Head(ethan));
@@ -316,7 +317,7 @@ public static class Act3MuseumCutsceneBuilder
 
         // Corpo vivo: andar enquanto se desloca e respirar (Idle) quando está parado.
         foreach (CutsceneActor a in move.Keys)
-            FillBodyAnimation(c, anim[a], move[a], a == fax || a == g1, end);
+            FillBodyAnimation(c, anim[a], move[a], a == g1, end);
 
         EditorUtility.SetDirty(CutsceneBuilderKit.Timeline(c));
         AssetDatabase.SaveAssets();

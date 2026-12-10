@@ -288,7 +288,7 @@ public static class Act3Builder
                         if (!(track is UnityEngine.Timeline.GroupTrack) && cutscene.Director.GetGenericBinding(track) == null)
                             problems.Add("Trilha da cutscene sem ligação: " + track.name);
             }
-            foreach (string actor in new[] { "Ethan", "GuardaMuseu1", "GuardaMuseu2", "GuardaMuseu3", "Faxineira" })
+            foreach (string actor in new[] { "Ethan", "GuardaMuseu1", "GuardaMuseu2", "GuardaMuseu3" }) // a Faxineira saiu: quem confere o catálogo é a Guarda 1
                 if (GameObject.Find(actor) == null) problems.Add("Cutscene do museu sem o personagem " + actor + ".");
         }
         string[] build = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();

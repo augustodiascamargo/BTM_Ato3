@@ -686,7 +686,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f18c4a971b43c5a0b766b1a4e6d283, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyModelAnimator
-  locomotionController: {fileID: 9100000, guid: 16fd6c7dc580add48b4f18331faf888a, type: 2}
+  locomotionController: {fileID: 9100000, guid: 3da89e8bea57152489a7fd8fd7a31a38, type: 2}
   runBlendSpeed: 3.5
   animationDampTime: 0.18
 --- !u!114 &2210073147625850132

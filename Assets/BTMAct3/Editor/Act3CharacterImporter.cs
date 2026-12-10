@@ -387,16 +387,7 @@ public static class Act3CharacterImporter
         }
         if (baseMap == null)
             notes.Add(name + " sem textura");
-        // Olho sem textura (branco liso no modelo do time): sem iluminação, para o olho espelhado de normais
-        // viradas não ficar escuro (um olho branco e o outro cinza).
-        if (eye && baseMap == null)
-        {
-            material.shader = Shader.Find("Universal Render Pipeline/Unlit");
-            Color eyeColor = new Color(0.86f, 0.86f, 0.84f);
-            material.SetColor("_BaseColor", eyeColor);
-            material.SetFloat("_Cull", 0f);
-            notes.Add(name + " olho sem luz");
-        }
+        // Olho sem textura: a íris e a pupila são pintadas depois, no prefab (Act3EyeBuilder).
         EditorUtility.SetDirty(material);
         return material;
     }
@@ -413,6 +404,8 @@ public static class Act3CharacterImporter
             instance.name = spec.Name;
             // Sem boca animada: a forma "Falar" deformava o rosto dos modelos do time (decisão de 09/12).
             // Act3MouthBuilder continua no projeto, mas não é mais chamado.
+            // Olhos sem textura (todo brancos nos FBX novos) ganham íris e pupila pintadas pela geometria.
+            Act3EyeBuilder.Apply(instance, ModelRoot + "/" + spec.Name);
             Animator animator = instance.GetComponent<Animator>() ?? instance.AddComponent<Animator>();
             animator.avatar = avatar;
             animator.runtimeAnimatorController = controller;

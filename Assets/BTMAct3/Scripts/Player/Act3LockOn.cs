@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Mira travada no combate: Tab trava/destrava no guarda mais perto do centro da tela,
-/// a roda do mouse troca de alvo. Com a mira travada, Elisa/Ethan fica de frente para o guarda
+/// Mira travada no combate: Tab trava/destrava no guarda mais perto do centro da tela.
+/// Com a mira travada, mexer o mouse para um lado troca para o guarda mais perto daquele lado
+/// (a roda do mouse também troca). Com a mira travada, Elisa/Ethan fica de frente para o guarda
 /// (os socos vão nele) e a câmera mantém os dois no quadro.
 /// </summary>
 [RequireComponent(typeof(PlayerController))]
@@ -15,12 +16,18 @@ public sealed class Act3LockOn : MonoBehaviour
     [SerializeField] float breakRange = 16f;
     [SerializeField] float cameraPitch = 14f;
     [SerializeField] float turnSpeed = 14f;
+    [Header("Trocar de alvo com o mouse")]
+    [Tooltip("Quanto o mouse precisa andar para o lado (soma do eixo Mouse X) para trocar de alvo.")]
+    [SerializeField] float flickAmount = 5f;
+    [Tooltip("Tempo mínimo entre duas trocas (s).")]
+    [SerializeField] float switchCooldown = 0.35f;
 
     public FactoryGuardAI Target { get; private set; }
 
     CameraController cameraController;
     TextMeshPro marker;
     float cameraYaw;
+    float flick, lastSwitch;
 
     void Start()
     {
@@ -42,6 +49,22 @@ public sealed class Act3LockOn : MonoBehaviour
         {
             FactoryGuardAI next = FindBest(Target);
             if (next != null) Lock(next);
+        }
+        else if (Target != null)
+        {
+            // Mouse para o lado: soma o movimento (que vai se perdendo aos poucos) e, passando do limite,
+            // trava no guarda mais perto daquele lado.
+            flick = Mathf.MoveTowards(flick, 0f, flickAmount * 2f * Time.unscaledDeltaTime) + Input.GetAxis("Mouse X");
+            if (Mathf.Abs(flick) >= flickAmount && Time.unscaledTime - lastSwitch >= switchCooldown)
+            {
+                FactoryGuardAI next = FindSide(flick > 0f ? 1f : -1f);
+                if (next != null)
+                {
+                    Lock(next);
+                    lastSwitch = Time.unscaledTime;
+                }
+                flick = 0f;
+            }
         }
 
         if (Target != null && (!Target.isActiveAndEnabled || Target.IsDead || FlatDistance(Target.transform) > breakRange))
@@ -94,6 +117,7 @@ public sealed class Act3LockOn : MonoBehaviour
             cameraController.enabled = false;
         }
         Target = target;
+        flick = 0f;
     }
 
     void Unlock()
@@ -140,6 +164,29 @@ public sealed class Act3LockOn : MonoBehaviour
         int index = candidates.FindIndex(c => c.guard == after);
         int step = Input.mouseScrollDelta.y > 0f ? 1 : -1;
         return candidates[((index < 0 ? 0 : index + step) % candidates.Count + candidates.Count) % candidates.Count].guard;
+    }
+
+    /// <summary>Guarda vivo mais perto do alvo atual para o lado pedido (+1 direita, -1 esquerda), visto do jogador.</summary>
+    FactoryGuardAI FindSide(float side)
+    {
+        Vector3 toTarget = Target.transform.position - transform.position;
+        toTarget.y = 0f;
+        FactoryGuardAI best = null;
+        float bestScore = float.MaxValue;
+        foreach (FactoryGuardAI guard in FactoryGuardAI.All)
+        {
+            if (guard == null || guard == Target || guard.IsDead || FlatDistance(guard.transform) > range)
+                continue;
+            Vector3 toGuard = guard.transform.position - transform.position;
+            toGuard.y = 0f;
+            float angle = Vector3.SignedAngle(toTarget, toGuard, Vector3.up);
+            if (angle * side <= 2f)
+                continue;
+            // O mais perto em ângulo daquele lado; a distância desempata.
+            float score = Mathf.Abs(angle) + FlatDistance(guard.transform) * 2f;
+            if (score < bestScore) { bestScore = score; best = guard; }
+        }
+        return best;
     }
 
     float FlatDistance(Transform other)
