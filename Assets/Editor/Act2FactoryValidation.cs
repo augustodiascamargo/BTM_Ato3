@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-/// <summary>Checks the generated blockout without playing or saving the user's scene.</summary>
+/// <summary>Checks the factory map and mission without playing or saving the user's scene.</summary>
 public static class Act2FactoryValidation
 {
     private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -89,33 +89,33 @@ public static class Act2FactoryValidation
             check(surface != null && surface.navMeshData != null, "NavMesh do cenário foi gerado.");
 
             var colliders = root.GetComponentsInChildren<Collider>();
-            check(colliders.Any(c => c.name == "Piso_Fabrica" && c.enabled && !c.isTrigger), "Chão com colisão sólida.");
-            check(colliders.Any(c => c.name == "Mezanino" && c.enabled && !c.isTrigger), "Mezanino com colisão sólida.");
-            check(colliders.Any(c => c.name == "Rampa_Mezanino" && c.enabled && !c.isTrigger), "Rampa com colisão sólida.");
-            check(colliders.Count(c => c.name.StartsWith("Parede_") && c.enabled && !c.isTrigger) >= 4, "Limites externos com colisão.");
+            check(root.transform.Find("Fabrica_Textil") != null, "Mapa atual da fábrica (FabricaTextil) instanciado.");
+            check(colliders.Count(c => c is MeshCollider && c.enabled && !c.isTrigger) > 100, "Mapa com colisões sólidas.");
+            check(Act2FactoryGameplay.InRestrictedArea(Act2FactoryGameplay.WorkerSpots[2]) &&
+                  !Act2FactoryGameplay.InRestrictedArea(Act2FactoryGameplay.WorkerSpots[0]) &&
+                  !Act2FactoryGameplay.InRestrictedArea(Act2FactoryGameplay.WorkerSpots[1]) &&
+                  !Act2FactoryGameplay.InRestrictedArea(Act2FactoryGameplay.Spawn), "Só o contato do portão fica na área dos guardas.");
 
-            Vector3[] destinations = {
-                new Vector3(-7, 0, -3), new Vector3(10, 0, 7), new Vector3(-12, 4, 15),
-                new Vector3(12, 4, 25), new Vector3(0, 0, -21)
-            };
-            string[] labels = { "máquinas", "linhas", "topo da rampa", "contato no mezanino", "retorno à saída" };
-            for (int i = 0; i < destinations.Length; i++)
-                CheckPath(new Vector3(0, 0, -18), destinations[i], labels[i], check);
+            string[] labels = { "máquinas", "linhas", "contato no portão de carga" };
+            for (int i = 0; i < labels.Length; i++)
+                CheckPath(Act2FactoryGameplay.Spawn, Act2FactoryGameplay.WorkerSpots[i], labels[i], check);
+            CheckPath(Act2FactoryGameplay.Spawn, Act2FactoryGameplay.GuardAreaEntrance, "retomada antes da área dos guardas", check);
+            CheckPath(Act2FactoryGameplay.WorkerSpots[2], Act2FactoryGameplay.ExitPoint, "retorno à saída", check);
 
-            Vector3[] patrol = { new Vector3(-5, 4, 26), new Vector3(7, 4, 26), new Vector3(7, 4, 17), new Vector3(-5, 4, 17) };
+            Vector3[] patrol = Act2FactoryGameplay.GuardRoute;
             for (int i = 0; i < patrol.Length; i++)
                 CheckPath(patrol[i], patrol[(i + 1) % patrol.Length], "ronda " + (i + 1), check);
 
-            check(mission.CanDeliver(0) && mission.CanDeliver(1), "As duas entregas do térreo começam disponíveis.");
-            check(!mission.CanDeliver(2), "Contato do mezanino espera as entregas do térreo.");
+            check(mission.CanDeliver(0) && mission.CanDeliver(1), "As duas entregas das salas começam disponíveis.");
+            check(!mission.CanDeliver(2), "Contato do portão de carga espera as duas primeiras entregas.");
             check(!mission.CanDeliver(-1) && !mission.CanDeliver(3), "IDs inválidos não podem receber cartas.");
             var delivered = typeof(Act2FactoryGameplay).GetField("delivered", PrivateInstance)?.GetValue(mission) as HashSet<int>;
             if (delivered != null)
             {
                 delivered.Add(1);
-                check(!mission.CanDeliver(1) && !mission.CanDeliver(2), "Uma carta não pode ser entregue duas vezes; falta uma no térreo.");
+                check(!mission.CanDeliver(1) && !mission.CanDeliver(2), "Uma carta não pode ser entregue duas vezes; falta uma nas salas.");
                 delivered.Add(0);
-                check(mission.LowerFloorComplete && mission.CanDeliver(2) && !mission.AllLettersDelivered, "Duas entregas liberam o mezanino sem concluir a missão.");
+                check(mission.FirstDeliveriesComplete && mission.CanDeliver(2) && !mission.AllLettersDelivered, "Duas entregas liberam o portão de carga sem concluir a missão.");
                 delivered.Add(2);
                 check(mission.AllLettersDelivered && !mission.Ended, "A terceira carta exige saída furtiva antes do encerramento.");
             }

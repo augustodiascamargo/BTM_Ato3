@@ -117,9 +117,11 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
         title.color = new Color(0.9f, 0.8f, 0.59f);
         title.text = "SEGUNDA PARTE CONCLUÍDA";
         speech.text = "Cartas entregues. Contato com Ethan restabelecido.\n\nO colar deve permanecer com Ethan. Se houver uma troca, Elisa ficará no posto dele.\n\nO ataque à fábrica será na noite seguinte.";
-        hint.text = "[R] REJOGAR AS ENTREGAS     [ENTER] REVER DESDE A INTRODUÇÃO";
+        hint.text = "[ESPAÇO] CONTINUAR — ATO 3     [R] REJOGAR AS ENTREGAS";
         complete = true;
     }
+
+    private const string NextActScene = "Act3_Fabrica_Metalurgia";
 
     private IEnumerator WaitForAdvance()
     {
@@ -136,6 +138,13 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
             reflection.localScale = Vector3.one * (1f + Mathf.Sin(mirrorTime * 1.8f) * 0.012f);
         }
         if (!complete || Keyboard.current == null) return;
+        // Jogo completo: o fim do Ato 2 segue para o ataque à fábrica (Ato 3).
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && Application.CanStreamedLevelBeLoaded(NextActScene))
+        {
+            Time.timeScale = 1;
+            SceneTransitionController.LoadWithIntro(NextActScene);
+            return;
+        }
         bool replayMission = Keyboard.current.rKey.wasPressedThisFrame;
         bool replayIntroduction = Keyboard.current.enterKey.wasPressedThisFrame;
         if (!replayMission && !replayIntroduction) return;

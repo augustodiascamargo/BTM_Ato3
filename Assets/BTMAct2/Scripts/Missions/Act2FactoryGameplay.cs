@@ -8,7 +8,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Unity.AI.Navigation;
 
-/// <summary>Missão das cartas, fuga do mezanino e transição narrativa de Elisa.</summary>
+/// <summary>
+/// Missão das cartas na fábrica têxtil (mapa atual do time, só térreo), fuga da área dos guardas
+/// junto ao portão de carga e transição narrativa de Elisa.
+/// </summary>
 public sealed class Act2FactoryGameplay : MonoBehaviour
 {
     private PlayerController player;
@@ -20,10 +23,10 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private GameObject pausePanel;
     private bool paused;
     private bool conversation;
-    private static bool resumeAtMezzanine;
+    private static bool resumeAtGuardArea;
     public bool Suspended => paused || conversation;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetRetry() { resumeAtMezzanine = false; }
+    private static void ResetRetry() { resumeAtGuardArea = false; }
     public bool AllLettersDelivered => delivered.Count == 3;
     private readonly HashSet<int> delivered = new HashSet<int>();
     private readonly List<Act2FactoryRecipient> recipients = new List<Act2FactoryRecipient>();
@@ -31,9 +34,21 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private bool ended;
     private bool endingSequence;
     public bool Ended => ended;
-    public bool LowerFloorComplete => delivered.Contains(0) && delivered.Contains(1);
-    public bool PlayerInMezzanine => player != null &&
-        player.GetComponent<CharacterController>().bounds.min.y > 3.5f && player.transform.position.z > 13f;
+    public bool FirstDeliveriesComplete => delivered.Contains(0) && delivered.Contains(1);
+    // Corredor do fundo, entre as salas e o portão de carga: área dos guardas (antes era o mezanino).
+    public bool PlayerInRestrictedArea => player != null && InRestrictedArea(player.transform.position);
+    public static bool InRestrictedArea(Vector3 p) => p.z > 4.3f && p.x > -55.5f && p.x < -33.5f;
+
+    // Coordenadas do mapa FabricaTextil (piso em y = 0).
+    public static readonly Vector3 Spawn = new Vector3(-45.3f, 0f, -8.6f);
+    public static readonly Vector3 GuardAreaEntrance = new Vector3(-53.8f, 0f, 1.5f);
+    public static readonly Vector3 ExitPoint = new Vector3(-44.6f, 0f, -11.3f);
+    // 0: sala das máquinas • 1: sala das linhas • 2: outras fábricas (portão de carga)
+    public static readonly Vector3[] WorkerSpots = { new Vector3(-42.2f, 0, 1.0f), new Vector3(-47.0f, 0, 0.2f), new Vector3(-41.8f, 0, 7.7f) };
+    public static readonly Vector3[] GuardRoute =
+    {
+        new Vector3(-53.5f, 0f, 6.6f), new Vector3(-47f, 0f, 5.4f), new Vector3(-36f, 0f, 6.6f), new Vector3(-44f, 0f, 7.7f)
+    };
 
     public void Begin(GameObject playerPrefab, RuntimeAnimatorController npcController)
     {
@@ -45,7 +60,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         player = rig.GetComponentInChildren<PlayerController>();
         var body = player.GetComponent<CharacterController>();
         body.enabled = false;
-        player.transform.position = new Vector3(0, body.height * 0.5f - body.center.y + 0.08f, -18);
+        player.transform.position = Spawn + Vector3.up * (body.height * 0.5f - body.center.y + 0.08f);
         player.transform.rotation = Quaternion.identity;
         body.enabled = true;
         orbit = rig.GetComponentInChildren<CameraController>();
@@ -62,32 +77,32 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         if (inventory == null) inventory = rig.AddComponent<Act2Inventory>();
         inventory.AddStartingItem("Diário de Elisa");
         for (int i = 0; i < 3; i++) inventory.AddStartingItem(Letter(i));
-        if (resumeAtMezzanine)
+        if (resumeAtGuardArea)
         {
             delivered.Add(0); delivered.Add(1);
             inventory.Remove(Letter(0)); inventory.Remove(Letter(1));
             body.enabled = false;
-            player.transform.position = new Vector3(-12, body.height * 0.5f - body.center.y + 0.08f, 0);
+            player.transform.position = GuardAreaEntrance + Vector3.up * (body.height * 0.5f - body.center.y + 0.08f);
             body.enabled = true;
         }
-        resumeAtMezzanine = false;
+        resumeAtGuardArea = false;
         BuildHud();
-        CreateWorker(0, "Trabalhador — sala das máquinas", new Vector3(-7, 0, -3), npcController);
-        CreateWorker(1, "Trabalhadora — sala das linhas", new Vector3(10, 0, 7), npcController);
-        CreateWorker(2, "Trabalhador — outras fábricas", new Vector3(12, 4, 25), npcController);
+        CreateWorker(0, "Trabalhador — sala das máquinas", WorkerSpots[0], 200f, npcController);
+        CreateWorker(1, "Trabalhadora — sala das linhas", WorkerSpots[1], 270f, npcController);
+        CreateWorker(2, "Trabalhador — outras fábricas", WorkerSpots[2], 180f, npcController);
         CreateGuard(npcController);
-        Act2DistractionProps.Create(transform, new Vector3(-12f, 0.28f, 0f), null);
-        Act2DistractionProps.Create(transform, new Vector3(-12f, 4.28f, 16f), null);
-        Act2DistractionProps.Create(transform, new Vector3(0f, 4.28f, 20f), null);
-        CreateStation("Diario_Consulta", new Vector3(3, 0.8f, -20), false);
-        CreateStation("Saida_Das_Entregas", new Vector3(0, 1, -22), true);
+        Act2DistractionProps.Create(transform, new Vector3(-53.9f, 0.25f, -1.0f), null);
+        Act2DistractionProps.Create(transform, new Vector3(-35.6f, 0.25f, -3.0f), null);
+        Act2DistractionProps.Create(transform, new Vector3(-49.0f, 0.25f, 4.9f), null);
+        CreateStation("Diario_Consulta", DiaryPosition(), false);
+        CreateStation("Saida_Das_Entregas", new Vector3(-44.6f, 1f, -11.9f), true);
         RefreshObjective();
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
     }
 
     private string Letter(int id) => "Carta para " + (id == 0 ? "sala das máquinas" : id == 1 ? "sala das linhas" : "outras fábricas");
 
-    public bool CanDeliver(int id) => id >= 0 && id < 3 && !ended && !Suspended && !delivered.Contains(id) && (id != 2 || LowerFloorComplete);
+    public bool CanDeliver(int id) => id >= 0 && id < 3 && !ended && !Suspended && !delivered.Contains(id) && (id != 2 || FirstDeliveriesComplete);
 
     public bool IsDelivered(int id) => delivered.Contains(id);
 
@@ -147,9 +162,9 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         conversation = false;
         recipient.Delivered();
         RefreshObjective();
-        if (LowerFloorComplete && !AllLettersDelivered)
+        if (FirstDeliveriesComplete && !AllLettersDelivered)
         {
-            PickupToastUI.Show("Próximo destino: mezanino", "As duas cartas do térreo foram entregues. Suba pela rampa à esquerda para encontrar o contato das outras fábricas.\n\nObserve a ronda antes de atravessar. Agachar ajuda atrás das caixas baixas, mas não torna Elisa invisível. Se for vista nessa área, a tentativa termina.\n\nPonto de retomada disponível: no game over, R volta à entrada da rampa.");
+            PickupToastUI.Show("Próximo destino: portão de carga", "As duas primeiras cartas foram entregues. O contato das outras fábricas espera junto ao portão de carga, no corredor do fundo.\n\nEsse corredor é a área dos guardas. Observe a ronda antes de atravessar. Agachar ajuda atrás dos caixotes, mas não torna Elisa invisível. Se for vista ali, a tentativa termina.\n\nPonto de retomada disponível: no game over, R volta à entrada do corredor.");
         }
     }
 
@@ -163,11 +178,11 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         }
         if (!AllLettersDelivered)
         {
-            PickupToastUI.Show("As cartas ainda precisam chegar", "Antes de sair, entregue as cartas aos dois trabalhadores no térreo e ao contato de outras fábricas no mezanino.");
+            PickupToastUI.Show("As cartas ainda precisam chegar", "Antes de sair, entregue as cartas aos trabalhadores das duas salas e ao contato de outras fábricas, junto ao portão de carga.");
             return;
         }
         ended = true;
-        resumeAtMezzanine = false;
+        resumeAtGuardArea = false;
         endingSequence = true;
         LockControls();
         objective.text = "ENTREGAS CONCLUÍDAS\nElisa deixou a área dos guardas sem ser vista.";
@@ -176,8 +191,10 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void CreateStation(string name, Vector3 position, bool exit)
     {
-        var go = Block(name, position, exit ? new Vector3(2, 2, 0.3f) : new Vector3(1.2f, 0.3f, 0.8f),
-            Material(exit ? new Color(0.28f, 0.4f, 0.32f) : new Color(0.64f, 0.48f, 0.25f)));
+        // Diário: um livro de capa de couro. Saída: área invisível ao pé da escada da entrada.
+        var go = Block(name, position, exit ? new Vector3(3.4f, 2, 0.3f) : new Vector3(0.36f, 0.08f, 0.26f),
+            Material(exit ? new Color(0.28f, 0.4f, 0.32f) : new Color(0.33f, 0.16f, 0.09f)));
+        if (exit) go.GetComponent<Renderer>().enabled = false;
         go.AddComponent<Interactable>().promptOverride = exit ? "CONCLUIR AS ENTREGAS" : "CONSULTAR DIÁRIO";
         go.AddComponent<Act2FactoryStation>().Configure(this, exit);
     }
@@ -196,7 +213,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         LockControls();
         PickupToastUI.DismissImmediately();
         Popup("ELISA FOI VISTA\n\nUm guarda encontrou Elisa na área restrita.\nObserve as pausas da ronda e use as coberturas para atravessar.\n\n" +
-            (LowerFloorComplete ? "[R] Retomar antes do mezanino\n" : "[R] Tentar novamente\n") +
+            (FirstDeliveriesComplete ? "[R] Retomar antes da área dos guardas\n" : "[R] Tentar novamente\n") +
             "[BACKSPACE] Recomeçar todas as entregas");
     }
 
@@ -221,15 +238,15 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         if (paused) return;
         if (!ended && stealth != null)
         {
-            stealth.text = PlayerInMezzanine
-                ? "ÁREA RESTRITA\nSer vista pelo guarda encerra a tentativa. Use as coberturas e observe a ronda."
-                : "ENTREGAS DISCRETAS\nNo mezanino, mantenha-se fora da visão do guarda.";
-            stealth.color = PlayerInMezzanine ? new Color(1f, 0.78f, 0.52f) : Color.white;
+            stealth.text = PlayerInRestrictedArea
+                ? "ÁREA DOS GUARDAS\nSer vista pelo guarda encerra a tentativa. Use as coberturas e observe a ronda."
+                : "ENTREGAS DISCRETAS\nNo corredor do portão de carga, mantenha-se fora da visão do guarda.";
+            stealth.color = PlayerInRestrictedArea ? new Color(1f, 0.78f, 0.52f) : Color.white;
         }
         if (ended && !endingSequence && !PickupToastUI.IsOpen && keyboard != null &&
             (keyboard.rKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame))
         {
-            resumeAtMezzanine = keyboard.rKey.wasPressedThisFrame && LowerFloorComplete;
+            resumeAtGuardArea = keyboard.rKey.wasPressedThisFrame && FirstDeliveriesComplete;
             Act2ElisaIntroduction.SkipOnNextLoad = true;
             Time.timeScale = 1;
             SceneManager.LoadScene(Act2ElisaIntroduction.ScenePath);
@@ -239,7 +256,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private void TogglePause()
     {
         paused = !paused;
-        if (pausePanel == null) pausePanel = Popup("PAUSA\n\nWASD — mover    |    Mouse — olhar\nCtrl — alternar agachamento    |    Shift — alternar corrida\nE — conversar / interagir    |    I — inventário\n\nEntregue as cartas e volte à saída sem ser vista no mezanino.\n\n[ESC] Continuar");
+        if (pausePanel == null) pausePanel = Popup("PAUSA\n\nWASD — mover    |    Mouse — olhar\nCtrl — alternar agachamento    |    Shift — alternar corrida\nE — conversar / interagir    |    I — inventário\n\nEntregue as cartas e volte à escada da entrada sem ser vista na área dos guardas.\n\n[ESC] Continuar");
         pausePanel.SetActive(paused);
         Time.timeScale = paused ? 0 : 1;
         player.enabled = !paused;
@@ -255,17 +272,17 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private void RefreshObjective()
     {
         objective.text = AllLettersDelivered
-            ? "ELISA — CARTAS 3/3\nSaia do mezanino sem ser vista. Desça a rampa e use E na saída junto à área de bater ponto."
-            : LowerFloorComplete
-            ? "ELISA — CARTAS " + delivered.Count + "/3\nSuba a rampa à esquerda. Entregue a última carta no mezanino sem ser vista.\nCtrl: agachar • E: entregar • I: cartas"
+            ? "ELISA — CARTAS 3/3\nSaia da área dos guardas sem ser vista. Volte à escada da entrada e use E para sair."
+            : FirstDeliveriesComplete
+            ? "ELISA — CARTAS " + delivered.Count + "/3\nVá ao corredor do fundo. Entregue a última carta junto ao portão de carga sem ser vista.\nCtrl: agachar • E: entregar • I: cartas"
             : "ELISA — CARTAS " + delivered.Count + "/3\n" +
-              (delivered.Contains(0) ? "Vá à sala das linhas, à direita da entrada." : delivered.Contains(1) ? "Vá à sala das máquinas, à esquerda da entrada." : "Encontre os trabalhadores: máquinas à esquerda; linhas à direita.") +
+              (delivered.Contains(0) ? "Vá à sala das linhas, à esquerda da entrada." : delivered.Contains(1) ? "Vá à sala das máquinas, em frente à entrada." : "Encontre os trabalhadores: linhas à esquerda; máquinas em frente.") +
               "\nAproxime-se e pressione E para entregar.";
         foreach (var recipient in recipients) recipient.Refresh();
         if (checklist != null) checklist.text = "DESTINATÁRIOS\n" +
             (delivered.Contains(0) ? "✓" : "○") + " Sala das máquinas\n" +
             (delivered.Contains(1) ? "✓" : "○") + " Sala das linhas\n" +
-            (delivered.Contains(2) ? "✓" : "○") + " Outras fábricas — mezanino";
+            (delivered.Contains(2) ? "✓" : "○") + " Outras fábricas — portão de carga";
     }
 
     private Material Material(Color color)
@@ -285,57 +302,36 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void BuildFactory()
     {
-        var floor = Material(new Color(0.3f, 0.29f, 0.25f));
-        var wall = Material(new Color(0.4f, 0.32f, 0.25f));
-        var machine = Material(new Color(0.2f, 0.26f, 0.27f));
-        var wood = Material(new Color(0.36f, 0.24f, 0.13f));
-        Block("Piso_Fabrica", new Vector3(0, -0.25f, 3), new Vector3(32, 0.5f, 54), floor);
-        Block("Parede_Oeste", new Vector3(-16, 4, 3), new Vector3(0.4f, 8, 54), wall);
-        Block("Parede_Leste", new Vector3(16, 4, 3), new Vector3(0.4f, 8, 54), wall);
-        Block("Parede_Entrada", new Vector3(0, 4, -24), new Vector3(32, 8, 0.4f), wall);
-        Block("Parede_Fundo", new Vector3(0, 4, 30), new Vector3(32, 8, 0.4f), wall);
-        Block("Posto_Bater_Ponto", new Vector3(-10, 1, -20), new Vector3(4, 2, 1), wood);
-        for (int i = 0; i < 3; i++)
-        {
-            Block("Maquina_" + i, new Vector3(-10, 1.4f, -13 + i * 4), new Vector3(4, 2.8f, 2), machine);
-            Block("Linha_Producao_" + i, new Vector3(9, 1.2f, -8 + i * 5), new Vector3(8, 2.4f, 1.6f), machine);
-        }
-        Block("Separacao_Maquinas", new Vector3(-3, 1.8f, -6), new Vector3(0.3f, 3.6f, 16), wall);
-        Block("Separacao_Linhas", new Vector3(3, 1.8f, -6), new Vector3(0.3f, 3.6f, 16), wall);
-        Block("Mezanino", new Vector3(0, 3.75f, 22), new Vector3(32, 0.5f, 16), floor);
-        // Rampa de 18 graus: alcança o piso elevado sem salto ou teleporte.
-        var ramp = Block("Rampa_Mezanino", new Vector3(-12, 1.85f, 8), new Vector3(4, 0.3f, Mathf.Sqrt(160)), floor);
-        ramp.transform.rotation = Quaternion.Euler(-Mathf.Atan2(4, 12) * Mathf.Rad2Deg, 0, 0);
-        Block("Lateral_Rampa_Oeste", new Vector3(-14.2f, 3, 8), new Vector3(0.25f, 6, 12), wall);
-        Block("Lateral_Rampa_Leste", new Vector3(-9.8f, 3, 8), new Vector3(0.25f, 6, 12), wall);
-        Block("GuardaCorpo_Mezanino", new Vector3(3, 4.6f, 14), new Vector3(26, 1.2f, 0.25f), machine);
-        Block("GuardaCorpo_Lateral", new Vector3(-15, 4.6f, 14), new Vector3(2, 1.2f, 0.25f), machine);
-        Block("Cobertura_Entrada", new Vector3(-9, 5.6f, 18), new Vector3(3, 3.2f, 2), wood);
-        Block("Cobertura_Central", new Vector3(2, 5.6f, 22), new Vector3(5, 3.2f, 2), wood);
-        Block("Cobertura_Destinatario", new Vector3(10, 5.6f, 22), new Vector3(3, 3.2f, 2), wood);
-        Block("Cobertura_Baixa_Oeste", new Vector3(-4, 4.85f, 21), new Vector3(3, 1.7f, 1.5f), wood);
-        Block("Cobertura_Baixa_Leste", new Vector3(6, 4.85f, 20), new Vector3(2, 1.7f, 1.5f), wood);
-        // Elementos provisórios de chão de fábrica; mantêm livres os trajetos e a rampa.
-        for (int i = 0; i < 3; i++)
-        {
-            Block("Bancada_Trabalho_" + i, new Vector3(13.8f, 0.8f, -12 + i * 5), new Vector3(2, 1.6f, 2), wood);
-            Block("Viga_Industrial_" + i, new Vector3(0, 7.5f, -14 + i * 14), new Vector3(31, 0.4f, 0.5f), machine);
-        }
+        // Mapa atual do time (só térreo), montado no Editor por "Beyond The Mirror/Ato 2/Montar mapa da fábrica".
+        var prefab = Resources.Load<GameObject>("Act2/FabricaTextil");
+        if (prefab != null) Instantiate(prefab, transform).name = "Fabrica_Textil";
+        else Debug.LogError("Falta Resources/Act2/FabricaTextil: rode 'Beyond The Mirror/Ato 2/Montar mapa da fábrica'.");
         var captions = gameObject.AddComponent<Act2LocationCaption>();
-        captions.AddRoom("Área de bater ponto", new Bounds(new Vector3(0, 1, -19), new Vector3(30, 4, 8)));
-        captions.AddRoom("Sala das máquinas", new Bounds(new Vector3(-10, 1, -6), new Vector3(12, 4, 17)));
-        captions.AddRoom("Sala das linhas", new Bounds(new Vector3(10, 1, -3), new Vector3(12, 4, 23)));
-        captions.AddRoom("Mezanino — área dos guardas", new Bounds(new Vector3(0, 6, 22), new Vector3(31, 4, 16)));
+        captions.AddRoom("Entrada da fábrica", new Bounds(new Vector3(-45f, 1, -11.5f), new Vector3(5, 4, 5)));
+        captions.AddRoom("Sala das linhas", new Bounds(new Vector3(-48.9f, 1, -0.3f), new Vector3(7.2f, 4, 8.8f)));
+        captions.AddRoom("Sala das máquinas", new Bounds(new Vector3(-41.9f, 1, -1.2f), new Vector3(5.6f, 4, 7.2f)));
+        captions.AddRoom("Área de bater ponto", new Bounds(new Vector3(-36.1f, 1, -0.5f), new Vector3(4.6f, 4, 9.5f)));
+        captions.AddRoom("Portão de carga — área dos guardas", new Bounds(new Vector3(-44.5f, 1, 6.6f), new Vector3(21.5f, 4, 4.4f)));
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.55f, 0.51f, 0.43f);
+        RenderSettings.ambientLight = new Color(0.5f, 0.47f, 0.42f);
         var sun = new GameObject("Luz_Fabrica"); sun.transform.SetParent(transform, false);
         sun.transform.rotation = Quaternion.Euler(50, -25, 0);
-        var light = sun.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.2f;
+        var light = sun.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 0.7f;
         light.shadows = LightShadows.Soft;
         var surface = gameObject.AddComponent<NavMeshSurface>();
         surface.collectObjects = CollectObjects.Children;
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         surface.BuildNavMesh();
+    }
+
+    /// <summary>O diário fica em cima dos caixotes perto da entrada (ou no chão, se o mapa mudar).</summary>
+    private static Vector3 DiaryPosition()
+    {
+        var top = new Vector3(-50.6f, 3.5f, -8.0f);
+        Physics.SyncTransforms();
+        if (Physics.Raycast(top, Vector3.down, out RaycastHit hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            return hit.point + Vector3.up * 0.06f;
+        return new Vector3(-50.6f, 0.06f, -8.0f);
     }
 
     private GameObject Character(string name, Vector3 feet, Color color, RuntimeAnimatorController controller)
@@ -363,9 +359,10 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         foreach (var renderer in go.GetComponentsInChildren<SkinnedMeshRenderer>()) renderer.SetPropertyBlock(properties);
     }
 
-    private void CreateWorker(int id, string name, Vector3 feet, RuntimeAnimatorController controller)
+    private void CreateWorker(int id, string name, Vector3 feet, float yaw, RuntimeAnimatorController controller)
     {
         var go = Character(name, feet, new Color(0.72f, 0.58f, 0.31f), controller);
+        go.transform.rotation = Quaternion.Euler(0, yaw, 0);
         go.AddComponent<Interactable>();
         var recipient = go.AddComponent<Act2FactoryRecipient>(); recipient.Configure(this, id);
         recipients.Add(recipient);
@@ -373,12 +370,12 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void CreateGuard(RuntimeAnimatorController controller)
     {
-        var go = Character("Guarda_Mezanino", new Vector3(-5, 4, 26), new Color(0.65f, 0.17f, 0.14f), controller);
+        var go = Character("Guarda_Portao_De_Carga", GuardRoute[0], new Color(0.65f, 0.17f, 0.14f), controller);
         var guard = go.AddComponent<MuseumGuard>(); guard.SetWatchDirection(90);
         var agent = go.AddComponent<NavMeshAgent>(); agent.baseOffset = 1.5f;
-        if (NavMesh.SamplePosition(new Vector3(-5, 4, 26), out NavMeshHit hit, 1, NavMesh.AllAreas)) agent.Warp(hit.position);
+        if (NavMesh.SamplePosition(GuardRoute[0], out NavMeshHit hit, 1, NavMesh.AllAreas)) agent.Warp(hit.position);
         var points = new List<Transform>();
-        foreach (var point in new[] { new Vector3(-5, 4, 26), new Vector3(7, 4, 26), new Vector3(7, 4, 17), new Vector3(-5, 4, 17) })
+        foreach (var point in GuardRoute)
         {
             var waypoint = new GameObject("Parada_Ronda"); waypoint.transform.SetParent(transform, false);
             waypoint.transform.position = point; points.Add(waypoint.transform);

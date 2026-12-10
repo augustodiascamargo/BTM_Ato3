@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Detalhes industriais para o cenário temporário. Não altera a planta nem cria colisões.
+/// Luminárias e som ambiente da fábrica têxtil. Não altera a planta nem cria colisões.
 /// Instalar no controlador da missão e chamar Build(transform) após construir a fábrica.
 /// </summary>
 public sealed class Act2FactoryAtmosphere : MonoBehaviour
@@ -25,53 +25,10 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
         var lamp = MakeMaterial(new Color(0.9f, 0.7f, 0.37f), 0f, new Color(0.9f, 0.55f, 0.18f));
         var glass = MakeMaterial(new Color(0.34f, 0.42f, 0.45f), 0.1f, new Color(0.12f, 0.17f, 0.20f));
 
-        for (int i = 0; i < 3; i++)
-        {
-            float machineZ = -13 + i * 4;
-            // Todos os detalhes se prendem aos blocos de máquinas já existentes.
-            Part("Base_Maquina", PrimitiveType.Cube, new Vector3(-10, 0.12f, machineZ), new Vector3(4.05f, 0.24f, 2.05f), iron);
-            Part("Cilindro_Vapor", PrimitiveType.Cylinder, new Vector3(-10, 3.15f, machineZ), new Vector3(1.1f, 0.35f, 1.1f), iron);
-            Part("Saida_Vapor", PrimitiveType.Cylinder, new Vector3(-10, 3.85f, machineZ), new Vector3(0.24f, 0.4f, 0.24f), brass);
-            Wheel(new Vector3(-7.94f, 1.6f, machineZ), iron, brass);
-            for (int rivet = 0; rivet < 4; rivet++)
-                Part("Rebite_Maquina", PrimitiveType.Sphere, new Vector3(-7.97f, 0.5f + rivet * 0.6f, machineZ - 0.8f), Vector3.one * 0.12f, brass);
-
-            float lineZ = -8 + i * 5;
-            // Carretéis e travessas identificam as linhas como teares, sem ocupar corredores.
-            Part("Travessa_Tear", PrimitiveType.Cube, new Vector3(9, 3.2f, lineZ), new Vector3(7.6f, 0.18f, 0.18f), wood);
-            Part("Suporte_Tear_Esquerdo", PrimitiveType.Cube, new Vector3(5.3f, 2.8f, lineZ), new Vector3(0.18f, 0.85f, 0.25f), wood);
-            Part("Suporte_Tear_Direito", PrimitiveType.Cube, new Vector3(12.7f, 2.8f, lineZ), new Vector3(0.18f, 0.85f, 0.25f), wood);
-            for (int spool = 0; spool < 6; spool++)
-            {
-                float x = 6 + spool * 1.2f;
-                Part("Carretel", PrimitiveType.Cylinder, new Vector3(x, 2.64f, lineZ), new Vector3(0.43f, 0.24f, 0.43f), cloth);
-                Part("Eixo_Carretel", PrimitiveType.Cylinder, new Vector3(x, 2.68f, lineZ), new Vector3(0.12f, 0.34f, 0.12f), wood);
-            }
-            Part("Tecido_Bancada", PrimitiveType.Cube, new Vector3(13.8f, 1.63f, -12 + i * 5), new Vector3(1.6f, 0.06f, 1.5f), cloth);
-        }
-
-        // Tubos junto às paredes e acima da circulação.
-        var pipe = Part("Tubulacao_Oeste", PrimitiveType.Cylinder, new Vector3(-15.45f, 5.7f, -5), new Vector3(0.2f, 17, 0.2f), iron);
-        pipe.localRotation = Quaternion.Euler(90, 0, 0);
-        for (int i = 0; i < 4; i++)
-        {
-            float z = -16 + i * 7;
-            Part("Abracadeira_Tubo", PrimitiveType.Cube, new Vector3(-15.45f, 5.7f, z), new Vector3(0.4f, 0.4f, 0.16f), brass);
-            Window(new Vector3(15.74f, 5.4f, z), iron, glass);
-        }
-        for (int i = 0; i < 3; i++)
-        {
-            Lamp(new Vector3(0, 6.7f, -14 + i * 14), iron, lamp, i != 1);
-        }
-        Lamp(new Vector3(9, 7.3f, 24), iron, lamp, false);
-
-        // Marcas curtas no piso orientam o corredor principal sem indicar a solução furtiva.
-        for (int i = 0; i < 6; i++)
-        {
-            float z = -17 + i * 4;
-            Part("Faixa_Circulacao_E", PrimitiveType.Cube, new Vector3(-1.9f, 0.012f, z), new Vector3(0.08f, 0.02f, 1.1f), brass);
-            Part("Faixa_Circulacao_D", PrimitiveType.Cube, new Vector3(1.9f, 0.012f, z), new Vector3(0.08f, 0.02f, 1.1f), brass);
-        }
+        // O mapa atual do time já traz máquinas, teares, tubos e janelas: aqui só entram as luminárias
+        // (a luz em si vem do prefab do mapa) e o som das máquinas.
+        foreach (var p in Act2FactoryLamps.Points)
+            Lamp(p + Vector3.up * 0.25f, iron, lamp, false);
         if (Application.isPlaying) CreateHum();
     }
 
@@ -153,7 +110,7 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
         machineHum = AudioClip.Create("Maquinas_Ambiente_Original", samples.Length, 1, rate, false);
         machineHum.SetData(samples, 0);
         var go = new GameObject("Ambiente_Maquinas"); go.transform.SetParent(decor, false);
-        go.transform.localPosition = new Vector3(-10, 2, -7);
+        go.transform.localPosition = new Vector3(-45, 2, 0);
         source = go.AddComponent<AudioSource>(); source.clip = machineHum; source.loop = true;
         source.playOnAwake = false; source.volume = 0.09f; source.spatialBlend = 1;
         source.rolloffMode = AudioRolloffMode.Linear; source.minDistance = 2; source.maxDistance = 24;
@@ -179,4 +136,15 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
         foreach (var material in materials) Release(material);
         Release(machineHum);
     }
+}
+
+/// <summary>Pontos de luz da fábrica têxtil (mesmos do construtor do mapa; piso em y = 0).</summary>
+public static class Act2FactoryLamps
+{
+    public static readonly Vector3[] Points =
+    {
+        new Vector3(-45f, 3.3f, -11.5f), new Vector3(-50f, 3.3f, -6.6f), new Vector3(-42f, 3.3f, -6.6f), new Vector3(-36f, 3.3f, -6.6f),
+        new Vector3(-54f, 3.3f, -2f), new Vector3(-54f, 3.3f, 5f), new Vector3(-49f, 3.3f, -0.5f), new Vector3(-41.8f, 3.3f, -1f),
+        new Vector3(-36f, 3.3f, 0f), new Vector3(-36f, 3.3f, 6.5f), new Vector3(-48f, 3.3f, 6.6f), new Vector3(-41f, 3.3f, 6.6f),
+    };
 }

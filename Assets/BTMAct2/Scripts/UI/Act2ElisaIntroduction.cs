@@ -19,8 +19,8 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         "Enquanto prepara as cartas, Elisa também inicia um diário.",
         "Nas páginas, registra seus planos e desejos. Espera que a luta seja reconhecida e traga resultados — que nada disso seja em vão.",
         "As cartas precisam chegar aos trabalhadores. Alguns levarão a mensagem para outras fábricas.",
-        "Encontre os destinatários na sala das máquinas e na sala das linhas. Depois, procure o contato de outras fábricas no mezanino.",
-        "O mezanino é a área dos guardas. Observe a ronda, use as coberturas e entregue a última carta sem ser vista. Depois, volte à saída."
+        "Encontre os destinatários na sala das linhas e na sala das máquinas. Depois, procure o contato de outras fábricas junto ao portão de carga.",
+        "O corredor do portão de carga é a área dos guardas. Observe a ronda, use as coberturas e entregue a última carta sem ser vista. Depois, volte à saída."
     };
     private TMP_Text caption, heading, instruction, pageText;
     private RectTransform pen, hand, paper;
@@ -97,7 +97,7 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         // Texto descritivo baseado no roteiro; destinatários e conteúdo exato das cartas ficam por definir.
         pageText.text = page < 2 ? "Aos trabalhadores\n\nPor mudança.\nPor um futuro melhor." : page < 4
             ? "Diário\n\nPlanos e desejos.\nQue nossa luta seja reconhecida.\nQue tudo isso traga resultados."
-            : "Entregas\n\nSala das máquinas\nSala das linhas\nOutras fábricas\n\nMezanino: não ser vista.";
+            : "Entregas\n\nSala das máquinas\nSala das linhas\nOutras fábricas\n\nPortão de carga: não ser vista.";
         pageText.maxVisibleCharacters = 0;
     }
 

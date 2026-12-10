@@ -99,6 +99,8 @@ public static class Act3CharacterImporter
             if (File.Exists(PrefabPath(spec.Name)))
                 AssetDatabase.ImportAsset(PrefabPath(spec.Name), ImportAssetOptions.ForceUpdate);
 
+        BuildLibrary();
+
         string summary = "ACT3_CHARACTERS: " + ok + "/" + Characters.Length + " personagens importados.\n" + report;
         if (missing.Count > 0)
             summary += "\nFaltando: " + string.Join(", ", missing);
@@ -106,6 +108,30 @@ public static class Act3CharacterImporter
             Debug.Log(summary.Replace("ACT3_CHARACTERS:", "ACT3_CHARACTERS_OK:"));
         else
             Debug.LogWarning(summary);
+    }
+
+    public const string LibraryPath = "Assets/BTMAct3/Resources/TeamCharacterLibrary.asset";
+
+    /// <summary>Lista os prefabs em Resources para os outros atos trocarem os bonecos de teste pelos modelos do time.</summary>
+    [MenuItem("Beyond The Mirror/Ato 3/5b. Atualizar biblioteca de personagens", priority = 7)]
+    public static void BuildLibrary()
+    {
+        var library = AssetDatabase.LoadAssetAtPath<TeamCharacterLibrary>(LibraryPath);
+        if (library == null)
+        {
+            library = ScriptableObject.CreateInstance<TeamCharacterLibrary>();
+            AssetDatabase.CreateAsset(library, LibraryPath);
+        }
+        var entries = new List<TeamCharacterLibrary.Entry>();
+        foreach (Spec spec in Characters)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(spec.Name));
+            if (prefab != null) entries.Add(new TeamCharacterLibrary.Entry { name = spec.Name, prefab = prefab });
+        }
+        library.characters = entries.ToArray();
+        EditorUtility.SetDirty(library);
+        AssetDatabase.SaveAssets();
+        Debug.Log("TEAM_LIBRARY_OK: " + entries.Count + " personagens em " + LibraryPath);
     }
 
     public const string TestScene = "Assets/BTMAct3/Scenes/Act3_Teste_Personagens.unity";
