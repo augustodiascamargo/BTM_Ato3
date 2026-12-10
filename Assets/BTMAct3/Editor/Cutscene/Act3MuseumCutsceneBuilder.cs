@@ -414,17 +414,10 @@ public static class Act3MuseumCutsceneBuilder
     static Transform Mark(Transform parent, string name, Vector3 position, float yaw) =>
         CutsceneBuilderKit.Point(parent, name, position, yaw);
 
-    /// <summary>Fala de alguém (a boca dele mexe). Retorna o fim da fala.</summary>
+    /// <summary>Fala de alguém. A boca não mexe mais (deformava os modelos); "speaker" fica só como registro.</summary>
     static double Speak(SubtitleTrack track, double start, string cardLine, CutsceneActor speaker, CutsceneDirector c)
     {
-        double end = CutsceneBuilderKit.Line(track, start, cardLine);
-        if (speaker != null)
-        {
-            TimelineClip clip = track.GetClips().First(cl => Math.Abs(cl.start - start) < 1e-6);
-            var asset = (SubtitleClip)clip.asset;
-            CutsceneBuilderKit.Bind(c, ref asset.falante, speaker);
-        }
-        return end;
+        return CutsceneBuilderKit.Line(track, start, cardLine);
     }
 
     static TimelineClip Grab(CutsceneDirector c, ActorGrabTrack track, double start, double duration, Transform obj, bool keep)

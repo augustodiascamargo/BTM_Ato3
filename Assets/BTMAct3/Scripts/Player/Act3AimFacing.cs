@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Mantém a personagem virada para onde a câmera mira (em vez de para onde está andando).
-/// Andar para trás vira um recuo de frente para o inimigo, e o soco sempre sai para a frente da mira.
+/// Vira a personagem para a mira na hora do soco (e para o guarda mais perto da mira).
+/// Ao andar, quem gira é o PlayerController, para a direção do movimento: andar "para trás" vira de costas
+/// para a câmera e anda de frente (antes ela ficava sempre de frente para a mira e recuava de costas).
 /// Com a mira travada (Tab), quem decide a direção é o Act3LockOn.
 /// Roda antes do PlayerController para o soco já sair na direção certa no mesmo quadro do clique.
 /// </summary>
@@ -10,8 +11,8 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3AimFacing : MonoBehaviour
 {
-    [Tooltip("Desligado: só vira para a mira na hora do soco.")]
-    [SerializeField] bool alwaysFaceAim = true;
+    [Tooltip("Ligado: fica sempre de frente para a mira (anda de costas ao recuar). Desligado: só vira no soco.")]
+    [SerializeField] bool alwaysFaceAim = false;
     [SerializeField] float turnSpeed = 16f;
 
     [Header("Ajuste de mira no soco")]

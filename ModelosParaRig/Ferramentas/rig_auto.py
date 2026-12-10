@@ -72,7 +72,7 @@ def centroid(pts):
 # Tronco: largura no peito (abaixo dos braços).
 chest = [w for w in P if 0.66 * H < w.z < 0.71 * H]
 torso_half = sorted(abs(w.x) for w in chest)[int(len(chest) * 0.98)] if chest else 0.10 * H
-torso_half = max(0.07 * H, min(torso_half, 0.13 * H))
+torso_half = max(0.07 * H, min(torso_half, 0.095 * H))  # mangas bufantes não alargam o ombro
 far = [w for w in P if abs(w.x) > torso_half + 0.12 * H]           # braços esticados
 span = max(abs(w.x) for w in P)
 arm_z = sorted(w.z for w in far)[len(far) // 2] if far else 0.80 * H
@@ -212,6 +212,13 @@ for o in meshes:
                     ws = [(n, x * (1 - f)) for n, x in ws]
                     ws.append(("Hips", f + sum(x for n, x in ws if n == "Hips")))
                     ws = [(n, x) for n, x in ws if n != "Hips"] + [ws[-1]]
+        # Queixo comprido (estilo dos modelos do time): fica na altura do pescoço, mas à frente dele.
+        # Sem isto o queixo seguia o pescoço e dobrava quando a cabeça mexia (vinco da boca ao queixo).
+        if 0.78 * H < w.z <= 0.86 * H and abs(w.x) < shoulder_x:
+            ahead = (neck.y - w.y) / H                     # frente é -Y
+            f = max(0.0, min(1.0, (ahead - 0.035) / 0.015))
+            if f > 0:
+                ws = [(n, x * (1 - f)) for n, x in ws if n != "Head"] +                      [("Head", f + (1 - f) * sum(x for n, x in ws if n == "Head"))]
         for n, x in ws:
             g = groups.get(n) or o.vertex_groups.new(name="mixamorig:" + n)
             groups[n] = g

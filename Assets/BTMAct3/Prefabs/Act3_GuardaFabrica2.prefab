@@ -686,7 +686,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f18c4a971b43c5a0b766b1a4e6d283, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyModelAnimator
-  locomotionController: {fileID: 9100000, guid: 1ad21aa8bb7d4e94f86e83565b3fc611, type: 2}
+  locomotionController: {fileID: 9100000, guid: 16fd6c7dc580add48b4f18331faf888a, type: 2}
   runBlendSpeed: 3.5
   animationDampTime: 0.18
 --- !u!114 &2210073147625850132
@@ -898,8 +898,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 7703390537440799804}
   m_AABB:
-    m_Center: {x: 0.000000029802322, y: -0.10174888, z: 0.036666512}
-    m_Extent: {x: 0.82730985, y: 0.92974895, z: 0.16893739}
+    m_Center: {x: 0.000000029802322, y: -0.101748854, z: 0.036666512}
+    m_Extent: {x: 0.82730985, y: 0.929749, z: 0.16893739}
   m_DirtyAABB: 0
 --- !u!1 &4284370678364909809
 GameObject:

@@ -18,11 +18,11 @@ public static class Act3MouthBuilder
     // Saída do achar_boca.py: boca = (lado, frente, cima) / tamanho da cabeça. Frente no Blender é -Y.
     static readonly Dictionary<string, Mouth> Table = new Dictionary<string, Mouth>
     {
-        ["Ethan"] = new Mouth { up = 0.056f, front = 0.472f, size = 0.265f },
+        ["Ethan"] = new Mouth { up = 0.042f, front = 0.546f, size = 0.216f },        // Ethan.fbx de 09/11 (rig_auto)
         ["GuardaMuseu1"] = new Mouth { up = 0.119f, front = 0.541f, size = 0.213f },
-        ["GuardaMuseu2"] = new Mouth { up = 0.080f, front = 0.451f, size = 0.277f },
+        ["GuardaMuseu2"] = new Mouth { up = -0.007f, front = 0.405f, size = 0.216f }, // guarda-museu-2-refeito de 03/12 (rig_auto)
         ["GuardaMuseu3"] = new Mouth { up = 0.219f, front = 0.523f, size = 0.352f },
-        ["Faxineira"] = new Mouth { up = 0.082f, front = 0.514f, size = 0.298f },
+        ["Faxineira"] = new Mouth { up = -0.017f, front = 0.410f, size = 0.216f },   // faxineira de 01/12 (rig_auto)
     };
 
     public static bool Has(string name) => Table.ContainsKey(name);

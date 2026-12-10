@@ -43,11 +43,11 @@ public static class Act3CharacterImporter
     public static readonly Spec[] Characters =
     {
         new Spec { Name = "Elisa", Female = true, Role = "Jogadora na fábrica" },
-        new Spec { Name = "Ethan", Female = false, Role = "Protagonista no museu" },
+        new Spec { Name = "Ethan", Female = false, Role = "Protagonista no museu (Ethan.fbx de 09/11, rig automático)" },
         new Spec { Name = "GuardaMuseu1", Female = true, Role = "Guarda do museu 1 (guarda mulher)" },
-        new Spec { Name = "GuardaMuseu2", Female = false, Role = "Guarda do museu 2" },
+        new Spec { Name = "GuardaMuseu2", Female = false, Role = "Guarda do museu 2 (guarda-museu-2-refeito de 03/12, rig automático)" },
         new Spec { Name = "GuardaMuseu3", Female = false, Role = "Guarda do museu 3 (corpo largo, rig feito no Blender)", ArmDownMin = -42f },
-        new Spec { Name = "Faxineira", Female = true, Role = "Funcionária (confere o catálogo)" },
+        new Spec { Name = "Faxineira", Female = true, Role = "Funcionária (faxineira de 01/12, rig automático)" },
         // Fábrica (rig automático: ModelosParaRig/Ferramentas/rig_auto.py).
         new Spec { Name = "GuardaFabrica1", Female = false, Role = "Guarda da metalurgia 1" },
         new Spec { Name = "GuardaFabrica2", Female = false, Role = "Guarda da metalurgia 2" },
@@ -229,6 +229,22 @@ public static class Act3CharacterImporter
             importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), matName), material);
         }
         importer.SaveAndReimport();
+        // Às vezes o Windows segura o .meta por um instante ("Failed to write meta file") e os remaps se
+        // perdem: o personagem fica com os materiais internos do FBX, todo branco. Confere e tenta de novo.
+        var wanted = importer.GetExternalObjectMap().Where(k => k.Key.type == typeof(Material)).ToArray();
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            var check = (ModelImporter)AssetImporter.GetAtPath(model);
+            var map = check.GetExternalObjectMap();
+            if (wanted.All(w => map.TryGetValue(w.Key, out var o) && o == w.Value))
+                break;
+            System.Threading.Thread.Sleep(500);
+            foreach (var w in wanted)
+                check.AddRemap(w.Key, w.Value);
+            check.SaveAndReimport();
+            if (attempt == 2)
+                missing.Add(spec.Name + " (materiais não gravados no .meta)");
+        }
 
         // 4b) Limite dos braços para corpos largos (no Avatar humanoide).
         if (spec.ArmDownMin < 0f)
@@ -320,6 +336,9 @@ public static class Act3CharacterImporter
         }
         material.shader = lit;
 
+        string lower = name.ToLowerInvariant();
+        bool eye = lower.Contains("eye") && !lower.Contains("lash") && !lower.Contains("brow");
+
         Texture2D baseMap = null;
         if (texturePath != null)
         {
@@ -336,11 +355,12 @@ public static class Act3CharacterImporter
         material.SetTexture("_BaseMap", baseMap);
         material.SetTexture("_MainTex", baseMap);
         Color color = baseMap != null ? Color.white : info != null && info.HasBaseColor ? info.BaseColor : new Color(0.8f, 0.8f, 0.8f);
+        // Sapato sem textura vem branco do Maya; no modelo do time ele é preto.
+        if (baseMap == null && (name.ToLowerInvariant().Contains("shoe") || name.ToLowerInvariant().Contains("sapato")))
+            color = new Color(0.06f, 0.05f, 0.05f);
         material.SetColor("_BaseColor", color);
         material.SetColor("_Color", color);
 
-        string lower = name.ToLowerInvariant();
-        bool eye = lower.Contains("eye") && !lower.Contains("lash") && !lower.Contains("brow");
         material.SetFloat("_Metallic", 0f);
         material.SetFloat("_Smoothness", eye ? 0.75f : lower.Contains("skin") ? 0.35f : 0.2f);
 
@@ -348,7 +368,9 @@ public static class Act3CharacterImporter
         bool clip = IsCutout(name, texturePath);
         material.SetFloat("_AlphaClip", clip ? 1f : 0f);
         material.SetFloat("_Cutoff", 0.45f);
-        material.SetFloat("_Cull", clip ? 0f : 2f);
+        // Tudo nas duas faces: os modelos do time têm roupa de face única (avental, saia, gola) e olhos
+        // espelhados com as normais viradas; com o recorte normal, partes sumiam ao andar.
+        material.SetFloat("_Cull", 0f);
         material.SetFloat("_Surface", 0f);
         if (clip)
         {
@@ -365,6 +387,16 @@ public static class Act3CharacterImporter
         }
         if (baseMap == null)
             notes.Add(name + " sem textura");
+        // Olho sem textura (branco liso no modelo do time): sem iluminação, para o olho espelhado de normais
+        // viradas não ficar escuro (um olho branco e o outro cinza).
+        if (eye && baseMap == null)
+        {
+            material.shader = Shader.Find("Universal Render Pipeline/Unlit");
+            Color eyeColor = new Color(0.86f, 0.86f, 0.84f);
+            material.SetColor("_BaseColor", eyeColor);
+            material.SetFloat("_Cull", 0f);
+            notes.Add(name + " olho sem luz");
+        }
         EditorUtility.SetDirty(material);
         return material;
     }
@@ -379,8 +411,8 @@ public static class Act3CharacterImporter
             // uma variante perderia o pai e o Unity acusaria erro antes do menu recriar o prefab.
             PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             instance.name = spec.Name;
-            // Boca para a cutscene (forma "Falar"), nos personagens que falam.
-            Act3MouthBuilder.Add(instance, spec.Name, ModelRoot + "/" + spec.Name);
+            // Sem boca animada: a forma "Falar" deformava o rosto dos modelos do time (decisão de 09/12).
+            // Act3MouthBuilder continua no projeto, mas não é mais chamado.
             Animator animator = instance.GetComponent<Animator>() ?? instance.AddComponent<Animator>();
             animator.avatar = avatar;
             animator.runtimeAnimatorController = controller;

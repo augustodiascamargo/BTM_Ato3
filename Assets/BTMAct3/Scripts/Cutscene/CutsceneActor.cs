@@ -42,8 +42,12 @@ public sealed class CutsceneActor : MonoBehaviour
 
     Transform lookTarget;
     float lookWeight, appliedWeight;
-    Vector3 headForwardLocal;
+    Vector3 headForwardLocal, headUpLocal;
     bool headForwardReady;
+    // Mãos dos modelos sem ossos de dedo (rig automático): giro de descanso (pulso reto) e a palma no espaço da mão.
+    readonly Quaternion[] handRest = new Quaternion[2];
+    readonly Vector3[] palmLocal = new Vector3[2];
+    bool handsReady, noFingers;
     bool hasSpeed;
 
     // Fala
@@ -84,6 +88,7 @@ public sealed class CutsceneActor : MonoBehaviour
                     hasSpeed = true;
         talkSeed = Random.value * 10f;
         Place(transform.position, transform.rotation);
+        CaptureHands(a);
     }
 
     // ------------------------------------------------------------------ API das trilhas
@@ -195,12 +200,11 @@ public sealed class CutsceneActor : MonoBehaviour
             return;
         if (grabPhase < 0f)
         {
-            // Soltou o gesto: se já tinha pego, o objeto fica preso à mão e acompanha a animação.
-            if (attached && grabObject.parent != heldBy)
-            {
-                heldBy = a.GetBoneTransform(rightHand ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-                if (heldBy != null) grabObject.SetParent(heldBy, true);
-            }
+            // Soltou o gesto: se já tinha pego, carrega o objeto na mão (refeito a cada quadro, depois da
+            // animação). Antes ele era preso ao osso com a distância da pose de leitura e ficava "voando"
+            // na frente do corpo quando o braço balançava ao andar.
+            if (attached)
+                Carry(a);
             return;
         }
         Transform hand = a.GetBoneTransform(rightHand ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
@@ -241,6 +245,7 @@ public sealed class CutsceneActor : MonoBehaviour
             Vector3 wrist = grip + Vector3.up * (0.035f * h / 1.6f) - reach * PalmLength(a, rightHand) * 0.8f;
             Curl(a, rightHand, 0.7f * w);
             ArmPose.Solve(a, side, wrist, sideDir * 0.3f - Vector3.up, Vector3.zero, w);
+            OrientHand(a, rightHand, Vector3.down, w);
             return;
         }
 
@@ -255,6 +260,7 @@ public sealed class CutsceneActor : MonoBehaviour
             Vector3 wrist = Vector3.Lerp(grabFrom, readPoint + sideDir * (0.05f * h) - Vector3.up * (0.08f * h), bring);
             Curl(a, rightHand, 0.85f);
             ArmPose.Solve(a, side, wrist, sideDir * 0.4f - Vector3.up, Vector3.zero, 1f);
+            OrientHand(a, rightHand, -sideDir, 1f);
             grabObject.rotation = Quaternion.Slerp(grabFromRotation, HandleRotation(grabObject, handle, head.position - wrist), bring);
             Vector3 palm = Palm(a, rightHand);
             grabObject.position += palm - RendererCenter(handle);
@@ -277,6 +283,8 @@ public sealed class CutsceneActor : MonoBehaviour
             Curl(a, !rightHand, 0.7f * bring);
             ArmPose.Solve(a, side, mainWrist, sideDir * 0.5f - Vector3.up, Vector3.up, 1f);
             ArmPose.Solve(a, other, otherWrist, -sideDir * 0.5f - Vector3.up, Vector3.up, bring);
+            OrientHand(a, rightHand, -outward, 1f);   // palmas viradas para as bordas do livro
+            OrientHand(a, !rightHand, outward, bring);
         }
 
         CutsceneProp prop = grabObject.GetComponent<CutsceneProp>();
@@ -287,7 +295,58 @@ public sealed class CutsceneActor : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ mãos
-    Transform heldBy;
+    /// <summary>Objeto pendurado na mão, ao lado do corpo: cabo na palma (espelho) ou borda na mão (livro).</summary>
+    void Carry(Animator a)
+    {
+        Transform hand = a.GetBoneTransform(rightHand ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+        Transform lower = a.GetBoneTransform(rightHand ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
+        if (hand == null || lower == null)
+            return;
+        Vector3 along = hand.position - lower.position;               // antebraço, do cotovelo para a mão
+        along = along.sqrMagnitude > 1e-6f ? along.normalized : Vector3.down;
+        Vector3 sideDir = rightHand ? transform.right : -transform.right;
+        Vector3 outward = Vector3.ProjectOnPlane(sideDir, along);
+        outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : sideDir;
+        // Palma: um pouco além do pulso, na linha do antebraço (os modelos sem ossos de dedo não têm outra referência).
+        Vector3 palm = Palm(a, rightHand);
+        if ((palm - hand.position).sqrMagnitude < 1e-6f)
+            palm = hand.position + along * (0.35f * PalmLength(a, rightHand));
+        Curl(a, rightHand, 0.85f);
+        OrientHand(a, rightHand, -sideDir, 1f);
+        palm = Palm(a, rightHand);
+
+        if (handleOf != grabObject)
+        {
+            handleOf = grabObject;
+            cachedHandle = FindHandle(grabObject);
+        }
+        Transform handle = cachedHandle;
+        if (handle != null)
+        {
+            // Espelho: cabo na palma, vidro seguindo o antebraço para baixo, a face virada para a perna.
+            Transform glass = null;
+            foreach (Transform t in grabObject.GetComponentsInChildren<Transform>())
+                if (t.name.EndsWith("pDisc2")) { glass = t; break; }
+            Vector3 up = (glass != null ? RendererCenter(glass) : grabObject.position) - RendererCenter(handle);
+            Vector3 normal = glass != null ? glass.up : grabObject.forward;
+            if (up.sqrMagnitude > 1e-6f)
+            {
+                Quaternion current = Quaternion.LookRotation(normal, up);
+                Quaternion wanted = Quaternion.LookRotation(-outward, along);
+                grabObject.rotation = wanted * Quaternion.Inverse(current) * grabObject.rotation;
+            }
+            grabObject.position += palm - RendererCenter(handle);
+        }
+        else
+        {
+            // Livro/caderno: em pé ao lado da perna, a mão segurando a borda de cima, a capa para fora.
+            Bounds local = LocalBounds(grabObject);
+            grabObject.rotation = Quaternion.LookRotation(along, outward);
+            Vector3 top = grabObject.TransformPoint(new Vector3(local.center.x, local.center.y, local.min.z));
+            grabObject.position += palm + outward * 0.01f - top;
+        }
+    }
+
     bool regrab;
     Transform handleOf, cachedHandle;
     Quaternion grabFromRotation;
@@ -362,7 +421,56 @@ public sealed class CutsceneActor : MonoBehaviour
     {
         Transform hand = a.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
         Transform middle = a.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
-        return middle != null ? Vector3.Lerp(hand.position, middle.position, 0.6f) : hand.position;
+        if (middle != null)
+            return Vector3.Lerp(hand.position, middle.position, 0.6f);
+        // Sem ossos de dedo: a palma fica um pouco além do pulso, seguindo o antebraço.
+        Transform lower = a.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
+        if (lower == null)
+            return hand.position;
+        Vector3 along = hand.position - lower.position;
+        return hand.position + along.normalized * (0.3f * along.magnitude);
+    }
+
+    /// <summary>
+    /// Só para modelos sem ossos de dedo (o ArmPose não consegue endireitar a mão deles): pulso reto como no
+    /// descanso e antebraço girado no próprio eixo para a palma apontar para "palmToward".
+    /// </summary>
+    void OrientHand(Animator a, bool right, Vector3 palmToward, float weight)
+    {
+        if (!handsReady || !noFingers || weight <= 0.001f)
+            return;
+        int i = right ? 1 : 0;
+        Transform hand = a.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+        Transform lower = a.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
+        if (hand == null || lower == null)
+            return;
+        hand.localRotation = Quaternion.Slerp(hand.localRotation, handRest[i], weight);
+        Vector3 forearm = hand.position - lower.position;
+        if (forearm.sqrMagnitude < 1e-6f || palmToward.sqrMagnitude < 1e-6f)
+            return;
+        forearm.Normalize();
+        Vector3 from = Vector3.ProjectOnPlane(hand.rotation * palmLocal[i], forearm);
+        Vector3 to = Vector3.ProjectOnPlane(palmToward, forearm);
+        if (from.sqrMagnitude < 1e-6f || to.sqrMagnitude < 1e-6f)
+            return;
+        lower.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(from, to, forearm) * weight, forearm) * lower.rotation;
+    }
+
+    /// <summary>Guarda o giro de descanso das mãos (o prefab está em pose T, palmas para baixo).</summary>
+    void CaptureHands(Animator a)
+    {
+        if (a == null || !a.isHuman)
+            return;
+        noFingers = a.GetBoneTransform(HumanBodyBones.RightIndexProximal) == null;
+        for (int i = 0; i < 2; i++)
+        {
+            Transform hand = a.GetBoneTransform(i == 1 ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            if (hand == null)
+                return;
+            handRest[i] = hand.localRotation;
+            palmLocal[i] = Quaternion.Inverse(hand.rotation) * -transform.up;
+        }
+        handsReady = true;
     }
 
     static float PalmLength(Animator a, bool right)
@@ -425,6 +533,16 @@ public sealed class CutsceneActor : MonoBehaviour
 
     static readonly float[] FingerAngles = { 55f, 70f, 45f };
 
+    /// <summary>Giro (no mundo) que leva o rosto a olhar para "wanted" com o topo da cabeça para cima.</summary>
+    Quaternion Upright(Transform head, Vector3 wanted)
+    {
+        Vector3 face = head.rotation * headForwardLocal;
+        Vector3 up = head.rotation * headUpLocal;
+        if (wanted.sqrMagnitude < 1e-6f || face.sqrMagnitude < 1e-6f || Vector3.Cross(wanted, Vector3.up).sqrMagnitude < 1e-6f)
+            return Quaternion.identity;
+        return Quaternion.LookRotation(wanted, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(face, up));
+    }
+
     void UpdateLook(Animator a, float dt)
     {
         appliedWeight = Mathf.MoveTowards(appliedWeight, lookWeight, blendSpeed * dt);
@@ -438,6 +556,7 @@ public sealed class CutsceneActor : MonoBehaviour
         {
             // Para onde o rosto aponta, no espaço do osso da cabeça (o corpo está de frente na 1ª vez).
             headForwardLocal = Quaternion.Inverse(head.rotation) * transform.forward;
+            headUpLocal = Quaternion.Inverse(head.rotation) * transform.up;
             headForwardReady = true;
         }
 
@@ -445,13 +564,11 @@ public sealed class CutsceneActor : MonoBehaviour
         Vector3 point = other != null && other != this ? other.HeadPosition : lookTarget.position;
         Vector3 wanted = Clamp(point - head.position);
 
+        // Gira mantendo o rosto em pé (o "para cima" da cabeça fica no plano vertical): o giro mínimo
+        // (FromToRotation) inclinava a cabeça de lado e os personagens ficavam tortos ao olhar para alguém.
         if (neck != null && neckShare > 0f)
-        {
-            Vector3 face = head.rotation * headForwardLocal;
-            neck.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(face, wanted), neckShare * appliedWeight) * neck.rotation;
-        }
-        Vector3 current = head.rotation * headForwardLocal;
-        head.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(current, wanted), appliedWeight) * head.rotation;
+            neck.rotation = Quaternion.Slerp(Quaternion.identity, Upright(head, wanted), neckShare * appliedWeight) * neck.rotation;
+        head.rotation = Quaternion.Slerp(Quaternion.identity, Upright(head, wanted), appliedWeight) * head.rotation;
     }
 
     /// <summary>Limita o olhar em relação ao corpo (giro para os lados e para cima/baixo).</summary>
