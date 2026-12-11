@@ -36,6 +36,8 @@ public class Interactable : MonoBehaviour
 
     public void Interact()
     {
+        MuseumExhibit exhibit = GetComponent<MuseumExhibit>();
+        if (exhibit != null) { exhibit.Open(); return; }
         PlayerController activePlayer = Object.FindFirstObjectByType<PlayerController>();
         if (!Act2MapMirrorInteraction.AllowsInteraction(this, activePlayer != null ? activePlayer.transform : null))
             return;

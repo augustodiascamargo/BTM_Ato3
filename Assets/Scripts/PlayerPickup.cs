@@ -188,7 +188,7 @@ public class PlayerPickup : MonoBehaviour
         else
             targetBody = null;
 
-        if (Input.GetKeyDown(KeyCode.E) && heldBody == null && targetBody != null)
+        if (Input.GetKeyDown(KeyCode.E) && heldBody == null && targetBody != null && !MuseumExhibitUI.IsOpen)
             PickUp(targetBody);
 
         if (heldBody != null)

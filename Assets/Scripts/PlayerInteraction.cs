@@ -78,7 +78,8 @@ public class PlayerInteraction : MonoBehaviour
         if ((JournalUI.Instance != null &&
             JournalUI.Instance.IsReading)
             || PickupToastUI.IsOpen
-            || Act2Inventory.IsOpen)
+            || Act2Inventory.IsOpen
+            || MuseumExhibitUI.IsOpen)
         {
             if (worldPromptObject != null)
                 worldPromptObject.SetActive(false);
@@ -316,8 +317,10 @@ public class PlayerInteraction : MonoBehaviour
             promptHeight = promptTarget.position.y + 2.3f;
         }
 
+        MuseumExhibit exhibit = promptTarget.GetComponent<MuseumExhibit>();
         Act3InteractMarker.Request(
-            new Vector3(promptTarget.position.x, promptHeight, promptTarget.position.z),
+            exhibit != null ? exhibit.MarkerPoint
+                : new Vector3(promptTarget.position.x, promptHeight, promptTarget.position.z),
             PromptLabel());
     }
 
@@ -337,7 +340,8 @@ public class PlayerInteraction : MonoBehaviour
         if ((JournalUI.Instance != null &&
             JournalUI.Instance.IsReading)
             || PickupToastUI.IsOpen
-            || Act2Inventory.IsOpen)
+            || Act2Inventory.IsOpen
+            || MuseumExhibitUI.IsOpen)
             return;
 
         // Atualiza o alcance antes da interação
