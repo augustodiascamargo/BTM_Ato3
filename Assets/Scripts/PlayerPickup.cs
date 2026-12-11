@@ -614,6 +614,15 @@ public class PlayerPickup : MonoBehaviour
             return;
 
         bool hasTarget = showCenterPrompt && heldBody == null && targetBody != null;
+        // Jogo completo: em vez do aviso no centro da tela, o selo do Ato 3 em cima do objeto.
+        if (hasTarget)
+        {
+            Vector3 top = targetBody.position;
+            Renderer shape = targetBody.GetComponentInChildren<Renderer>();
+            if (shape != null) top = new Vector3(shape.bounds.center.x, shape.bounds.max.y, shape.bounds.center.z);
+            Act3InteractMarker.Request(top + Vector3.up * 0.35f, "Pegar");
+            hasTarget = false;
+        }
         bool isHolding = heldBody != null;
         pickupPromptGroup.alpha = Mathf.MoveTowards(
             pickupPromptGroup.alpha,

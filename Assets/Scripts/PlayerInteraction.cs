@@ -218,13 +218,9 @@ public class PlayerInteraction : MonoBehaviour
 
         promptTarget = promptTransform;
 
-        // Mostra ou esconde o indicador
+        // O texto 3D "[E]" ficou só como reserva: o jogo inteiro usa o selo do Ato 3 (Act3InteractMarker).
         if (worldPromptObject != null)
-        {
-            worldPromptObject.SetActive(
-                promptTransform != null
-            );
-        }
+            worldPromptObject.SetActive(false);
 
         // Mantém a antiga interface central desativada
         if (interactionUI != null)
@@ -277,9 +273,7 @@ public class PlayerInteraction : MonoBehaviour
     // Mantém o [E] acima do NPC ou objeto
     private void LateUpdate()
     {
-        if (worldPromptObject == null ||
-            promptTarget == null ||
-            !worldPromptObject.activeSelf)
+        if (promptTarget == null)
             return;
 
         Bounds bounds = new Bounds();
@@ -322,21 +316,18 @@ public class PlayerInteraction : MonoBehaviour
             promptHeight = promptTarget.position.y + 2.3f;
         }
 
-        worldPromptObject.transform.position =
-            new Vector3(
-                promptTarget.position.x,
-                promptHeight,
-                promptTarget.position.z
-            );
+        Act3InteractMarker.Request(
+            new Vector3(promptTarget.position.x, promptHeight, promptTarget.position.z),
+            PromptLabel());
+    }
 
-        // Sempre fica voltado para a câmera
-        Camera cam = Camera.main;
-
-        if (cam != null)
-        {
-            worldPromptObject.transform.rotation =
-                cam.transform.rotation;
-        }
+    /// <summary>Palavra curta embaixo do selo, como no Ato 3 ("Pegar", "Assumir seu posto").</summary>
+    private string PromptLabel()
+    {
+        string prompt = currentInteractable != null ? currentInteractable.GetInteractionPrompt() : "Pegar";
+        if (string.IsNullOrWhiteSpace(prompt)) return "Interagir";
+        prompt = prompt.Trim().ToLowerInvariant();
+        return char.ToUpperInvariant(prompt[0]) + prompt.Substring(1);
     }
 
     // Executa a interação ao pressionar E
