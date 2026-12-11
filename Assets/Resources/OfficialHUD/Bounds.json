@@ -1,0 +1,130 @@
+{
+  "sprites": [
+    {
+      "name": "Fury0",
+      "x": 41,
+      "y": 30,
+      "width": 477,
+      "height": 325
+    },
+    {
+      "name": "Fury100",
+      "x": 41,
+      "y": 30,
+      "width": 477,
+      "height": 325
+    },
+    {
+      "name": "Fury25",
+      "x": 41,
+      "y": 30,
+      "width": 477,
+      "height": 325
+    },
+    {
+      "name": "Fury50",
+      "x": 41,
+      "y": 30,
+      "width": 477,
+      "height": 325
+    },
+    {
+      "name": "Fury75",
+      "x": 41,
+      "y": 30,
+      "width": 477,
+      "height": 325
+    },
+    {
+      "name": "Health0",
+      "x": 106,
+      "y": 71,
+      "width": 2141,
+      "height": 132
+    },
+    {
+      "name": "Health100",
+      "x": 106,
+      "y": 71,
+      "width": 2141,
+      "height": 132
+    },
+    {
+      "name": "Health25",
+      "x": 106,
+      "y": 71,
+      "width": 2141,
+      "height": 132
+    },
+    {
+      "name": "Health50",
+      "x": 106,
+      "y": 71,
+      "width": 2141,
+      "height": 132
+    },
+    {
+      "name": "Health75",
+      "x": 106,
+      "y": 71,
+      "width": 2141,
+      "height": 132
+    },
+    {
+      "name": "Mirror",
+      "x": 93,
+      "y": 32,
+      "width": 310,
+      "height": 443
+    },
+    {
+      "name": "MirrorEthan",
+      "x": 232,
+      "y": 70,
+      "width": 924,
+      "height": 1309
+    },
+    {
+      "name": "MirrorElisa",
+      "x": 232,
+      "y": 70,
+      "width": 924,
+      "height": 1309
+    },
+    {
+      "name": "Stealth0",
+      "x": 43,
+      "y": 20,
+      "width": 471,
+      "height": 330
+    },
+    {
+      "name": "Stealth100",
+      "x": 46,
+      "y": 24,
+      "width": 471,
+      "height": 330
+    },
+    {
+      "name": "Stealth25",
+      "x": 42,
+      "y": 26,
+      "width": 472,
+      "height": 330
+    },
+    {
+      "name": "Stealth50",
+      "x": 64,
+      "y": 28,
+      "width": 471,
+      "height": 330
+    },
+    {
+      "name": "Stealth75",
+      "x": 46,
+      "y": 29,
+      "width": 471,
+      "height": 330
+    }
+  ]
+}

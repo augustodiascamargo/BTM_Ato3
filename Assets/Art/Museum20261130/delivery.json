@@ -1,0 +1,552 @@
+{
+  "parts": [
+    {
+      "id": "Part1",
+      "model": "Assets/Art/Museum20261130/Part1.fbx",
+      "materials": [
+        {
+          "name": "papel_de_parede2",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "papel de parede 10.png",
+              "path": "Assets/Art/Museum20261130/Textures/a19c3b846938_papel de parede 10.png"
+            }
+          ]
+        },
+        {
+          "name": "pasted__Wood9",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Wood051_2K_Color.jpg",
+              "path": ""
+            },
+            {
+              "slot": "NormalMap",
+              "file": "Wood051_2K_NormalDX.jpg",
+              "path": ""
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "Wood051_2K_Roughness.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "pasted__Glass Trim9",
+          "maps": []
+        },
+        {
+          "name": "pasted__Emissive9",
+          "maps": []
+        },
+        {
+          "name": "pasted__pasted__Wood10",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Wood051_2K_Color.jpg",
+              "path": ""
+            },
+            {
+              "slot": "NormalMap",
+              "file": "Wood051_2K_NormalDX.jpg",
+              "path": ""
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "Wood051_2K_Roughness.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "pasted__pasted__Glass Trim10",
+          "maps": []
+        },
+        {
+          "name": "pasted__pasted__Emissive10",
+          "maps": []
+        },
+        {
+          "name": "vitrini1",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "vitrini5.png",
+              "path": "Assets/Art/Museum20261130/Textures/0164da1b3439_vitrini5.png"
+            }
+          ]
+        },
+        {
+          "name": "pasted__Wood11",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Wood051_2K_Color.jpg",
+              "path": ""
+            },
+            {
+              "slot": "NormalMap",
+              "file": "Wood051_2K_NormalDX.jpg",
+              "path": ""
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "Wood051_2K_Roughness.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "pasted__Glass Trim11",
+          "maps": []
+        },
+        {
+          "name": "pasted__Emissive11",
+          "maps": []
+        },
+        {
+          "name": "pasted__pasted__pasted__Wood6",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Wood051_2K_Color.jpg",
+              "path": ""
+            },
+            {
+              "slot": "NormalMap",
+              "file": "Wood051_2K_NormalDX.jpg",
+              "path": ""
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "Wood051_2K_Roughness.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "pasted__pasted__pasted__Glass Trim6",
+          "maps": []
+        },
+        {
+          "name": "pasted__pasted__pasted__Emissive6",
+          "maps": []
+        },
+        {
+          "name": "quadro2",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Quadro 2.png",
+              "path": "Assets/Art/Museum20261130/Textures/44b0d5bed8c7_Quadro 2.png"
+            }
+          ]
+        },
+        {
+          "name": "openPBR_shader6",
+          "maps": []
+        },
+        {
+          "name": "pasted__pasted__pasted__pasted__Wood5",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Wood051_2K_Color.jpg",
+              "path": ""
+            },
+            {
+              "slot": "NormalMap",
+              "file": "Wood051_2K_NormalDX.jpg",
+              "path": ""
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "Wood051_2K_Roughness.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "pasted__pasted__pasted__pasted__Glass Trim5",
+          "maps": []
+        },
+        {
+          "name": "pasted__pasted__pasted__pasted__Emissive5",
+          "maps": []
+        },
+        {
+          "name": "pasted__M_Wood3",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "M_wood_albedo.png",
+              "path": "Assets/Art/Museum20261130/Textures/4ee8a1747cdd_M_wood_albedo.png"
+            },
+            {
+              "slot": "NormalMap",
+              "file": "M_wood_Normal.jpg",
+              "path": "Assets/Art/Museum20261130/Textures/d5cbaf2bcef4_M_wood_Normal.jpg"
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "M_wood_roughness.jpg",
+              "path": "Assets/Art/Museum20261130/Textures/4f2a15edd4bf_M_wood_roughness.jpg"
+            }
+          ]
+        },
+        {
+          "name": "pasted__M_Glass3",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "M_Glass_albedo.jpeg",
+              "path": "Assets/Art/Museum20261130/Textures/b79ef88a762b_M_Glass_albedo.jpeg"
+            },
+            {
+              "slot": "NormalMap",
+              "file": "M_Glass_normal.png",
+              "path": "Assets/Art/Museum20261130/Textures/ff58bb17be41_M_Glass_normal.png"
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "M_Glass_roughness.jpeg",
+              "path": "Assets/Art/Museum20261130/Textures/28e865fe4594_M_Glass_roughness.jpeg"
+            },
+            {
+              "slot": "ReflectionFactor",
+              "file": "M_Glass_metallic.jpeg",
+              "path": "Assets/Art/Museum20261130/Textures/825bcf2fa86f_M_Glass_metallic.jpeg"
+            }
+          ]
+        },
+        {
+          "name": "pasted__M_RedCloth3",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "M_fabric_albedo.png",
+              "path": "Assets/Art/Museum20261130/Textures/7364f71e169e_M_fabric_albedo.png"
+            },
+            {
+              "slot": "NormalMap",
+              "file": "M_fabric_Normal.jpg",
+              "path": "Assets/Art/Museum20261130/Textures/1d9cb87d4160_M_fabric_Normal.jpg"
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "M_fabric_Roughness.jpg",
+              "path": "Assets/Art/Museum20261130/Textures/cad943320466_M_fabric_Roughness.jpg"
+            }
+          ]
+        },
+        {
+          "name": "totem",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "totem.jpeg",
+              "path": "Assets/Art/Museum20261130/Textures/c0d9dbc1b697_totem.jpeg"
+            }
+          ]
+        },
+        {
+          "name": "colar:colar:typeOpenPBRSurface4",
+          "maps": []
+        },
+        {
+          "name": "camera",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "camera 3.png",
+              "path": "Assets/Art/Museum20261130/Textures/ea15c68f6792_camera 3.png"
+            }
+          ]
+        },
+        {
+          "name": "pasted__Mat3",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "SecurityCamera_Base_Color.png",
+              "path": "Assets/Art/Museum20261130/Textures/15e939462efd_SecurityCamera_Base_Color.png"
+            },
+            {
+              "slot": "NormalMap",
+              "file": "SecurityCamera_Normal_DirectX.png",
+              "path": "Assets/Art/Museum20261130/Textures/d73a86efe9c4_SecurityCamera_Normal_DirectX.png"
+            }
+          ]
+        },
+        {
+          "name": "Material3",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "TextureLowPoly.png",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "Matériau.007",
+          "maps": []
+        },
+        {
+          "name": "Matériau3",
+          "maps": []
+        },
+        {
+          "name": "Matériau.008",
+          "maps": []
+        },
+        {
+          "name": "Material.026",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Bin_Texture.png",
+              "path": "Assets/Art/Museum20261130/Textures/b9245319253e_Bin_Texture.png"
+            }
+          ]
+        },
+        {
+          "name": "chao4",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "chao 6.png",
+              "path": "Assets/Art/Museum20261130/Textures/f4997c23c335_chao 6.png"
+            }
+          ]
+        },
+        {
+          "name": "engrenagem4",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Solid_Gear_04_12_Teeth_BaseColor.png",
+              "path": "Assets/Art/Museum20261130/Textures/011d47c3d425_Solid_Gear_04_12_Teeth_BaseColor.png"
+            }
+          ]
+        },
+        {
+          "name": "Solid_Gear_22_Teeth",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Solid_Gear_22_Teeth_BaseColor.png",
+              "path": "Assets/Art/Museum20261130/Textures/ebede4de11b6_Solid_Gear_22_Teeth_BaseColor.png"
+            },
+            {
+              "slot": "NormalMap",
+              "file": "Solid_Gear_22_Teeth_Normal.png",
+              "path": ""
+            },
+            {
+              "slot": "ShininessExponent",
+              "file": "Solid_Gear_22_Teeth_Roughness.png",
+              "path": ""
+            },
+            {
+              "slot": "ReflectionFactor",
+              "file": "Solid_Gear_22_Teeth_Metallic.png",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "Mat�",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "1.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "Mat�",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "2.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "openPBR_shader7",
+          "maps": []
+        },
+        {
+          "name": "Mat�",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "3.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "Mat�",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "0.jpg",
+              "path": ""
+            }
+          ]
+        },
+        {
+          "name": "TrainBodyBrown3",
+          "maps": []
+        },
+        {
+          "name": "TrainBodyYellow3",
+          "maps": []
+        },
+        {
+          "name": "TrainWindowBlue3",
+          "maps": []
+        },
+        {
+          "name": "TrainRoofBlue3",
+          "maps": []
+        },
+        {
+          "name": "TrainLight3",
+          "maps": []
+        },
+        {
+          "name": "TrainBlack3",
+          "maps": []
+        },
+        {
+          "name": "TrainMetallicYellow3",
+          "maps": []
+        },
+        {
+          "name": "TrainConnectorBlack3",
+          "maps": []
+        },
+        {
+          "name": "TrainBumperSilver3",
+          "maps": []
+        },
+        {
+          "name": "TrainWheelBlack3",
+          "maps": []
+        },
+        {
+          "name": "TrainWheelGrey3",
+          "maps": []
+        },
+        {
+          "name": "TrainAxleGrey3",
+          "maps": []
+        },
+        {
+          "name": "TrainBaseGrey3",
+          "maps": []
+        },
+        {
+          "name": "TrainName3",
+          "maps": []
+        },
+        {
+          "name": "TrainSeatRead3",
+          "maps": []
+        },
+        {
+          "name": "TrainDoorHandleSilver3",
+          "maps": []
+        },
+        {
+          "name": "TrainCoalCarraigeBrown3",
+          "maps": []
+        },
+        {
+          "name": "TrainCoalCarraigeTopBrown3",
+          "maps": []
+        },
+        {
+          "name": "TrainCoalBaseBlack3",
+          "maps": []
+        },
+        {
+          "name": "TrainCoalPiece3",
+          "maps": []
+        },
+        {
+          "name": "marreta1",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Marreta.png",
+              "path": "Assets/Art/Museum20261130/Textures/135259df4b80_Marreta.png"
+            }
+          ]
+        },
+        {
+          "name": "pano9",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "T_FabricCover_B_DIF.png",
+              "path": "Assets/Art/Museum20261130/Textures/647c8c4a5c8f_T_FabricCover_B_DIF.png"
+            }
+          ]
+        },
+        {
+          "name": "papeldeparede1",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "papeldeparede13.png",
+              "path": "Assets/Art/Museum20261130/Textures/107b93bf5929_papeldeparede13.png"
+            }
+          ]
+        },
+        {
+          "name": "Event_Door_D",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Event_Door_D(RGB).tga",
+              "path": "Assets/Art/Museum20261130/Textures/57172e773208_Event_Door_D(RGB).tga"
+            }
+          ]
+        },
+        {
+          "name": "lambert2",
+          "maps": [
+            {
+              "slot": "DiffuseColor",
+              "file": "Espelho de mãoUV 2 teste.psd",
+              "path": "Assets/Art/Museum20261130/Textures/f366f2fed8c9_Espelho de mãoUV 2 teste.psd"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "0.jpg",
+    "1.jpg",
+    "2.jpg",
+    "3.jpg",
+    "Solid_Gear_22_Teeth_Metallic.png",
+    "Solid_Gear_22_Teeth_Normal.png",
+    "Solid_Gear_22_Teeth_Roughness.png",
+    "TextureLowPoly.png",
+    "Wood051_2K_Color.jpg",
+    "Wood051_2K_NormalDX.jpg",
+    "Wood051_2K_Roughness.jpg"
+  ]
+}

@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public sealed class OfficialPlayerHud : MonoBehaviour
+{
+    [Serializable]
+    private class SpriteBounds
+    {
+        public string name;
+        public int x, y, width, height;
+    }
+
+    [Serializable]
+    private class Catalog
+    {
+        public SpriteBounds[] sprites;
+    }
+
+    private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
+    private static Catalog catalog;
+    private static readonly int FlashAmount = Shader.PropertyToID("_FlashAmount");
+    private A1PlayerHealth owner;
+    private A1PlayerController controller;
+    private Image healthImage, meterImage, mirrorImage;
+    private Material damageMaterial;
+    private float flashRemaining, flashDuration;
+    private CanvasGroup visibility;
+    private TMP_Text meterLabel;
+    private string MirrorSpriteName => controller == null ? "Mirror"
+        : controller.CharacterRole == A1PlayerCharacterRole.Ethan ? "MirrorEthan" : "MirrorElisa";
+
+    public static OfficialPlayerHud Create(A1PlayerHealth owner)
+    {
+        var go = new GameObject("HealthHUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        go.layer = 5;
+        go.transform.SetParent(owner.transform, false);
+        var canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 20;
+        var scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = .5f;
+        var hud = go.AddComponent<OfficialPlayerHud>();
+        hud.owner = owner;
+        hud.controller = owner.GetComponent<A1PlayerController>();
+        hud.visibility = go.AddComponent<CanvasGroup>();
+        hud.visibility.blocksRaycasts = false;
+        hud.visibility.interactable = false;
+        var meters = new GameObject("ConjuntoVidaMedidor", typeof(RectTransform));
+        meters.layer = 5;
+        meters.transform.SetParent(go.transform, false);
+        var metersRect = meters.GetComponent<RectTransform>();
+        metersRect.anchorMin = metersRect.anchorMax = metersRect.pivot = new Vector2(0, 1);
+        metersRect.anchoredPosition = new Vector2(30, -26);
+        metersRect.sizeDelta = new Vector2(844, 104);
+        metersRect.localScale = Vector3.one * .78f;
+        // Draw life first: its left tip tucks under the circular frame, as one connected HUD.
+        hud.healthImage = hud.Art("BarraDeVida", "Health100", new Vector2(124, -34), new Vector2(720, 44.4f), meters.transform);
+        hud.meterImage = hud.Art("MedidorCircular", "Fury0", Vector2.zero, new Vector2(148, 104), meters.transform);
+        hud.mirrorImage = hud.Art("EspelhoDoPersonagem", hud.MirrorSpriteName, new Vector2(-64, -24), new Vector2(112, 160));
+        hud.mirrorImage.rectTransform.anchorMin = hud.mirrorImage.rectTransform.anchorMax = hud.mirrorImage.rectTransform.pivot = Vector2.one;
+        var label = new GameObject("EstadoDoMedidor", typeof(RectTransform), typeof(TextMeshProUGUI));
+        label.transform.SetParent(go.transform, false);
+        hud.meterLabel = label.GetComponent<TMP_Text>();
+        var labelRect = hud.meterLabel.rectTransform;
+        labelRect.anchorMin = labelRect.anchorMax = labelRect.pivot = new Vector2(0, 1);
+        labelRect.anchoredPosition = new Vector2(158, -96);
+        labelRect.sizeDelta = new Vector2(500, 32);
+        hud.meterLabel.font = A1ProjectFonts.Body;
+        hud.meterLabel.fontSize = 18;
+        hud.meterLabel.characterSpacing = 1.2f;
+        hud.meterLabel.color = GamePalette.Ivory;
+        hud.meterLabel.raycastTarget = false;
+        var labelShadow = label.AddComponent<Shadow>();
+        labelShadow.effectColor = new Color(0, 0, 0, .9f);
+        labelShadow.effectDistance = new Vector2(1, -1);
+        var shader = Resources.Load<Shader>("OfficialHUD/DamageFlash");
+        if (shader != null)
+        {
+            hud.damageMaterial = new Material(shader)
+            {
+                name = "HUD Damage Flash",
+                hideFlags = HideFlags.DontSave
+            };
+            hud.healthImage.material = hud.damageMaterial;
+        }
+        else
+            Debug.LogError("Official HUD damage shader is missing.", hud);
+        return hud;
+    }
+
+    public void SetHealth(float ratio)
+    {
+        // Only a dead character uses the empty sprite; intermediate health uses the nearest supplied step.
+        int level = ratio <= 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt(ratio * 4), 1, 4) * 25;
+        healthImage.sprite = LoadSprite("Health" + level);
+    }
+
+    public void FlashDamage(float duration)
+    {
+        // The opaque red silhouette masks the sprite change in this same frame.
+        flashDuration = Mathf.Max(.01f, duration);
+        flashRemaining = flashDuration;
+        if (damageMaterial != null)
+            damageMaterial.SetFloat(FlashAmount, 1f);
+    }
+
+    private void LateUpdate()
+    {
+        if (owner == null)
+            return;
+        mirrorImage.sprite = LoadSprite(MirrorSpriteName);
+        bool stealth = controller != null && !controller.CanFight;
+        visibility.alpha = A1PlayerController.IsGameplayBlocked ? 0 : 1;
+        float amount;
+        if (stealth)
+        {
+            var meter = owner.GetComponent<EthanStealthMeter>();
+            amount = meter != null ? meter.Exposure : 0;
+        }
+        else
+        {
+            var meter = owner.GetComponent<FuryMeter>();
+            amount = meter != null ? meter.Charge : 0;
+        }
+
+        // Reserve the full sprite for actual full charge / detection.
+        int level = amount >= 1 ? 100 : Mathf.Clamp(Mathf.FloorToInt(amount * 4), 0, 3) * 25;
+        meterImage.sprite = LoadSprite((stealth ? "Stealth" : "Fury") + level);
+        string status = stealth
+            ? amount >= 1 ? "DETECTADO" : amount > .02f ? "SENDO OBSERVADO  ·  " + Mathf.CeilToInt(amount * 100) + "%" : "DISCRETO"
+            : amount >= 1 ? "FÚRIA COMPLETA" : "FÚRIA  ·  " + Mathf.RoundToInt(amount * 100) + "%";
+        if (meterLabel.text != status) meterLabel.text = status;
+        meterLabel.color = stealth && amount > .02f ? GamePalette.Warning : GamePalette.Ivory;
+        if (flashRemaining <= 0 || damageMaterial == null)
+            return;
+        flashRemaining = Mathf.Max(0, flashRemaining - Time.unscaledDeltaTime);
+        float elapsed = 1 - flashRemaining / flashDuration;
+        // Hold the red peak briefly, then reveal the new health sprite smoothly.
+        damageMaterial.SetFloat(FlashAmount, 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, 1, elapsed)));
+    }
+
+    private void OnDisable()
+    {
+        flashRemaining = 0;
+        if (damageMaterial != null)
+            damageMaterial.SetFloat(FlashAmount, 0);
+    }
+
+    private void OnDestroy()
+    {
+        if (damageMaterial != null)
+            Destroy(damageMaterial);
+    }
+
+    private Image Art(string name, string spriteName, Vector2 position, Vector2 size, Transform parent = null)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.layer = 5;
+        go.transform.SetParent(parent != null ? parent : transform, false);
+        var image = go.GetComponent<Image>();
+        image.sprite = LoadSprite(spriteName);
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        var rect = image.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        return image;
+    }
+
+    internal static Sprite LoadSprite(string name)
+    {
+        if (Sprites.TryGetValue(name, out var sprite) && sprite != null)
+            return sprite;
+        if (catalog == null)
+            catalog = JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("OfficialHUD/Bounds").text);
+        var bounds = Array.Find(catalog.sprites, item => item.name == name);
+        var texture = Resources.Load<Texture2D>("OfficialHUD/" + name);
+        if (texture == null || bounds == null)
+        {
+            Debug.LogError("Missing official HUD artwork: " + name);
+            return null;
+        }
+
+        // Original PNGs stay intact. Exclude their transparent margins to align every state.
+        sprite = Sprite.Create(texture, new Rect(bounds.x, bounds.y, bounds.width, bounds.height), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+        sprite.name = name;
+        Sprites[name] = sprite;
+        return sprite;
+    }
+}

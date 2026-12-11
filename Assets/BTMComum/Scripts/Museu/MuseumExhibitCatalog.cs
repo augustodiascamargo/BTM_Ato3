@@ -23,7 +23,7 @@ public static class MuseumExhibitCatalog
         new Entry
         {
             Id = "marreta_enoch", Title = "Marreta de Enoch", Era = Riots,
-            Objects = new[] { "Vishhhh:Primeiro_atooooooo:Mace01" },
+            Objects = new[] { "Vishhhh:Primeiro_atooooooo:Mace01", "Revolução:Vishhhh:Primeiro_atooooooo:Mace01" },
             Text = "Usada na época do Ludismo para quebrar as máquinas. As máquinas estavam tirando empregos e diminuindo " +
                    "salários, e os trabalhadores tiveram a ideia de quebrar todas elas para resolver o problema."
         },
@@ -51,7 +51,9 @@ public static class MuseumExhibitCatalog
         // ------------------------------------------------------------------ primeira era
         new Entry
         {
-            Id = "trem", Title = "Trem", Era = FirstEra, Objects = new string[0],
+            Id = "trem", Title = "Trem", Era = FirstEra,
+            // Ato 1: a locomotiva e, em outro totem, os trilhos.
+            Objects = new[] { "JESUS_DO_CEU:*", "MEU_DEUS_DO_CEU:TrainTrack*" },
             Text = "O trem não teve apenas um criador, mas três. James Watt aperfeiçoou a máquina a vapor e a tornou " +
                    "eficiente: ela é a base de tudo. Richard Trevithick construiu, em 1804, a primeira locomotiva a vapor a " +
                    "circular sobre trilhos, no País de Gales. George Stephenson construiu a Locomotion No. 1 e a Rocket, " +
@@ -62,7 +64,8 @@ public static class MuseumExhibitCatalog
         },
         new Entry
         {
-            Id = "vagao_carga", Title = "Vagão de carga", Era = FirstEra, Objects = new string[0],
+            Id = "vagao_carga", Title = "Vagão de carga", Era = FirstEra,
+            Objects = new[] { "MEU_DEUS_DO_CEU:MineCart*" },
             Text = "Como os trens, os vagões também não tiveram um único inventor. Eles evoluíram dos vagonetes de minas, " +
                    "puxados por cavalos desde o século XVII na Inglaterra e na Alemanha. Com a ferrovia a vapor, engenheiros " +
                    "como George Stephenson e Richard Trevithick adaptaram esses vagões para serem rebocados por locomotivas.\n\n" +
@@ -79,7 +82,8 @@ public static class MuseumExhibitCatalog
         },
         new Entry
         {
-            Id = "lampada_mineiro", Title = "Lâmpada de segurança de mineiro", Era = FirstEra, Objects = new string[0],
+            Id = "lampada_mineiro", Title = "Lâmpada de segurança de mineiro", Era = FirstEra,
+            Objects = new[] { "PRIMEIRA_PARTE_AAAAAA:Primeiro_atooooooo:Sweep NURBS*", "PRIMEIRA_PARTE_AAAAAA:Primeiro_atooooooo:Lathe NURBS*", "PRIMEIRA_PARTE_AAAAAA:Primeiro_atooooooo:Rura", "PRIMEIRA_PARTE_AAAAAA:Primeiro_atooooooo:Walec", "PRIMEIRA_PARTE_AAAAAA:Primeiro_atooooooo:Torus" },
             Text = "Humphry Davy criou a lâmpada em 1815, a pedido da Society for Preventing Accidents in Coal Mines, " +
                    "criada após um grave acidente na mina de Felling, em 1812.\n\n" +
                    "Servia para iluminar o interior das minas com menos risco de explosão e para detectar gases perigosos " +
@@ -87,13 +91,16 @@ public static class MuseumExhibitCatalog
         },
         new Entry
         {
-            Id = "pintura_revolucao", Title = "Pintura sobre a revolução", Era = FirstEra, Objects = new string[0],
+            Id = "pintura_revolucao", Title = "Pintura sobre a revolução", Era = FirstEra,
+            Objects = new[] { "Revolução:Vishhhh:Primeiro_atooooooo:pasted__pCube2" },
             Text = "A pintura simboliza a raiva dos trabalhadores diante da tecnologia das máquinas, que trazia muito " +
                    "desemprego e desigualdade, e mostra o momento em que eles vão atacar uma fábrica."
         },
         new Entry
         {
-            Id = "engrenagens", Title = "Engrenagens", Era = FirstEra, Objects = new string[0],
+            Id = "engrenagens", Title = "Engrenagens", Era = FirstEra,
+            // Ato 1: duas engrenagens, cada uma no seu totem (viram duas peças com a mesma descrição).
+            Objects = new[] { "PRIMEIRA_PARTE_AAAAAA:Primeiro_atooooooo:Solid_Gear_*" },
             Text = "As engrenagens existem há muito tempo, mas foi na primeira era da Revolução Industrial que passaram a " +
                    "ser produzidas em ferro fundido. Dois nomes se destacam pela forma como as usaram: James Watt, que usou " +
                    "engrenagens em suas máquinas a vapor, como o sistema “sol e planeta”, para converter o " +

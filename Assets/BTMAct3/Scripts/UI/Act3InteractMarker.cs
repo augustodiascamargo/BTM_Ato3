@@ -58,6 +58,9 @@ public sealed class Act3InteractMarker : MonoBehaviour
         m.fill = hold;
     }
 
+    /// <summary>Tecla do selo à mostra no último quadro (null sem selo). Usado pelos validadores.</summary>
+    public static string ShownKey { get; private set; }
+
     static GameObject cachedPlayer;
     static GameObject PlayerObject()
     {
@@ -129,6 +132,7 @@ public sealed class Act3InteractMarker : MonoBehaviour
     {
         Camera cam = Camera.main;
         bool show = hasRequest && cam != null;
+        ShownKey = show ? keyText : null;
         if (show)
         {
             if (group.alpha <= 0.01f)

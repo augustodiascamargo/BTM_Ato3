@@ -9,6 +9,21 @@ EditorBuildSettings:
     path: Assets/Scenes/MenuInicial.unity
     guid: dce6b5439f6f4894ea9675857f4d5655
   - enabled: 1
+    path: Assets/Scenes/A1_Sonho_Ethan.unity
+    guid: 0fda92f97f5944588718e1f44ee7a0f9
+  - enabled: 1
+    path: Assets/Scenes/A1_Museu_Turno.unity
+    guid: 9382ca0ce98a476bb1b1b35e93b0e46a
+  - enabled: 1
+    path: Assets/Scenes/A1_Museu_Infiltracao.unity
+    guid: d6d7b5f03dd045149af01de42593d65c
+  - enabled: 1
+    path: Assets/Scenes/A1_Fabrica_Turno.unity
+    guid: 425c10f82d8c419680fce9c14095e148
+  - enabled: 1
+    path: Assets/Scenes/A1_Museu_Desfecho.unity
+    guid: e05a4f86af2046eb96fc23f3165313e6
+  - enabled: 1
     path: Assets/BTMAct2/Scenes/Primeira Parte.unity
     guid: 1e750569f8a2fa24c96adf103b1210c5
   - enabled: 1

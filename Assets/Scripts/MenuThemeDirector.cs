@@ -19,7 +19,8 @@ public static class MenuThemeDirector
     private static TMP_FontAsset bodyFont;
     private static Sprite backgroundSprite;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    // Jogo completo: o menu é montado pelo A1MenuThemeDirector (menu do Ato 1, com Novo jogo/Continuar).
+    // Este fica só como referência; não se registra mais.
     private static void RegisterSceneListener()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;

@@ -580,7 +580,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 790251290}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c82a14be01874f4996a27d3d97556be, type: 3}
+  m_Script: {fileID: 11500000, guid: 3a2368ca30534af6a8e19fda5f6bd69e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotaoHover
   texto: {fileID: 2025638718}
@@ -631,7 +631,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 790251296}
-        m_TargetAssemblyTypeName: BotaoSair, Assembly-CSharp
+        m_TargetAssemblyTypeName: A1BotaoSair, Assembly-CSharp
         m_MethodName: Sair
         m_Mode: 1
         m_Arguments:
@@ -689,7 +689,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 790251290}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 57d9b033f3a6c9a40b645b5ab3ba95b6, type: 3}
+  m_Script: {fileID: 11500000, guid: 48686cf5ddd94a618a8eda0f20da56ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotaoSair
 --- !u!1 &819127058
@@ -915,7 +915,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 956096974}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c82a14be01874f4996a27d3d97556be, type: 3}
+  m_Script: {fileID: 11500000, guid: 3a2368ca30534af6a8e19fda5f6bd69e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotaoHover
   texto: {fileID: 199425754}
@@ -1903,7 +1903,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2101449387}
-        m_TargetAssemblyTypeName: BotaoJogar, Assembly-CSharp
+        m_TargetAssemblyTypeName: A1BotaoJogar, Assembly-CSharp
         m_MethodName: Jogar
         m_Mode: 1
         m_Arguments:
@@ -1961,7 +1961,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2101449381}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c82a14be01874f4996a27d3d97556be, type: 3}
+  m_Script: {fileID: 11500000, guid: 3a2368ca30534af6a8e19fda5f6bd69e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotaoHover
   texto: {fileID: 1490770366}
@@ -1976,7 +1976,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2101449381}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bfcf1b73680117b408dd9f406e5ab9a1, type: 3}
+  m_Script: {fileID: 11500000, guid: 42ae4c5a04864484b70544cd726f68f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotaoJogar
 --- !u!1660057539 &9223372036854775807
