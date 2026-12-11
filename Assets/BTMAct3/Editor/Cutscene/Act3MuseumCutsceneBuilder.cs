@@ -10,7 +10,8 @@ using UnityEngine.Timeline;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Cutscene 3D do museu (fim do Ato 3) no mapa "Segundo Ato final" do time:
+/// Cutscene 3D do museu (fim do Ato 3) no mapa atual do museu do time ("Segundo Ato Reformulado", o mesmo da
+/// Primeira Parte do Ato 2, com as mesmas coordenadas do antigo "Segundo Ato final"):
 /// 1. Despertar (Ethan levanta perto do espelho partido e o pega) → 2. os 3 guardas chegam →
 /// 3. levado para os fundos → 4. interrogatório: a Guarda 1 confere o catálogo ( insertos do espelho e colar) →
 /// 5. liberado → 6. dias depois, no canto da biblioteca, lê o diário de Elisa → reflexo na vitrine.
@@ -22,6 +23,8 @@ public static class Act3MuseumCutsceneBuilder
     const string ScenePath = "Assets/BTMAct3/Scenes/Act3_Museu_Cutscene.unity";
     const string TimelinePath = "Assets/BTMAct3/Cutscenes/Museu_Cutscene.playable";
     const string PropMaterials = "Assets/BTMAct3/Materials/Cutscene";
+    /// <summary>Mapa do museu: o mesmo FBX (e materiais) que o Ato 2 usa, para o jogo não mostrar dois museus diferentes.</summary>
+    public const string MapPath = "Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Models/SegundoAtoReformulado.fbx";
     const float Floor = -0.5f;
 
     // ------------------------------------------------------------------ pontos do mapa
@@ -39,8 +42,8 @@ public static class Act3MuseumCutsceneBuilder
             throw new Exception("Saia do Play Mode antes.");
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(Act3MuseumMap.ModelPath) == null)
-            throw new Exception("Falta o mapa: rode 'Beyond The Mirror/Ato 3/7. Importar mapa do museu'.");
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(MapPath) == null)
+            throw new Exception("Falta o mapa do museu do Ato 2: " + MapPath);
         if (!AssetDatabase.IsValidFolder(PropMaterials))
             AssetDatabase.CreateFolder("Assets/BTMAct3/Materials", "Cutscene");
         if (!AssetDatabase.IsValidFolder("Assets/BTMAct3/Cutscenes"))
@@ -50,8 +53,9 @@ public static class Act3MuseumCutsceneBuilder
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         // ---------------------------------------------------------- cenário e luz
-        GameObject map = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Act3MuseumMap.ModelPath));
-        map.name = "Museu (Segundo Ato final)";
+        GameObject map = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MapPath));
+        map.name = "Museu (Segundo Ato Reformulado)";
+        CopyAct2Materials(map);
         Transform mirror = FindDeep(map.transform, "Vishhhh:Espelho");
         BuildLights();
         Transform props = new GameObject("Objetos_Cutscene").transform;
@@ -710,6 +714,39 @@ public static class Act3MuseumCutsceneBuilder
         Bounds b = rs.Length > 0 ? rs[0].bounds : new Bounds(go.transform.position, Vector3.zero);
         foreach (Renderer r in rs) b.Encapsulate(r.bounds);
         return b;
+    }
+
+    const string Act2Scene = "Assets/BTMAct2/Scenes/Primeira Parte.unity";
+    const string Act2MapName = "Museu_Ato2Novo1";
+
+    /// <summary>
+    /// Os materiais do museu do Ato 2 são trocados objeto por objeto na cena da Primeira Parte (não no FBX).
+    /// Copia os mesmos materiais (pelo caminho de cada peça no mapa) para o museu da cutscene ficar idêntico.
+    /// </summary>
+    static void CopyAct2Materials(GameObject map)
+    {
+        var scene = EditorSceneManager.OpenScene(Act2Scene, OpenSceneMode.Additive);
+        var byPath = new Dictionary<string, Material[]>();
+        try
+        {
+            GameObject source = scene.GetRootGameObjects().FirstOrDefault(g => g.name == Act2MapName);
+            if (source == null) { Debug.LogWarning("Mapa " + Act2MapName + " não encontrado em " + Act2Scene); return; }
+            foreach (Renderer r in source.GetComponentsInChildren<Renderer>(true))
+                byPath[RelativePath(source.transform, r.transform)] = r.sharedMaterials;
+        }
+        finally { EditorSceneManager.CloseScene(scene, true); }
+        int copied = 0;
+        foreach (Renderer r in map.GetComponentsInChildren<Renderer>(true))
+            if (byPath.TryGetValue(RelativePath(map.transform, r.transform), out Material[] mats) && mats.Length == r.sharedMaterials.Length)
+            { r.sharedMaterials = mats; copied++; }
+        Debug.Log("Cutscene do museu: materiais do Ato 2 copiados para " + copied + " peças.");
+    }
+
+    static string RelativePath(Transform root, Transform t)
+    {
+        string path = t.name;
+        for (Transform p = t.parent; p != null && p != root; p = p.parent) path = p.name + "/" + path;
+        return path;
     }
 
     static Transform FindDeep(Transform root, string name)

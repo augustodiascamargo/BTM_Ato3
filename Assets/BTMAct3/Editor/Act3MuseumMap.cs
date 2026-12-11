@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Mapa do museu da cutscene final: "Segundo Ato final.fbx" do time, em Assets/BTMAct3/Modelos/Museu/.
+/// Mapa antigo do museu ("Segundo Ato final.fbx"). A cutscene usa hoje o museu do Ato 2 (Act3MuseumCutsceneBuilder.MapPath).
 /// O FBX traz 54 imagens embutidas, mas a Unity importava os 85 materiais sem textura (o "museu cinza").
 /// Aqui as texturas são extraídas e cada material vira um URP Lit ligado por remap, com a textura que o
 /// próprio FBX indica (lida pelo Act3CharacterMaterialProbe). Vidros e vitrines ficam transparentes.
