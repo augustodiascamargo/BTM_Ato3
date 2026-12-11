@@ -87,9 +87,9 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         }
         resumeAtGuardArea = false;
         BuildHud();
-        CreateWorker(0, "Trabalhador — sala das máquinas", WorkerSpots[0], 200f, npcController);
+        CreateWorker(0, "Trabalhadora — sala das máquinas", WorkerSpots[0], 200f, npcController);
         CreateWorker(1, "Trabalhadora — sala das linhas", WorkerSpots[1], 270f, npcController);
-        CreateWorker(2, "Trabalhador — outras fábricas", WorkerSpots[2], 180f, npcController);
+        CreateWorker(2, "Trabalhadora — outras fábricas", WorkerSpots[2], 180f, npcController);
         CreateGuard(npcController);
         Act2DistractionProps.Create(transform, new Vector3(-53.9f, 0.25f, -1.0f), null);
         Act2DistractionProps.Create(transform, new Vector3(-35.6f, 0.25f, -3.0f), null);
@@ -138,7 +138,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         conversation = true;
         var direction = player.transform.position - recipient.transform.position; direction.y = 0;
         if (direction.sqrMagnitude > 0.01f) recipient.transform.rotation = Quaternion.LookRotation(direction);
-        string[] titles = { "ELISA", recipient.Id == 1 ? "TRABALHADORA" : "TRABALHADOR", "ELISA" };
+        string[] titles = { "ELISA", "TRABALHADORA", "ELISA" };
         // Falas dramatizam apenas intenções já presentes no roteiro, sem definir o plano do ataque.
         string[][] exchanges = {
             new[] { "Escrevi esta carta para quem quer mudar as coisas. Precisamos nos unir.",

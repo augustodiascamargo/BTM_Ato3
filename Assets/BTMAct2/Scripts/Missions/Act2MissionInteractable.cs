@@ -23,6 +23,7 @@ public sealed class Act2MissionInteractable : MonoBehaviour
     private Material markerMaterial;
     private Vector3 markerBasePosition;
     private Camera view;
+    private PlayerController player;
     private Renderer markerAnchor;
     public void AnchorMarkerTo(Renderer exhibit) => markerAnchor = exhibit;
     private void Start()
@@ -59,6 +60,16 @@ public sealed class Act2MissionInteractable : MonoBehaviour
     {
         if (marker == null) return;
         bool visible = CanInteractNow;
+        // De perto o aviso "E" já aparece; o losango sumindo evita tampar o personagem (ex.: posto do Ethan no início).
+        if (visible)
+        {
+            if (player == null) player = FindAnyObjectByType<PlayerController>();
+            if (player != null)
+            {
+                Vector3 d = player.transform.position - transform.position; d.y = 0f;
+                if (d.sqrMagnitude < 1.6f * 1.6f) visible = false;
+            }
+        }
         marker.SetActive(visible);
         if (visible)
         {

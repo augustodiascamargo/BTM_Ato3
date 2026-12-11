@@ -60,7 +60,36 @@ public sealed class Act2TeamCharacters : MonoBehaviour
             string model = Pick(animator, out float ratio);
             if (model != null) Swap(animator, model, ratio);
         }
-        if (!factory) ReplaceCleaner();
+        if (!factory) { ReplaceCleaner(); SwapEthan(); }
+    }
+
+    /// <summary>
+    /// O Ethan do museu usava um rig antigo (ossos desproporcionais, corpo sumindo). Entra o modelo atual do time,
+    /// com a altura média dos guardas da cena e os pés na base da cápsula do jogador.
+    /// </summary>
+    void SwapEthan()
+    {
+        PlayerController player = FindAnyObjectByType<PlayerController>();
+        if (player == null) return;
+        Animator animator = player.GetComponent<Animator>();
+        if (animator == null || !animator.isHuman || TeamModelSwap.IsSwapped(animator)) return;
+        GameObject prefab = TeamCharacterLibrary.Get("Ethan");
+        if (prefab == null) return;
+        float total = 0f; int count = 0;
+        foreach (MuseumGuard guard in FindObjectsByType<MuseumGuard>(FindObjectsInactive.Exclude))
+        {
+            Animator body = guard.GetComponentInChildren<Animator>();
+            if (body == null) continue;
+            Transform model = body.transform.Find(TeamModelSwap.SwappedName);
+            Animator measured = model != null ? model.GetComponent<Animator>() : body;
+            if (TeamModelSwap.FeetAndHead(measured, out float f, out float h) && h - f > 0.5f) { total += h - f; count++; }
+        }
+        float height = count > 0 ? total / count * 1.03f : 1.36f;
+        CharacterController cc = player.GetComponent<CharacterController>();
+        float foot = cc != null ? cc.bounds.min.y : player.transform.position.y;
+        GameObject swapped = TeamModelSwap.Apply(animator, prefab, 1f, height, foot);
+        if (swapped == null) return;
+        foreach (Renderer r in swapped.GetComponentsInChildren<Renderer>()) r.SetPropertyBlock(null);
     }
 
     string Pick(Animator animator, out float ratio)
@@ -73,7 +102,9 @@ public sealed class Act2TeamCharacters : MonoBehaviour
             if (player) { ratio = 0.92f; return "Elisa"; }
             if (guard) return FactoryGuards[factoryGuardIndex++ % FactoryGuards.Length];
             ratio = 0.94f;
-            return "TrabalhadoraFabrica";
+            // Tecelagem (modelo do time de 03/12) na sala das linhas e no portão; a trabalhadora da
+            // metalurgia (npc-fabrica) na sala das máquinas, para as três não ficarem iguais.
+            return animator.name.Contains("máquinas") ? "TrabalhadoraFabrica" : "TrabalhadoraTextil";
         }
         if (guard) return MuseumGuards[museumGuardIndex++ % MuseumGuards.Length];
         return null; // o Ethan do museu já é o modelo do time (Act2EthanPlayerVisual)
@@ -107,7 +138,13 @@ public sealed class Act2TeamCharacters : MonoBehaviour
         Bounds b = TeamModelSwap.VisualBounds(model.transform);
         if (b.size.y > 0.05f) model.transform.localScale *= 1.62f / b.size.y; // altura de uma pessoa no museu
         animator.Update(0f);
-        b = TeamModelSwap.VisualBounds(model.transform);
-        model.transform.position += Vector3.up * (cleaner.transform.position.y - b.min.y);
+        // Pés no chão pelo osso do pé (a caixa da malha ainda está velha logo depois de escalar e afundava 40 cm).
+        float ground = cleaner.transform.position.y;
+        Vector3 from = cleaner.transform.position + Vector3.up * 1.5f;
+        foreach (RaycastHit hit in Physics.RaycastAll(from, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+            if (!hit.collider.transform.IsChildOf(cleaner.transform) && (ground == cleaner.transform.position.y || hit.point.y > ground))
+                ground = hit.point.y;
+        if (TeamModelSwap.FeetAndHead(animator, out float foot, out _))
+            model.transform.position += Vector3.up * (ground + 0.08f - foot); // tornozelo ~8 cm acima do chão
     }
 }

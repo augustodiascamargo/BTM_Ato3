@@ -53,6 +53,7 @@ public static class Act3CharacterImporter
         new Spec { Name = "GuardaFabrica2", Female = false, Role = "Guarda da metalurgia 2" },
         new Spec { Name = "GuardaFabrica3", Female = false, Role = "Guarda da metalurgia 3" },
         new Spec { Name = "TrabalhadoraFabrica", Female = true, Role = "Trabalhadora da metalurgia (escolta)" },
+        new Spec { Name = "TrabalhadoraTextil", Female = true, Role = "Trabalhadora da tecelagem (npc da fabrica textil de 03/12; Ato 2)" },
     };
 
     public static string ModelPath(string name) => ModelRoot + "/" + name + "/" + name + ".fbx";

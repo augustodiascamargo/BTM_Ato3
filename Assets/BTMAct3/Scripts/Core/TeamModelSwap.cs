@@ -22,10 +22,13 @@ public static class TeamModelSwap
         return parent != null && parent.runtimeAnimatorController != null ? parent : animator;
     }
 
-    public static GameObject Apply(Animator driver, GameObject prefab, float heightRatio = 1f)
+    /// <param name="targetHeight">Se maior que zero, altura pé→cabeça (ossos) desejada, em vez da do boneco.</param>
+    /// <param name="targetFoot">Com targetHeight: altura do chão (y) para os pés.</param>
+    public static GameObject Apply(Animator driver, GameObject prefab, float heightRatio = 1f, float targetHeight = 0f, float targetFoot = 0f)
     {
         if (driver == null || prefab == null || IsSwapped(driver)) return null;
-        if (!FeetAndHead(driver, out float oldFoot, out float oldHead) || oldHead - oldFoot < 0.05f) return null;
+        float oldFoot = targetFoot, oldHead = targetFoot + targetHeight;
+        if (targetHeight <= 0f && (!FeetAndHead(driver, out oldFoot, out oldHead) || oldHead - oldFoot < 0.05f)) return null;
 
         // Some o boneco (as malhas), o esqueleto dele continua animando por baixo.
         foreach (SkinnedMeshRenderer r in driver.GetComponentsInChildren<SkinnedMeshRenderer>(true))

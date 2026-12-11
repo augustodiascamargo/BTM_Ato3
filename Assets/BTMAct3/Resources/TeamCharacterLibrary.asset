@@ -33,3 +33,5 @@ MonoBehaviour:
     prefab: {fileID: 6867189513535149861, guid: 78fbefb76973691478b8f3a06c222b12, type: 3}
   - name: TrabalhadoraFabrica
     prefab: {fileID: 252913190002154407, guid: 335a142051203ad4b8d85ef8e4d75c71, type: 3}
+  - name: TrabalhadoraTextil
+    prefab: {fileID: 7049313911005101604, guid: 89ce01f1fc47fe342874a16632efbf42, type: 3}

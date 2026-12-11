@@ -46722,7 +46722,7 @@ MonoBehaviour:
   sprintSpeed: 6
   gravity: -9.81
   turnSpeed: 720
-  faceCameraDirection: 1
+  faceCameraDirection: 0
   combatEnabled: 1
   attackDamage: 35
   attackCooldown: 0.65

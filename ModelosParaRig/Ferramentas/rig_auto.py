@@ -26,6 +26,20 @@ for o in meshes:
 for o in list(bpy.context.scene.objects):
     if o.type != 'MESH':
         bpy.data.objects.remove(o, do_unlink=True)
+# Malhas perdidas longe do corpo (sobras do Maya) estragariam a escala: ficam fora.
+def _center_size(o):
+    pts = [o.matrix_world @ v.co for v in o.data.vertices]
+    if not pts: return None, 0.0
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    return (lo + hi) / 2, (hi - lo).length
+_main = max(meshes, key=lambda o: len(o.data.vertices))
+_mc, _ms = _center_size(_main)
+for o in list(meshes):
+    _c, _ = _center_size(o)
+    if _c is None or (_c - _mc).length > max(_ms, 1e-6) * 3:
+        print("DESCARTADA (longe do corpo)", o.name)
+        meshes.remove(o); bpy.data.objects.remove(o, do_unlink=True)
 bpy.ops.object.select_all(action='DESELECT')
 for o in meshes: o.select_set(True)
 bpy.context.view_layer.objects.active = meshes[0]
