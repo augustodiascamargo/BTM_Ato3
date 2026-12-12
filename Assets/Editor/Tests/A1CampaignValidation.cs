@@ -287,11 +287,29 @@ public class A1CampaignValidationRunner : MonoBehaviour
             "New game resets completion and starts at dream");
         SceneManager.LoadScene("A1_Sonho_Ethan");
         // As páginas do sonho contam no máximo 0,075 s por quadro: com o Editor lento o espelho demora mais.
-        float mirrorDeadline = Time.realtimeSinceStartup + 75f;
+        // Depois de 12 s o validador passa as páginas (como o Espaço do jogador) até chegar ao espelho.
+        float dreamStart = Time.realtimeSinceStartup;
+        float mirrorDeadline = dreamStart + 60f, nextAdvance = dreamStart + 12f;
         while (GameObject.Find("Espelho_na_Mao") == null && Time.realtimeSinceStartup < mirrorDeadline)
+        {
+            if (Time.realtimeSinceStartup >= nextAdvance)
+            {
+                FindAnyObjectByType<OpeningDreamCutscene>()?.Advance();
+                nextAdvance = Time.realtimeSinceStartup + .6f;
+            }
             yield return null;
-        A1CampaignValidation.Check(GameObject.Find("Reflexo_Elisa")?.GetComponent<UnityEngine.UI.Image>().sprite?.name == "MirrorElisa",
-            "Dream uses the official mirror and Elisa reflection");
+        }
+        var dreamMirror = GameObject.Find("Espelho_na_Mao");
+        var reflection = dreamMirror != null ? dreamMirror.transform.Find("Reflexo_Elisa") : null;
+        var reflectionImage = reflection != null ? reflection.GetComponent<UnityEngine.UI.Image>() : null;
+        string reflectionSprite = reflectionImage != null && reflectionImage.sprite != null ? reflectionImage.sprite.name : "nenhum";
+        A1CampaignValidation.Check(reflectionSprite == "MirrorElisa",
+            "Dream uses the official mirror and Elisa reflection" + (reflectionSprite == "MirrorElisa" ? "" :
+                " [cena " + SceneManager.GetActiveScene().name +
+                ", cutscene " + (FindAnyObjectByType<OpeningDreamCutscene>() != null) +
+                ", transição " + (FindAnyObjectByType<A1SceneTransitionController>() != null) +
+                ", espelho " + (dreamMirror != null) + ", reflexo " + (reflection != null) + ", sprite " + reflectionSprite +
+                ", " + (Time.realtimeSinceStartup - dreamStart).ToString("0.0") + " s]"));
         yield return Capture("01_Sonho.png");
         yield return new WaitForSecondsRealtime(.3f);
         FindAnyObjectByType<OpeningDreamCutscene>().Skip();
