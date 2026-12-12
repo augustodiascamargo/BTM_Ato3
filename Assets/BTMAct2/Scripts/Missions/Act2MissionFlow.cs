@@ -527,8 +527,9 @@ public sealed class Act2MissionFlow : MonoBehaviour
         RectTransform cardRect = card.GetComponent<RectTransform>();
         cardRect.anchorMin = cardRect.anchorMax = new Vector2(1f, 1f);
         cardRect.pivot = new Vector2(1f, 1f);
-        cardRect.anchoredPosition = new Vector2(-24f, -250f);
-        cardRect.sizeDelta = new Vector2(640f, 210f);
+        // Margem maior da borda direita: o cartão aparecia cortado em algumas proporções de tela.
+        cardRect.anchoredPosition = new Vector2(-40f, -250f);
+        cardRect.sizeDelta = new Vector2(600f, 210f);
         Image cardImage = card.GetComponent<Image>();
         cardImage.raycastTarget = false;
         float pad = 22f;
@@ -568,6 +569,7 @@ public sealed class Act2MissionFlow : MonoBehaviour
         objectiveText.enableAutoSizing = true;
         objectiveText.fontSizeMin = 18f;
         objectiveText.fontSizeMax = 28f;
+        objectiveText.overflowMode = TextOverflowModes.Ellipsis;
         objectiveText.outlineWidth = 0.18f;
         objectiveText.alignment = TextAlignmentOptions.MidlineLeft;
 

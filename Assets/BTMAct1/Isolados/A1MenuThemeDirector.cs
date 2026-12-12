@@ -58,18 +58,19 @@ public static class A1MenuThemeDirector
         menuFont = A1ProjectFonts.Title;
         RectTransform viewport = CreateRect(ArtworkName, canvas, Vector2.zero, Vector2.zero);
         Stretch(viewport);
-        // Exposed only beyond the photograph on very wide displays.
+        // Fundo noturno da cidade cobrindo a tela inteira (antes era um papel bege com molduras).
         Image matte = viewport.gameObject.AddComponent<Image>();
-        matte.color = new Color(0.19f, 0.16f, 0.10f);
+        matte.color = new Color(0.035f, 0.035f, 0.045f);
         matte.raycastTarget = false;
         viewport.gameObject.AddComponent<RectMask2D>();
+        BuildCityBackdrop(viewport);
         RectTransform artwork = CreateRect("Composicao", viewport, Vector2.zero, new Vector2(2020f, 1238f));
         artwork.anchorMin = artwork.anchorMax = new Vector2(0.5f, 1f);
         artwork.pivot = new Vector2(0.5f, 1f);
         artwork.gameObject.AddComponent<MirrorMenuLayout>().Refresh();
         BuildBackdrop(artwork);
-        // Measured from the supplied 2020 x 1238 image: glass centre (1000, 540).
-        RectTransform glass = CreateRect("InterfaceEspelho", artwork, new Vector2(-10f, 79f), new Vector2(400f, 700f));
+        // O vidro do espelho ornamentado (HUD/Indicador_Espelho) fica no centro da composição.
+        RectTransform glass = CreateRect("InterfaceEspelho", artwork, Vector2.zero, new Vector2(400f, 700f));
         A1BotaoJogar actions = new GameObject("AcoesMenu").AddComponent<A1BotaoJogar>();
         actions.transform.SetParent(glass, false);
         BuildMainPanel(glass, actions);
@@ -90,14 +91,70 @@ public static class A1MenuThemeDirector
             ApplySavedDisplaySettings();
     }
 
+    // Medidas do vidro em HUD/Indicador_Espelho (1366 × 1488): centro (698, 760), raios 338 × 444 px.
+    private static readonly Vector2 MirrorSize = new Vector2(1248f, 1359f);
+    private static readonly Vector2 GlassOffsetInMirror = new Vector2(0.011f, -0.011f);
+    private static readonly Vector2 GlassRadius = new Vector2(309f, 405f);
+    private static Sprite glassShadeSprite;
+
+    private static void BuildCityBackdrop(RectTransform viewport)
+    {
+        Texture2D city = Resources.Load<Texture2D>("MenuTitleBackdrop");
+        if (city == null) return;
+        if (backgroundSprite == null)
+            backgroundSprite = Sprite.Create(city, new Rect(0, 0, city.width, city.height), new Vector2(0.5f, 0.5f));
+        Image photo = CreateImage("Cidade", viewport, new Color(0.62f, 0.6f, 0.62f), Vector2.zero, Vector2.zero);
+        photo.sprite = backgroundSprite;
+        Stretch(photo.rectTransform);
+        AspectRatioFitter fitter = photo.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fitter.aspectRatio = (float)city.width / city.height;
+        // Escurece as bordas para o espelho ser o centro da tela.
+        Image vignette = CreateImage("Vinheta", viewport, new Color(0f, 0f, 0f, 0.78f), Vector2.zero, Vector2.zero);
+        vignette.sprite = SoftEllipse(true);
+        Stretch(vignette.rectTransform);
+    }
+
     private static void BuildBackdrop(Transform parent)
     {
-        Image background = CreateImage("Fotografia", parent, Color.white, Vector2.zero, new Vector2(2020f, 1238f));
-        Texture2D artwork = Resources.Load<Texture2D>("MenuFrameBackdrop");
-        if (backgroundSprite == null && artwork != null)
-            backgroundSprite = Sprite.Create(artwork, new Rect(0, 0, artwork.width, artwork.height), new Vector2(0.5f, 0.5f));
-        background.sprite = backgroundSprite;
-        background.preserveAspect = true;
+        Sprite mirrorSprite = Resources.Load<Sprite>("HUD/Indicador_Espelho");
+        if (mirrorSprite == null) return;
+        Vector2 offset = new Vector2(-GlassOffsetInMirror.x * MirrorSize.x, -GlassOffsetInMirror.y * MirrorSize.y);
+        Image shadow = CreateImage("SombraEspelho", parent, new Color(0f, 0f, 0f, 0.55f), offset + new Vector2(14f, -18f), MirrorSize * 1.02f);
+        shadow.sprite = mirrorSprite;
+        Image mirror = CreateImage("Espelho", parent, Color.white, offset, MirrorSize);
+        mirror.sprite = mirrorSprite;
+        // Vidro escurecido: o texto marfim fica legível e o espelho parece refletir a noite.
+        Image shade = CreateImage("VidroEscuro", parent, new Color(0.02f, 0.03f, 0.04f, 0.72f), Vector2.zero, GlassRadius * 2f - new Vector2(6f, 6f));
+        shade.sprite = SoftEllipse(false);
+    }
+
+    /// <summary>Elipse suave gerada em código: cheia no centro (vidro) ou vazia no centro (vinheta).</summary>
+    private static Sprite SoftEllipse(bool inverted)
+    {
+        if (!inverted && glassShadeSprite != null) return glassShadeSprite;
+        const int size = 128;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.DontSave
+        };
+        Color32[] pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float alpha = inverted
+                    ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1.35f, d))
+                    : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, d)) * 0.75f - (d > 1f ? 1f : 0f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
+            }
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        if (!inverted) glassShadeSprite = sprite;
+        return sprite;
     }
 
     private static void BuildMainPanel(Transform root, A1BotaoJogar actions)
@@ -164,7 +221,15 @@ public static class A1MenuThemeDirector
         CreateText("ResolucaoRotulo", panel, "Resolução", new Vector2(0, -135), new Vector2(320, 40), 28);
         Button resolution = CreateButton(panel, "Resolucao", Screen.width + " × " + Screen.height, -179f, actions.CycleResolution, 300, 30);
         actions.SetResolutionLabel(resolution.GetComponentInChildren<TMP_Text>());
-        CreateButton(panel, "VoltarMenu", "Voltar", -275f, actions.FecharConfiguracoes, 210, 32);
+        // Qualidade gráfica (BTMGraphicsQuality): Baixa para computadores mais fracos.
+        TMP_Text qualityLabel = null;
+        Button quality = CreateButton(panel, "QualidadeGrafica", "Gráficos: " + BTMGraphicsQuality.LevelName, -232f, () =>
+        {
+            BTMGraphicsQuality.Cycle();
+            if (qualityLabel != null) qualityLabel.text = "Gráficos: " + BTMGraphicsQuality.LevelName;
+        }, 300, 30);
+        qualityLabel = quality.GetComponentInChildren<TMP_Text>();
+        CreateButton(panel, "VoltarMenu", "Voltar", -292f, actions.FecharConfiguracoes, 210, 32);
         panel.gameObject.SetActive(false);
     }
 

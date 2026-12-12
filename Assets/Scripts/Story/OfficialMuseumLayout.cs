@@ -121,6 +121,7 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
 #endif
             instance.name = "Arquitetura_Museu_Presente";
             var layout = instance.GetComponent<OfficialMuseumLayout>();
+            layout.EnlargeSecurityRoom();
             A1MuseumServiceRooms.Build(layout);
             return layout;
         }
@@ -139,6 +140,7 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         root.PrepareGeometry(model, combined != null);
         root.BuildServiceRooms(combined != null);
         if (root.SecurityDoor != null) root.AddSecurityRoom();
+        root.EnlargeSecurityRoom();
         A1MuseumServiceRooms.Build(root);
         return root;
     }
@@ -163,6 +165,96 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
             if (box != null) box.position += Vector3.forward;
         }
         SecurityDoor.gameObject.SetActive(false);
+    }
+
+    // A sala de segurança recebida tem 3,5 m × 3,5 m e ficava apertada. Ela é ampliada em
+    // largura e profundidade (a porta continua no mesmo lugar) se o espaço atrás da parede estiver livre.
+    static readonly float[] SecurityRoomScales = { 1.6f, 1.45f, 1.3f, 1.15f };
+    const string EnlargedFurnitureName = "Moveis_Sala_Ampliada";
+
+    public void EnlargeSecurityRoom()
+    {
+        var room = SecurityRoom;
+        var model = room != null ? room.Find("Modelo_Recebido") : null;
+        if (model == null || room.Find(EnlargedFurnitureName) != null) return;
+
+        // A porta do corredor (A1MuseumServiceRooms, centro x = 2,72) fica fora do eixo da sala:
+        // a ampliação é feita em torno dela para o vão da sala continuar alinhado com a porta.
+        float doorX = room.InverseTransformPoint(transform.TransformPoint(new Vector3(2.72f, 0f, SecurityRoomEntrance.z))).x;
+
+        Physics.SyncTransforms();
+        float scale = 1f;
+        foreach (float candidate in SecurityRoomScales)
+            if (SecurityRoomSpaceIsFree(room, candidate, doorX)) { scale = candidate; break; }
+        if (scale <= 1f) return;
+
+        const float half = SecurityRoomSide * .5f;
+        float leftShift = (scale - 1f) * (-half - doorX), rightShift = (scale - 1f) * (half - doorX);
+        var shell = new HashSet<string> { "Floor", "Walls", "Ceiling", "Entrada_Referencia", "Fundo_Referencia" };
+        var furniture = new GameObject(EnlargedFurnitureName).transform;
+        furniture.SetParent(room, false);
+        var pieces = new List<Transform>();
+        var targets = new List<Vector3>();
+        Vector3 monitorShift = Vector3.zero;
+        foreach (Transform child in model)
+        {
+            if (shell.Contains(child.name)) continue;
+            Vector3 world = PieceCenter(child);
+            Vector3 center = room.InverseTransformPoint(world);
+            // Peças encostadas numa parede continuam encostadas nela; as do meio acompanham a proporção.
+            float x = center.x < -.55f ? center.x + leftShift : center.x > .55f ? center.x + rightShift
+                : doorX + (center.x - doorX) * scale;
+            float z = center.z > 2.1f ? center.z + (scale - 1f) * SecurityRoomSide : center.z < 1f ? center.z : center.z * scale;
+            Vector3 target = room.TransformPoint(new Vector3(x, center.y, z));
+            pieces.Add(child);
+            targets.Add(target);
+            if (child.name == "Monitor") monitorShift = target - world;
+        }
+
+        var console = room.Find("Acionar_Console");
+        Vector3 consoleTarget = console != null ? console.position + monitorShift : Vector3.zero;
+
+        // Os móveis ficam num filho com escala inversa: a casca cresce, os móveis mantêm o tamanho real.
+        for (int i = 0; i < pieces.Count; i++)
+            pieces[i].SetParent(furniture, true);
+        room.localPosition -= room.localRotation * new Vector3((scale - 1f) * doorX, 0f, 0f);
+        room.localScale = new Vector3(scale, 1f, scale);
+        furniture.localScale = new Vector3(1f / scale, 1f, 1f / scale);
+        for (int i = 0; i < pieces.Count; i++)
+            pieces[i].position += targets[i] - PieceCenter(pieces[i]);
+
+        if (console != null) console.position = consoleTarget;
+        var roomLight = room.Find("Luz_Sala_Seguranca");
+        if (roomLight != null && roomLight.TryGetComponent<Light>(out var light))
+        {
+            light.range *= scale;
+            light.intensity *= Mathf.Lerp(1f, scale, .5f);
+        }
+        Physics.SyncTransforms();
+    }
+
+    static Vector3 PieceCenter(Transform piece)
+    {
+        var renderers = piece.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return piece.position;
+        var bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+        return bounds.center;
+    }
+
+    static bool SecurityRoomSpaceIsFree(Transform room, float scale, float doorX)
+    {
+        // Só o espaço novo atrás da parede do corredor; ignora a própria sala, o piso e o teto.
+        float zMin = .45f, zMax = SecurityRoomSide * scale + .08f;
+        var halfExtents = new Vector3(SecurityRoomSide * .5f * scale + .06f, 1.05f, (zMax - zMin) * .5f);
+        Vector3 center = room.TransformPoint(new Vector3(doorX * (1f - scale), 1.35f, (zMin + zMax) * .5f));
+        foreach (var hit in Physics.OverlapBox(center, halfExtents, room.rotation, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.transform.IsChildOf(room)) continue;
+            if (hit.GetComponentInParent<CharacterController>() != null || hit.attachedRigidbody != null) continue;
+            return false;
+        }
+        return true;
     }
 
     void PrepareGeometry(GameObject model, bool combined)

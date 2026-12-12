@@ -125,6 +125,9 @@ public static class Act2FinalMuseumGameplay
         InstallCaptions(root);
         BindExhibitMarkers(root);
         PlacePlayerAtCorridor3();
+        // Mesma atmosfera do museu do Ato 1 (tonemapping, cor, névoa e luz ambiente): os dois atos
+        // se passam no mesmo museu e antes pareciam jogos diferentes.
+        SceneVisualPolish.ApplyInterior(root.gameObject, museum: true);
     }
 
     private static Act2MissionInteractable AddMissionNode(Transform parent, string name, Vector3 position,

@@ -34,6 +34,12 @@ public sealed class EscortWorker : MonoBehaviour
         BuildMarker();
     }
 
+    void Start()
+    {
+        // As trabalhadoras ficavam com a saia atravessando os barris perto de onde nascem.
+        BTMNpcClearance.PushOutOfProps(transform);
+    }
+
     public void Activate(Vector3 exit, Vector3 beyond, float radius)
     {
         active = true;

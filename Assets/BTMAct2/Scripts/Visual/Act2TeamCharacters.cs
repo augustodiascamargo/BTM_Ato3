@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.AI;
 
 /// <summary>
 /// Jogo completo: no Ato 2 os guardas, a faxineira, os trabalhadores e a Elisa eram bonecos de teste
@@ -59,6 +60,10 @@ public sealed class Act2TeamCharacters : MonoBehaviour
             if (TeamModelSwap.IsSwapped(animator) || !TeamModelSwap.HasDummyModel(animator)) continue;
             string model = Pick(animator, out float ratio);
             if (model != null) Swap(animator, model, ratio);
+            // Trabalhadoras paradas da fábrica: longe de barris e caixotes (a saia atravessava os objetos).
+            if (factory && model != null && model.StartsWith("Trabalhadora"))
+                BTMNpcClearance.PushOutOfProps(animator.GetComponentInParent<NavMeshAgent>() != null
+                    ? animator.GetComponentInParent<NavMeshAgent>().transform : animator.transform);
         }
         if (!factory) { ReplaceCleaner(); SwapEthan(); }
     }
@@ -128,7 +133,13 @@ public sealed class Act2TeamCharacters : MonoBehaviour
     {
         GameObject cleaner = GameObject.Find("Faxineira_Final");
         if (cleaner == null || cleaner.transform.Find(TeamModelSwap.SwappedName) != null) return;
-        GameObject prefab = TeamCharacterLibrary.Get("Faxineira");
+        GameObject library = TeamCharacterLibrary.Get("Faxineira");
+        // A mesma faxineira do Ato 1 (texturas oldlady_*): a do Ato 3 aparecia escura, com textura quebrada,
+        // e a personagem mudava de um ato para o outro. A do Ato 3 fica só como reserva.
+        GameObject actOne = Resources.Load<GameObject>("OfficialMuseum/Personagens/Faxineira");
+        bool useActOne = actOne != null && actOne.TryGetComponent<Animator>(out var actOneAnimator) &&
+            actOneAnimator.avatar != null && actOneAnimator.avatar.isHuman;
+        GameObject prefab = useActOne ? actOne : library;
         if (prefab == null) return;
         foreach (Renderer r in cleaner.GetComponentsInChildren<Renderer>()) r.enabled = false;
         var marker = new GameObject(TeamModelSwap.SwappedName);
@@ -138,6 +149,10 @@ public sealed class Act2TeamCharacters : MonoBehaviour
         model.transform.localRotation = Quaternion.identity;
         foreach (var fit in model.GetComponentsInChildren<Act3CharacterFit>()) Destroy(fit);
         Animator animator = model.GetComponent<Animator>();
+        if (animator.runtimeAnimatorController == null && library != null &&
+            library.TryGetComponent<Animator>(out var libraryAnimator))
+            animator.runtimeAnimatorController = libraryAnimator.runtimeAnimatorController; // parada (Idle) humanoide
+        animator.applyRootMotion = false;
         animator.Update(0f);
         Bounds b = TeamModelSwap.VisualBounds(model.transform);
         if (b.size.y > 0.05f) model.transform.localScale *= 1.62f / b.size.y; // altura de uma pessoa no museu

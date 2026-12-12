@@ -460,8 +460,9 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
                 "Museum retains the source geometry around the adapted service entrances");
         }
         var floor = root.SecurityRoom?.Find("Modelo_Recebido/Floor")?.GetComponent<Renderer>();
-        Check(floor != null && Mathf.Abs(floor.bounds.size.x - OfficialMuseumLayout.SecurityRoomSide) < .005f &&
-            Mathf.Abs(floor.bounds.size.z - OfficialMuseumLayout.SecurityRoomSide) < .005f &&
+        // A sala pode ser ampliada (EnlargeSecurityRoom): continua quadrada e no mínimo com o tamanho original.
+        Check(floor != null && Mathf.Abs(floor.bounds.size.x - floor.bounds.size.z) < .01f &&
+            floor.bounds.size.x > OfficialMuseumLayout.SecurityRoomSide - .005f &&
             Mathf.Abs(floor.bounds.min.z - OfficialMuseumLayout.SecurityRoomEntrance.z) < .005f,
             "Security room is square and aligned to the corridor wall");
     }

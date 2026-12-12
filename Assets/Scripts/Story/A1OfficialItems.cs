@@ -46,9 +46,57 @@ internal static class A1OfficialItems
         if (necklace == null) return;
         necklace.name = "Colar_Elisa_Fabrica";
         var character = player.transform;
-        var anchor = neck.position + character.TransformVector(new Vector3(0f, -.035f, .166f));
-        necklace.transform.SetPositionAndRotation(anchor, character.rotation * Quaternion.Euler(12f, 180f, 0f));
         necklace.transform.localScale = Vector3.one * (character.lossyScale.y / chest.lossyScale.y);
+
+        // O colar (ColarDeElisa.fbx) é plano: o fecho fica no pivô e o pingente ~23 cm abaixo.
+        // Antes o fecho ia 16,6 cm à frente do osso do pescoço e o colar flutuava na frente da Elisa:
+        // agora ele encosta na frente do pescoço e se inclina até o pingente tocar o peito (medidos na malha).
+        Vector3 forward = Vector3.ProjectOnPlane(character.forward, Vector3.up).normalized;
+        float scale = necklace.transform.lossyScale.y;
+        float clasp = neck.position.y - .035f * character.lossyScale.y;
+        float pendant = clasp - .23f * scale;
+        float neckFront = .075f * character.lossyScale.y, chestFront = .125f * character.lossyScale.y;
+        if (FrontOfBody(player.gameObject, neck.position, forward, clasp, out float measuredNeck))
+            neckFront = measuredNeck;
+        if (FrontOfBody(player.gameObject, neck.position, forward, pendant, out float measuredChest))
+            chestFront = measuredChest;
+        neckFront += .008f;
+        chestFront += .012f;
+        float tilt = Mathf.Clamp(Mathf.Atan2(chestFront - neckFront, .23f * scale) * Mathf.Rad2Deg, 0f, 40f);
+        Vector3 anchor = new Vector3(neck.position.x, clasp, neck.position.z) + forward * neckFront;
+        necklace.transform.SetPositionAndRotation(anchor, character.rotation * Quaternion.Euler(tilt, 180f, 0f));
+    }
+
+    /// <summary>
+    /// Distância, à frente do pescoço, da superfície do corpo (roupa incluída) numa altura,
+    /// medida na malha deformada da personagem perto da linha do meio.
+    /// </summary>
+    static bool FrontOfBody(GameObject body, Vector3 neck, Vector3 forward, float height, out float distance)
+    {
+        distance = 0f;
+        bool found = false;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        var baked = new Mesh();
+        foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            if (!skin.enabled || skin.sharedMesh == null || skin.GetComponentInParent<A1PlayerController>() == null) continue;
+            if (skin.name.IndexOf("hair", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                skin.name.IndexOf("cabelo", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
+            skin.BakeMesh(baked, true);
+            var toWorld = Matrix4x4.TRS(skin.transform.position, skin.transform.rotation, Vector3.one);
+            foreach (var vertex in baked.vertices)
+            {
+                Vector3 point = toWorld.MultiplyPoint3x4(vertex);
+                if (Mathf.Abs(point.y - height) > .025f) continue;
+                Vector3 offset = point - neck;
+                if (Mathf.Abs(Vector3.Dot(offset, right)) > .035f) continue;
+                float front = Vector3.Dot(offset, forward);
+                if (front < -.05f || front > .35f) continue;
+                if (!found || front > distance) { distance = front; found = true; }
+            }
+        }
+        Object.Destroy(baked);
+        return found;
     }
 
     internal static Bounds BoundsOf(MeshRenderer[] renderers)
