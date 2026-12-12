@@ -391,6 +391,23 @@ public class A1CampaignValidationRunner : MonoBehaviour
                         A1CampaignValidation.End();
                         yield break;
                     }
+                    // Jogo completo: antes do aviso de preparação roda a apresentação de combate do Ato 3
+                    // (câmera passa pelos guardas e pelo herói, tempo parado). Espera ela terminar.
+                    float introDeadline = Time.realtimeSinceStartup + 3f;
+                    while (FindAnyObjectByType<Act3CombatIntro>() == null && GameObject.Find("Aviso_Combate_Fabrica") == null &&
+                           Time.realtimeSinceStartup < introDeadline)
+                        yield return null;
+                    A1CampaignValidation.Check(FindAnyObjectByType<Act3CombatIntro>() != null, "Combat presentation introduces the factory guards");
+                    if (FindAnyObjectByType<Act3CombatIntro>() != null)
+                        yield return Capture("Apresentacao_Combate_Fabrica.png");
+                    introDeadline = Time.realtimeSinceStartup + 15f;
+                    while (FindAnyObjectByType<Act3CombatIntro>() != null && Time.realtimeSinceStartup < introDeadline)
+                        yield return null;
+                    A1CampaignValidation.Check(FindAnyObjectByType<Act3CombatIntro>() == null && Time.timeScale > 0f,
+                        "Combat presentation ends and gives time back to the fight");
+                    introDeadline = Time.realtimeSinceStartup + 1f;
+                    while (GameObject.Find("Aviso_Combate_Fabrica") == null && Time.realtimeSinceStartup < introDeadline)
+                        yield return null;
                     var warning = GameObject.Find("Aviso_Combate_Fabrica");
                     A1CampaignValidation.Check(warning != null && guards.All(g => !g.GetComponent<A1EnemyAI>().enabled),
                         "Combat warning appears before either guard activates");
@@ -491,6 +508,15 @@ public class A1CampaignValidationRunner : MonoBehaviour
                 }
 
                 yield return new WaitForSecondsRealtime(.4f);
+                // Se a fase reiniciou sozinha (Ethan descoberto) ou a cena trocou, registra a falha no relatório
+                // em vez de estourar uma exceção e deixar o relatório sem resultado.
+                if (player == null)
+                {
+                    A1CampaignValidation.Check(false,
+                        "Player stays in " + scenes[sceneIndex] + " until " + id + " (active scene: " + SceneManager.GetActiveScene().name + ")");
+                    A1CampaignValidation.End();
+                    yield break;
+                }
                 var interaction = player.GetComponent<A1PlayerInteraction>();
                 if (id == "bathroom")
                 {

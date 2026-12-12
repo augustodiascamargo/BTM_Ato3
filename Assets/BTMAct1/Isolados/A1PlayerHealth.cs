@@ -107,6 +107,8 @@ public class A1PlayerHealth : MonoBehaviour
         if (playerController != null && playerController.CharacterRole == A1PlayerCharacterRole.Ethan)
         {
             phaseRestarting = true;
+            // Registro no Console (com a pilha de chamadas): mostra quem descobriu o Ethan (câmera, guarda ou vigia).
+            Debug.Log("[Ato 1] Ethan foi descoberto: a infiltração vai reiniciar.", this);
             currentHealth = 0f;
             Hud?.FlashDamage(hitFlashDuration);
             RefreshHUD();
