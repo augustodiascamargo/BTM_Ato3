@@ -192,7 +192,7 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
             ValidateActOneModel(root, scene.EndsWith("Desfecho"));
             var sequence = A1Sequence.Active;
             Check(sequence != null && !player.CanFight, "Ethan investigation and stealth rules");
-            string[] ids = scene.EndsWith("Turno") ? new[] { "colleague", "hand_mirror", "cleaner" } : scene.EndsWith("Infiltracao") ? new[] { "security", "case", "necklace", "bathroom" } : new[] { "hide_necklace" };
+            string[] ids = scene.EndsWith("Turno") ? new[] { "colleague", "hand_mirror", "cleaner" } : scene.EndsWith("Infiltracao") ? new[] { "security", "case", "necklace", "bathroom" } : new[] { "hide_necklace", A1MuseumEnding.LeaveId };
             Check(map.points.Select(p => p.id).OrderBy(id => id).SequenceEqual(ids.OrderBy(id => id)),
                 "Only this phase's Act 1 interactions exist in " + scene);
             Check(root.GetComponentsInChildren<A1Interactable>(true).All(i => i.GetComponent<A1NarrativePoint>() != null || i.GetComponent<MuseumDoor>() != null),
@@ -225,7 +225,8 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
                     CaptureCleaner(player);
                 else
                     Capture(id);
-                if (id == "cleaner" || id == "bathroom") continue; // Avoid auto-transition; campaign suite covers it.
+                // Evita a troca automática de cena; a saída do museu carrega o Ato 2 (aqui só a rota até ela é testada).
+                if (id == "cleaner" || id == "bathroom" || id == A1MuseumEnding.LeaveId) continue;
                 if (id == "case")
                     yield return ValidatePausedInteraction(player.GetComponent<A1PlayerInteraction>(), sequence);
                 if (id == "case" || id == "necklace")

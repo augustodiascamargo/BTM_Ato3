@@ -5,6 +5,25 @@ public class A1SecurityCamera : MonoBehaviour
 {
     public static Transform AlarmedPlayer { get; private set; }
 
+    // Câmeras ligadas na cena: a HUD do Ato 1 mostra o ícone de câmera só quando há alguma.
+    private static readonly System.Collections.Generic.HashSet<A1SecurityCamera> activeCameras =
+        new System.Collections.Generic.HashSet<A1SecurityCamera>();
+    public static bool AnyActive => activeCameras.Count > 0;
+
+    /// <summary>Alguma câmera ligada está vendo o jogador agora (acende o ícone da HUD).</summary>
+    public static bool AnySeesPlayer
+    {
+        get
+        {
+            foreach (A1SecurityCamera camera in activeCameras)
+                if (camera != null && camera.isSeeingPlayer) return true;
+            return false;
+        }
+    }
+
+    private void OnEnable() => activeCameras.Add(this);
+    private void OnDisable() { activeCameras.Remove(this); isSeeingPlayer = false; }
+
     public static void ResetForNewRun()
     {
         AlarmedPlayer = null;
@@ -57,9 +76,10 @@ public class A1SecurityCamera : MonoBehaviour
     private float nextConeOcclusionUpdate;
     private Bounds forbiddenViewBounds;
     private bool hasForbiddenViewBounds;
-    private static readonly Color SafeColor = new Color(0.30f, 0.68f, 0.59f, 0.045f);
-    private static readonly Color SuspiciousColor = new Color(1f, 0.68f, 0.15f, 0.10f);
-    private static readonly Color AlertColor = new Color(1f, 0.16f, 0.08f, 0.16f);
+    // Opacidades maiores que as originais (0,045 / 0,10 / 0,16): o campo de visão quase não aparecia.
+    private static readonly Color SafeColor = new Color(0.30f, 0.68f, 0.59f, 0.13f);
+    private static readonly Color SuspiciousColor = new Color(1f, 0.68f, 0.15f, 0.2f);
+    private static readonly Color AlertColor = new Color(1f, 0.16f, 0.08f, 0.28f);
     public float ExposureProgress => isSeeingPlayer && player != null && detectionSeconds > 0f ? Mathf.Clamp01(detectedFor / detectionSeconds) : 0f;
 
     public static float GetPlayerExposure(Transform targetPlayer)

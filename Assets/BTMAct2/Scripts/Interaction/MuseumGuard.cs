@@ -42,7 +42,7 @@ public sealed class MuseumGuard : MonoBehaviour
         }
 
         dialogueIndex++;
-        PickupToastUI.Show(guardName, line);
+        PickupToastUI.ShowSpeech(guardName, line);
         if (Act2MissionFlow.Instance != null)
             Act2MissionFlow.Instance.RegisterGuardConversation(guardName);
     }

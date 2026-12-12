@@ -122,7 +122,7 @@ public sealed class Act3Mission : MonoBehaviour
             if (!restartHintShown)
             {
                 restartHintShown = true;
-                Act3Hud.SetObjective("Pressione R para tentar de novo");
+                Act3Hud.SetObjective("Pressione R para tentar de novo", true);
             }
             if (Input.GetKeyDown(KeyCode.R))
             {
@@ -150,7 +150,7 @@ public sealed class Act3Mission : MonoBehaviour
                 shownWaveStage = stage;
                 Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
                     " — Derrote os guardas  (restantes: " + alive + ")\n" +
-                    "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Tab: travar mira (mouse troca o alvo)");
+                    "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Botão do meio: travar mira (mouse troca o alvo)");
             }
             if (alive == 0 && !Act3Cards.IsPlaying && !waveSpawning)
             {
@@ -292,7 +292,7 @@ public sealed class Act3Mission : MonoBehaviour
         Act3Cards.Play("", mirrorLines, () =>
         {
             if (Application.CanStreamedLevelBeLoaded(nextScene))
-                SceneManager.LoadScene(nextScene);
+                BTMLoadingScreen.Load(nextScene, "Beyond The Mirror", "O museu");
             else
                 Debug.LogError("Cena '" + nextScene + "' não está no Build. Rode 'Beyond The Mirror/Ato 3/2. Criar cena do museu'.");
         });

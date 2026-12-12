@@ -4,18 +4,32 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>Janela de leitura modal usada quando o jogador encontra um item.</summary>
+/// <summary>
+/// Janela de leitura modal usada quando o jogador encontra um item.
+/// Falas de personagem (ShowSpeech e ShowLiveConversation) aparecem no balão de diálogo da interface
+/// (Act3DialogBox, a mesma caixa com a aba do nome dos Atos 1 e 3), em vez do painel de leitura.
+/// </summary>
 public class PickupToastUI : MonoBehaviour
 {
     private static PickupToastUI instance;
     public static bool IsOpen { get; private set; }
     public static bool IsLiveConversation { get; private set; }
 
+    // Texto maior que isso não cabe no balão: volta para o painel de leitura.
+    private const int SpeechMaxLength = 320;
+
+    /// <summary>Fala de um personagem no balão de diálogo (E fecha). Texto muito longo usa o painel de leitura.</summary>
+    public static void ShowSpeech(string speaker, string line)
+    {
+        if (instance == null) CreateInstance();
+        instance.ShowMessage(speaker, line, line == null || line.Length <= SpeechMaxLength);
+    }
+
     public static void ShowLiveConversation(string title, string message)
     {
         if (instance == null) CreateInstance();
         if (IsOpen) return;
-        instance.ShowMessage(title, message);
+        instance.ShowMessage(title, message, message == null || message.Length <= SpeechMaxLength);
         IsLiveConversation = true;
         Time.timeScale = instance.previousTimeScale;
         instance.openCooldown = 5f;
@@ -27,6 +41,7 @@ public class PickupToastUI : MonoBehaviour
         instance.StopAllCoroutines();
         instance.transform.Find("PainelLeitura").gameObject.SetActive(false);
         instance.transform.Find("FundoEscurecido").gameObject.SetActive(false);
+        if (instance.speechBox != null) instance.speechBox.Root.gameObject.SetActive(false);
         Time.timeScale = instance.previousTimeScale;
         IsOpen = false;
         IsLiveConversation = false;
@@ -42,6 +57,9 @@ public class PickupToastUI : MonoBehaviour
     private float previousTimeScale = 1f;
     private float openCooldown;
     private bool isClosing;
+    private Act3DialogBox speechBox;
+    private TMP_Text speechHint;
+    private bool speechMode;
 
     public static void Show(string title, string message)
     {
@@ -125,6 +143,21 @@ public class PickupToastUI : MonoBehaviour
         closeText.color = new Color(0.42f, 0.22f, 0.36f, 1f);
         closeText.alignment = TextAlignmentOptions.BottomRight;
 
+        // Balão de fala (mesma arte das conversas dos Atos 1 e 3), preso à base da tela.
+        speechBox = Act3DialogBox.Create(transform, 1300f, 40f, 34f, new Color(0.95f, 0.85f, 0.6f), new Color(0.95f, 0.93f, 0.86f));
+        GameObject hint = CreateRect("InstruçãoFala", speechBox.Root);
+        RectTransform hintRect = hint.GetComponent<RectTransform>();
+        hintRect.anchorMin = new Vector2(0.5f, 0.02f);
+        hintRect.anchorMax = new Vector2(0.92f, 0.15f);
+        hintRect.offsetMin = hintRect.offsetMax = Vector2.zero;
+        speechHint = hint.AddComponent<TextMeshProUGUI>();
+        speechHint.font = Act3Fonts.Body;
+        speechHint.fontSize = 18f;
+        speechHint.color = new Color(0.91f, 0.79f, 0.55f);
+        speechHint.alignment = TextAlignmentOptions.BottomRight;
+        speechHint.raycastTarget = false;
+        speechBox.Root.gameObject.SetActive(false);
+
         backdrop.SetActive(false);
         panel.SetActive(false);
     }
@@ -136,6 +169,8 @@ public class PickupToastUI : MonoBehaviour
             openCooldown -= Time.unscaledDeltaTime;
             if (IsLiveConversation)
                 closeText.text = openCooldown > 0f ? "CONVERSANDO COM ELISA…" : "PRESSIONE [E] PARA VOLTAR";
+            if (IsLiveConversation && speechHint != null)
+                speechHint.text = openCooldown > 0f ? "Conversando com Elisa…" : "E · Continuar";
             return;
         }
 
@@ -143,10 +178,11 @@ public class PickupToastUI : MonoBehaviour
             Close();
     }
 
-    private void ShowMessage(string title, string message)
+    private void ShowMessage(string title, string message, bool speech = false)
     {
         if (IsOpen)
             return;
+        speechMode = speech && speechBox != null;
 
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
@@ -162,9 +198,22 @@ public class PickupToastUI : MonoBehaviour
 
         Transform backdrop = transform.Find("FundoEscurecido");
         Transform panel = transform.Find("PainelLeitura");
-        backdrop.gameObject.SetActive(true);
-        panel.gameObject.SetActive(true);
-        panelRect.localScale = Vector3.one * 0.96f;
+        if (speechMode)
+        {
+            // Fala: só o balão embaixo, sem escurecer a tela toda.
+            speechBox.Show(title, message, false);
+            speechHint.text = "E · Continuar";
+            speechBox.Group.alpha = 0f;
+            speechBox.Root.gameObject.SetActive(true);
+            backdrop.gameObject.SetActive(false);
+            panel.gameObject.SetActive(false);
+        }
+        else
+        {
+            backdrop.gameObject.SetActive(true);
+            panel.gameObject.SetActive(true);
+            panelRect.localScale = Vector3.one * 0.96f;
+        }
         StartCoroutine(AnimatePanel(true));
     }
 
@@ -190,20 +239,31 @@ public class PickupToastUI : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-            panelGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
-            backdropGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
-            panelRect.localScale = Vector3.one * Mathf.Lerp(startScale, endScale, t);
+            if (speechMode)
+                speechBox.Group.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
+            else
+            {
+                panelGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
+                backdropGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
+                panelRect.localScale = Vector3.one * Mathf.Lerp(startScale, endScale, t);
+            }
             yield return null;
         }
 
-        panelGroup.alpha = endAlpha;
-        backdropGroup.alpha = endAlpha;
-        panelRect.localScale = Vector3.one * endScale;
+        if (speechMode)
+            speechBox.Group.alpha = endAlpha;
+        else
+        {
+            panelGroup.alpha = endAlpha;
+            backdropGroup.alpha = endAlpha;
+            panelRect.localScale = Vector3.one * endScale;
+        }
 
         if (!opening)
         {
             transform.Find("PainelLeitura").gameObject.SetActive(false);
             transform.Find("FundoEscurecido").gameObject.SetActive(false);
+            speechBox?.Root.gameObject.SetActive(false);
             IsOpen = false;
             IsLiveConversation = false;
             isClosing = false;

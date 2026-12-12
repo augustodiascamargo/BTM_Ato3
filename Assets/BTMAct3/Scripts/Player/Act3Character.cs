@@ -59,7 +59,7 @@ public sealed class Act3Character : MonoBehaviour
             pickup.showCenterPrompt = false;
         // A câmera do time (versão do Ato 2) já tem colisão própria: o Act3CameraCollision não entra mais.
         // Ela também cria um CombatLockOn (mira do Ato 2, botão do meio) no jogador. No Ato 3 a mira é o
-        // Act3LockOn, que aceita Tab e o botão do meio: o do Ato 2 fica desligado para não haver duas miras.
+        // Act3LockOn, que usa o botão do meio (o Tab é do objetivo): o do Ato 2 fica desligado para não haver duas miras.
         CombatLockOn act2LockOn = GetComponent<CombatLockOn>();
         if (act2LockOn == null) act2LockOn = gameObject.AddComponent<CombatLockOn>();
         act2LockOn.enabled = false;

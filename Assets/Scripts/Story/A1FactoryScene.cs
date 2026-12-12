@@ -145,9 +145,13 @@ public class A1FactoryScene : MonoBehaviour
         BuildPoint("PostoTear", "Posto_Elisa", "textile", "TRABALHAR NO TEAR");
         BuildPoint("Fiadeira", "Pecas_Fiadeira", "sabotage", "OBSERVAR A MANUTENÇÃO");
         BuildPoint("ConversaFinal", "Conversa_Pos_Combate", "aftermath", "FALAR COM OS METALÚRGICOS");
-        props.Shape("Apoio_Espelho", At("Espelho") + Vector3.up * .43f, new Vector3(.62f, .86f, .42f), props.Wood);
+        var support = props.Shape("Apoio_Espelho", At("Espelho") + Vector3.up * .43f, new Vector3(.62f, .86f, .42f), props.Wood);
         var mirror = props.HandMirror("Espelho_de_Mao_Elisa", At("Espelho") + Vector3.up * 1.19f, portrait: true);
         mirror.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        // A caixa de apoio e o espelho cortavam a linha até o ponto de interação (Linecast do A1PlayerInteraction)
+        // e o "E" sumia. Em "Ignore Raycast" eles continuam sólidos para a Elisa, mas não bloqueiam a interação.
+        SetLayerRecursively(support, 2);
+        SetLayerRecursively(mirror, 2);
         BuildPoint("Espelho", "Contato_Final_Fabrica", "factory_mirror", "CHAMAR ETHAN PELO ESPELHO", 1.22f);
 
         bobbinModel = layout.Find("Vis_Cotton_Wheel16").GetComponent<MeshFilter>();
@@ -161,6 +165,12 @@ public class A1FactoryScene : MonoBehaviour
             spinnerWheel = wheel.gameObject.AddComponent<A1PropMotion>();
             spinnerWheel.axis = Vector3.right;
         }
+    }
+
+    private static void SetLayerRecursively(GameObject root, int layer)
+    {
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            child.gameObject.layer = layer;
     }
 
     private void BuildPoint(string marker, string name, string id, string prompt, float height = 1.05f)
@@ -362,6 +372,19 @@ public class A1FactoryScene : MonoBehaviour
         spinnerWheel.transform.position += (At("Fiadeira") - spinnerWheel.transform.position).normalized * .44f;
         spinnerWheel.transform.Rotate(Vector3.forward, 48, Space.World);
     }
+
+    /// <summary>Guardas do duelo da fiadeira (para a apresentação de combate).</summary>
+    public System.Collections.Generic.IEnumerable<Transform> CombatGuards
+    {
+        get
+        {
+            foreach (var guard in guards)
+                if (guard != null)
+                    yield return guard.transform;
+        }
+    }
+
+    public Transform PlayerTransform => playerTransform;
 
     public void BeginCombat()
     {

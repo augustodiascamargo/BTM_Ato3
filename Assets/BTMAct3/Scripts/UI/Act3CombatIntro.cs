@@ -11,6 +11,8 @@ using UnityEngine.UI;
 /// barras de cinema finas. Cortes por um escurecer rápido; no fim tudo some enquanto a câmera volta para trás do jogador.
 /// Os personagens continuam animando (Animator em tempo não escalado) enquanto o resto fica parado.
 /// Espaço, Enter ou clique pulam. Uso: Act3CombatIntro.Play(...) e espere IsPlaying ficar falso (ou use onDone).
+/// Serve para todos os atos: a versão com Transform é usada no combate da fábrica do Ato 1 (A1FactoryTurnIntro),
+/// para a entrada em combate ter a mesma cara do Ato 3. As outras HUDs (de qualquer ato) somem durante a cena.
 /// </summary>
 public sealed class Act3CombatIntro : MonoBehaviour
 {
@@ -47,11 +49,22 @@ public sealed class Act3CombatIntro : MonoBehaviour
     public static void Play(Transform hero, IEnumerable<FactoryGuardAI> foes, string heroName, string heroSubtitle,
         string enemyName, string enemySubtitle, Action onDone = null)
     {
-        var intro = new GameObject("Act3_Apresentacao_Combate").AddComponent<Act3CombatIntro>();
-        intro.hero = hero;
+        var alive = new List<Transform>();
         foreach (FactoryGuardAI f in foes)
             if (f != null && !f.IsDead)
-                intro.enemies.Add(f.transform);
+                alive.Add(f.transform);
+        Play(hero, alive, heroName, heroSubtitle, enemyName, enemySubtitle, onDone);
+    }
+
+    /// <summary>Mesma apresentação com os inimigos como Transform (Atos 1 e 2, que não usam FactoryGuardAI).</summary>
+    public static void Play(Transform hero, IEnumerable<Transform> foes, string heroName, string heroSubtitle,
+        string enemyName, string enemySubtitle, Action onDone = null)
+    {
+        var intro = new GameObject("Act3_Apresentacao_Combate").AddComponent<Act3CombatIntro>();
+        intro.hero = hero;
+        foreach (Transform f in foes)
+            if (f != null && f.gameObject.activeInHierarchy)
+                intro.enemies.Add(f);
         intro.heroName = heroName;
         intro.heroSubtitle = heroSubtitle;
         intro.enemyName = enemyName;
@@ -87,6 +100,7 @@ public sealed class Act3CombatIntro : MonoBehaviour
             IsPlaying = false;
             Time.timeScale = previousTimeScale;
             Resume();
+            SetOtherHud(true);
         }
     }
 
@@ -192,12 +206,28 @@ public sealed class Act3CombatIntro : MonoBehaviour
         callback?.Invoke();
     }
 
-    /// <summary>Esconde o aviso de pegar/arremessar do time ("ArremessoHUD") durante a cena.</summary>
-    static void SetOtherHud(bool visible)
+    readonly List<Canvas> hiddenCanvases = new List<Canvas>();
+
+    /// <summary>
+    /// Esconde as outras HUDs na tela durante a cena (a do Ato 3, a oficial do Ato 1, o aviso de arremesso do time...)
+    /// e mostra de novo só as que ela mesma escondeu.
+    /// </summary>
+    void SetOtherHud(bool visible)
     {
-        GameObject pickupHud = GameObject.Find("ArremessoHUD");
-        if (pickupHud != null && pickupHud.TryGetComponent(out Canvas c))
-            c.enabled = visible;
+        if (!visible)
+        {
+            foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                if (c != null && c.enabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject != gameObject)
+                {
+                    c.enabled = false;
+                    hiddenCanvases.Add(c);
+                }
+            return;
+        }
+        foreach (Canvas c in hiddenCanvases)
+            if (c != null)
+                c.enabled = true;
+        hiddenCanvases.Clear();
     }
 
     static bool SkipPressed() =>
@@ -261,6 +291,8 @@ public sealed class Act3CombatIntro : MonoBehaviour
 
     static bool IsCharacter(Collider c) =>
         c.GetComponentInParent<FactoryGuardAI>() != null || c.GetComponentInParent<PlayerController>() != null ||
+        c.GetComponentInParent<A1EnemyAI>() != null || c.GetComponentInParent<A1PlayerController>() != null ||
+        c.GetComponentInParent<UnityEngine.AI.NavMeshAgent>() != null ||
         c.GetComponentInParent<CharacterController>() != null || c.attachedRigidbody != null;
 
     // ------------------------------------------------------------------ pausa
@@ -270,9 +302,13 @@ public sealed class Act3CombatIntro : MonoBehaviour
         {
             if (behaviour == null || !behaviour.enabled)
                 continue;
+            // Ato 3 / Ato 2 (scripts do time) e as cópias isoladas do Ato 1 (prefixo A1).
             if (behaviour is PlayerController || behaviour is PlayerPickup || behaviour is CameraController ||
                 behaviour is Act3Dodge || behaviour is PlayerInteraction || behaviour is Act3FreeFlow ||
-                behaviour is Act3Defense || behaviour is Act3LockOn)
+                behaviour is Act3Defense || behaviour is Act3LockOn ||
+                behaviour is A1PlayerController || behaviour is A1PlayerPickup || behaviour is A1PlayerInteraction ||
+                behaviour is A1CameraController || behaviour is A1ThirdPersonCamera || behaviour is A1CombatLockOn ||
+                behaviour is A1Act3AimFacing)
             {
                 behaviour.enabled = false;
                 paused.Add(behaviour);
@@ -301,6 +337,8 @@ public sealed class Act3CombatIntro : MonoBehaviour
         // A câmera do time recalcula a órbita a partir de onde ela está (não dá um salto).
         if (cam != null && cam.TryGetComponent(out CameraController follow))
             follow.SyncOrbitToCurrentTransform();
+        if (cam != null && cam.TryGetComponent(out A1CameraController followA1))
+            followA1.SyncOrbitToCurrentTransform();
     }
 
     // ------------------------------------------------------------------ tela

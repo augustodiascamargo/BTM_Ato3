@@ -77,7 +77,7 @@ public static class Act3Builder
             alarmLights = Act3MapLayout.BuildLights(env, mp);
             Act3MapLayout.BuildThrowables(env, mp, m.Metal);
             spots = Spots.FromModel(mp);
-            mirror = BuildMirror(env, m, spots.Mirror);
+            mirror = BuildMirror(env, m, spots.Mirror, spots.Player);
         }
         else
         {
@@ -86,7 +86,7 @@ public static class Act3Builder
             BuildTownBackdrop(env, m);
             alarmLights = BuildLighting(env);
             spots = Spots.Greybox();
-            mirror = BuildMirror(env, m, spots.Mirror);
+            mirror = BuildMirror(env, m, spots.Mirror, spots.Player);
         }
 
         // 2) NavMesh com o portão aberto (os trabalhadores precisam de caminho até o beco).
@@ -584,17 +584,35 @@ public static class Act3Builder
         return alarms.ToArray();
     }
 
-    static Act3MirrorPoint BuildMirror(Transform env, Materials m, Vector3 at)
+    /// <summary>
+    /// Espelho de pé apoiado no chão (antes era um espelho de mão solto a 1,2 m do chão, "voando").
+    /// O lugar é ajustado para longe de caixotes e paredes do mapa, que atrapalhavam a interação,
+    /// e ele fica virado para o salão. Sem colisores: não bloqueia a passagem.
+    /// </summary>
+    static Act3MirrorPoint BuildMirror(Transform env, Materials m, Vector3 at, Vector3 faceTowards)
     {
+        at = FindClearSpot(at, new Vector3(0.45f, 0.6f, 0.45f), 3f);
         GameObject root = new GameObject("Ponto_Espelho");
         root.transform.SetParent(env);
         root.transform.position = at;
-        GameObject glass = Prim(PrimitiveType.Cylinder, "Espelho_de_Mao", root.transform, at + new Vector3(0f, 1.2f, 0f), new Vector3(0.35f, 0.02f, 0.35f), m.Mirror);
-        glass.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
-        Object.DestroyImmediate(glass.GetComponent<Collider>());
+        Vector3 look = faceTowards - at;
+        look.y = 0f;
+        if (look.sqrMagnitude > 0.01f)
+            root.transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
+
+        // Medidas para a Elisa da fábrica (~1,2 m de altura em cena).
+        const float height = 1.3f, width = 0.62f;
+        Transform t = root.transform;
+        Part(PrimitiveType.Cube, "Moldura", t, new Vector3(0f, height * 0.5f + 0.06f, 0f), new Vector3(width, height, 0.05f), m.Crate);
+        Part(PrimitiveType.Cube, "Espelho", t, new Vector3(0f, height * 0.5f + 0.06f, 0.028f), new Vector3(width - 0.1f, height - 0.1f, 0.01f), m.Mirror);
+        Part(PrimitiveType.Cube, "Pe_Esquerdo", t, new Vector3(-width * 0.42f, 0.03f, -0.05f), new Vector3(0.07f, 0.06f, 0.42f), m.Dark);
+        Part(PrimitiveType.Cube, "Pe_Direito", t, new Vector3(width * 0.42f, 0.03f, -0.05f), new Vector3(0.07f, 0.06f, 0.42f), m.Dark);
+        Part(PrimitiveType.Cube, "Apoio_Traseiro", t, new Vector3(0f, 0.45f, -0.16f), new Vector3(0.05f, 0.9f, 0.04f), m.Dark)
+            .transform.localRotation = Quaternion.Euler(-20f, 0f, 0f);
+
         Light glow = new GameObject("Brilho").AddComponent<Light>();
-        glow.transform.SetParent(root.transform);
-        glow.transform.position = at + new Vector3(0f, 1.4f, 0f);
+        glow.transform.SetParent(root.transform, false);
+        glow.transform.localPosition = new Vector3(0f, height * 0.6f, 0.4f);
         glow.type = LightType.Point;
         glow.color = new Color(0.6f, 0.75f, 1f);
         glow.range = 4f;
@@ -603,6 +621,46 @@ public static class Act3Builder
         so.FindProperty("glow").objectReferenceValue = glow;
         so.ApplyModifiedPropertiesWithoutUndo();
         return mirror;
+    }
+
+    static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 scale, Material material)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPosition;
+        go.transform.localScale = scale;
+        go.GetComponent<Renderer>().sharedMaterial = material;
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        return go;
+    }
+
+    /// <summary>
+    /// Ponto livre mais próximo de <paramref name="at"/> (até <paramref name="maxDistance"/>): uma caixa do tamanho
+    /// de quem está de pé ali, acima do piso, não pode tocar colisores do mapa (caixotes, vigas, paredes).
+    /// </summary>
+    static Vector3 FindClearSpot(Vector3 at, Vector3 halfExtents, float maxDistance)
+    {
+        Physics.SyncTransforms();
+        for (float r = 0f; r <= maxDistance + 0.001f; r += 0.25f)
+        {
+            int steps = r <= 0f ? 1 : Mathf.Max(8, Mathf.RoundToInt(2f * Mathf.PI * r / 0.25f));
+            for (int i = 0; i < steps; i++)
+            {
+                float angle = i * Mathf.PI * 2f / steps;
+                Vector3 p = at + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * r;
+                // Margem de ~1 m em volta para a Elisa chegar perto e apertar E.
+                if (!Physics.CheckBox(p + Vector3.up * (halfExtents.y + 0.15f), halfExtents + new Vector3(0.55f, 0f, 0.55f),
+                        Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (r > 0f)
+                        Debug.Log($"Ato 3: espelho afastado {r:0.00} m de caixotes/paredes ({at} -> {p}).");
+                    return p;
+                }
+            }
+        }
+        Debug.LogWarning("Ato 3: não achei lugar livre para o espelho; mantendo a posição do layout.");
+        return at;
     }
 
     static void BakeNavMesh(Scene scene)

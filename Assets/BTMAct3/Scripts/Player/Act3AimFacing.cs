@@ -4,7 +4,7 @@ using UnityEngine;
 /// Vira a personagem para a mira na hora do soco (e para o guarda mais perto da mira).
 /// Ao andar, quem gira é o PlayerController, para a direção do movimento: andar "para trás" vira de costas
 /// para a câmera e anda de frente (antes ela ficava sempre de frente para a mira e recuava de costas).
-/// Com a mira travada (Tab), quem decide a direção é o Act3LockOn.
+/// Com a mira travada (botão do meio do mouse), quem decide a direção é o Act3LockOn.
 /// Roda antes do PlayerController para o soco já sair na direção certa no mesmo quadro do clique.
 /// </summary>
 [DefaultExecutionOrder(-50)]

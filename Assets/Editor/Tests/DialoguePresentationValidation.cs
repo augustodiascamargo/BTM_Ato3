@@ -148,8 +148,8 @@ public sealed class DialoguePresentationProbe : MonoBehaviour
             Check(speaker.text == "Ethan" && line.text == "O que houve?", scene + ": nome acompanha a troca de personagem");
             dialogue.Advance();
             dialogue.Advance();
-            Check(!speaker.gameObject.activeSelf && !IsFramed(line) && line.text == "Passos no corredor.",
-                scene + ": a narração na mesma conversa passa a legenda");
+            Check(!speaker.gameObject.activeSelf && IsFramed(line) && line.text == "Passos no corredor.",
+                scene + ": a narração também fica no balão (moldura sem nome)");
             dialogue.Advance();
             dialogue.Advance();
             yield return new WaitForSecondsRealtime(.3f);
@@ -164,8 +164,6 @@ public sealed class DialoguePresentationProbe : MonoBehaviour
                 flow.Activate(beat.Id);
                 Check(MuseumDialogueUI.IsOpen, scene + "/" + beat.Id + ": abre pelo fluxo de história");
                 yield return new WaitForSecondsRealtime(.25f);
-                bool isInPerson = beat.Id is "colleague" or "cleaner" or "clock" or "textile" or "foreman"
-                    or "line_entry" or "worker" or "metalworkers" or "aftermath" or "george";
                 bool capture = beat.Id is "cleaner" or "hand_mirror" or "worker" or "factory_mirror";
                 int previewLine = beat.Id == "hand_mirror" ? 5 : beat.Id == "factory_mirror" ? 2 : 0;
                 foreach (var size in sizes)
@@ -183,7 +181,8 @@ public sealed class DialoguePresentationProbe : MonoBehaviour
                             if (speaker.gameObject.activeInHierarchy)
                                 speaker.ForceMeshUpdate();
                             fits &= !line.isTextOverflowing && (!speaker.gameObject.activeSelf || !speaker.isTextOverflowing);
-                            layoutMatches &= IsFramed(line) == (isInPerson && beat.Lines[i].Contains(" — "));
+                            // Toda fala e narração fica no balão; só a aba do nome depende de haver personagem.
+                            layoutMatches &= IsFramed(line) && speaker.gameObject.activeSelf == beat.Lines[i].Contains(" — ");
                         }
                     });
                     Check(fits, scene + "/" + beat.Id + ": todas as falas cabem em " + size);

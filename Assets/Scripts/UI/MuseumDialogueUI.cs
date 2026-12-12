@@ -4,6 +4,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+/// <summary>
+/// Conversas e narração do Ato 1. Toda fala aparece dentro do balão oficial (OfficialInterface):
+/// com nome, a moldura com a aba (DialogoComNome); narração ou pensamento, a moldura sem aba (DialogoNarracao),
+/// em itálico. Antes só as falas "ao vivo" com nome tinham moldura; o resto virava legenda solta na tela.
+/// </summary>
 public class MuseumDialogueUI : MonoBehaviour
 {
     public enum SceneArt { None, FirstMirror, FactoryMirror, MuseumSwap, FactorySwap, Bathroom }
@@ -31,6 +36,7 @@ public class MuseumDialogueUI : MonoBehaviour
     private TMP_Text hintText;
     private RectTransform subtitleStack;
     private Image conversationFrame;
+    private Sprite namedFrame, narrationFrame;
     private string[] lines;
     private int lineIndex;
     private float previousTimeScale = 1f;
@@ -160,7 +166,8 @@ public class MuseumDialogueUI : MonoBehaviour
         speakerText.text = hasSpeaker ? line.Substring(0, separator) : conversationTitle;
         speakerText.gameObject.SetActive(hasSpeaker);
         lineText.text = hasSpeaker ? line.Substring(separator + 3) : line;
-        SetLineLayout(hasSpeaker && inPerson && conversationFrame.sprite != null);
+        lineText.fontStyle = hasSpeaker ? FontStyles.Normal : FontStyles.Italic;
+        SetLineLayout(namedFrame != null, hasSpeaker);
         lineText.maxVisibleCharacters = int.MaxValue;
         if (!conversationFrame.gameObject.activeSelf)
             LayoutRebuilder.ForceRebuildLayoutImmediate(subtitleStack);
@@ -172,10 +179,26 @@ public class MuseumDialogueUI : MonoBehaviour
         RefreshHint();
     }
 
-    private void SetLineLayout(bool framed)
+    private void SetLineLayout(bool framed, bool hasSpeaker)
     {
         RectTransform parent = framed ? conversationFrame.rectTransform : subtitleStack;
-        if (lineText.transform.parent == parent)
+        if (framed)
+        {
+            // Narração usa a moldura sem aba e o texto ocupa um pouco mais de altura.
+            Sprite frame = hasSpeaker || narrationFrame == null ? namedFrame : narrationFrame;
+            if (conversationFrame.sprite != frame)
+                conversationFrame.sprite = frame;
+            Vector2 min = hasSpeaker ? new Vector2(.087f, .255f) : new Vector2(.087f, .21f);
+            Vector2 max = hasSpeaker ? new Vector2(.913f, .712f) : new Vector2(.913f, .76f);
+            if (lineText.transform.parent == parent && lineText.rectTransform.anchorMin == min)
+                return;
+            if (lineText.transform.parent == parent)
+            {
+                StorySubtitles.Place(lineText.rectTransform, min, max);
+                return;
+            }
+        }
+        else if (lineText.transform.parent == parent)
             return;
 
         conversationFrame.gameObject.SetActive(framed);
@@ -186,7 +209,8 @@ public class MuseumDialogueUI : MonoBehaviour
         if (framed)
         {
             StorySubtitles.Place(speakerText.rectTransform, new Vector2(.157f, .788f), new Vector2(.414f, .912f));
-            StorySubtitles.Place(lineText.rectTransform, new Vector2(.087f, .255f), new Vector2(.913f, .712f));
+            StorySubtitles.Place(lineText.rectTransform, hasSpeaker ? new Vector2(.087f, .255f) : new Vector2(.087f, .21f),
+                hasSpeaker ? new Vector2(.913f, .712f) : new Vector2(.913f, .76f));
             Canvas.ForceUpdateCanvases();
         }
         else
@@ -302,7 +326,9 @@ public class MuseumDialogueUI : MonoBehaviour
 
         conversationFrame = new GameObject("Moldura_Oficial", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter)).GetComponent<Image>();
         conversationFrame.transform.SetParent(host, false);
-        conversationFrame.sprite = Resources.Load<Sprite>("OfficialInterface/DialogoComNome");
+        namedFrame = Resources.Load<Sprite>("OfficialInterface/DialogoComNome");
+        narrationFrame = Resources.Load<Sprite>("OfficialInterface/DialogoNarracao");
+        conversationFrame.sprite = namedFrame;
         conversationFrame.raycastTarget = false;
         var fitter = conversationFrame.GetComponent<AspectRatioFitter>();
         fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;

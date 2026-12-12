@@ -74,6 +74,10 @@ public static class A1MuseumStorySet
         if (ending)
         {
             layout.OriginalNecklace?.gameObject.SetActive(false);
+            // Ponto de troca de ato: a entrada do museu (onde Ethan chega de manhã). Usar com E encerra o Ato 1.
+            Vector3 exit = Arrival;
+            exit.y = 1.0f;
+            p.Point("Saida_Museu_Fim_Do_Ato", A1MuseumEnding.LeaveId, "SAIR DO MUSEU", exit, new Vector3(1.6f, 2f, 1.6f));
         }
     }
 

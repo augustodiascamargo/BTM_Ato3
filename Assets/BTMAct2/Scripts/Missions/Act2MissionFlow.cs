@@ -245,7 +245,7 @@ public sealed class Act2MissionFlow : MonoBehaviour
             while (patrol != null && patrol.isActiveAndEnabled && patrol.IsCheckingMirror) yield return null;
         // Fala provisória de abordagem; a conversa com Elisa não conclui a tarefa.
         if (witness != null)
-            PickupToastUI.Show(witness.GuardName, "Ethan, com quem você estava falando? Mantenha a atenção no seu turno.");
+            PickupToastUI.ShowSpeech(witness.GuardName, "Ethan, com quem você estava falando? Mantenha a atenção no seu turno.");
         while (PickupToastUI.IsOpen) yield return null;
         mirrorInterrupted = false;
         Notify("Conversa interrompida. Espere o guarda se afastar para falar com Elisa novamente.");
@@ -356,7 +356,8 @@ public sealed class Act2MissionFlow : MonoBehaviour
             if (IsComplete)
             {
                 Time.timeScale = 1f;
-                SceneManager.LoadScene(Act2ElisaIntroduction.ScenePath);
+                // Tela de carregamento entre as partes (a fábrica é pesada e o jogo parecia travar).
+                BTMLoadingScreen.Load(Act2ElisaIntroduction.ScenePath, "Ato 2", "Elisa · A fábrica têxtil");
                 return;
             }
         }
@@ -501,47 +502,72 @@ public sealed class Act2MissionFlow : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        GameObject card = new GameObject("CartaoMissao", typeof(RectTransform), typeof(Image), typeof(Outline));
+        // Cartão no estilo da HUD dos Atos 1 e 3: caixa de madeira da arte do time (HUD/Caixa_Grande, 9-slice),
+        // com margem interna para os textos e a barra não encostarem na moldura.
+        // Sem a arte (projeto sem o Ato 3), volta ao painel escuro antigo.
+        Sprite wood = Resources.Load<Sprite>("HUD/Caixa_Grande");
+        GameObject card = new GameObject("CartaoMissao", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(root.transform, false);
         RectTransform cardRect = card.GetComponent<RectTransform>();
         cardRect.anchorMin = cardRect.anchorMax = new Vector2(1f, 1f);
         cardRect.pivot = new Vector2(1f, 1f);
         cardRect.anchoredPosition = new Vector2(-24f, -250f);
-        cardRect.sizeDelta = new Vector2(640f, 190f);
-        card.GetComponent<Image>().color = new Color(0.035f, 0.045f, 0.08f, 0.99f);
-        Outline outline = card.GetComponent<Outline>();
-        outline.effectColor = new Color(0.84f, 0.75f, 0.57f, 0.72f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        cardRect.sizeDelta = new Vector2(640f, 210f);
+        Image cardImage = card.GetComponent<Image>();
+        cardImage.raycastTarget = false;
+        float pad = 22f;
+        if (wood != null)
+        {
+            cardImage.sprite = wood;
+            cardImage.type = Image.Type.Sliced;
+            cardImage.pixelsPerUnitMultiplier = 4.5f;
+            cardImage.color = Color.white;
+            pad = 46f;
+        }
+        else
+        {
+            cardImage.color = new Color(0.035f, 0.045f, 0.08f, 0.99f);
+            Outline outline = card.AddComponent<Outline>();
+            outline.effectColor = new Color(0.84f, 0.75f, 0.57f, 0.72f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
+        }
 
-        missionTitle = CreateText("Missao", card.transform, "PRIMEIRO DIA — ETHAN", 23f, FontStyles.Bold,
+        missionTitle = CreateText("Missao", card.transform, "PRIMEIRO DIA — ETHAN", 21f, FontStyles.Bold,
             new Color(0.91f, 0.79f, 0.55f, 1f));
         SetRect(missionTitle.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-            new Vector2(0f, 1f), new Vector2(22f, -16f), new Vector2(-44f, 28f));
+            new Vector2(0f, 1f), new Vector2(pad, -pad + 8f), new Vector2(-pad * 2f, 28f));
         missionTitle.characterSpacing = 1.2f;
+        missionTitle.enableAutoSizing = true;
+        missionTitle.fontSizeMin = 15f;
+        missionTitle.fontSizeMax = 21f;
+        missionTitle.outlineWidth = 0.18f;
+        missionTitle.outlineColor = new Color32(0, 0, 0, 200);
 
-        objectiveText = CreateText("Objetivo", card.transform, string.Empty, 30f, FontStyles.Bold,
+        objectiveText = CreateText("Objetivo", card.transform, string.Empty, 28f, FontStyles.Bold,
             Color.white);
         SetRect(objectiveText.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f),
-            new Vector2(0f, 0.5f), new Vector2(26f, -4f), new Vector2(-52f, -76f));
+            new Vector2(0f, 0.5f), new Vector2(pad, -2f), new Vector2(-pad * 2f, -pad * 2f - 44f));
         objectiveText.textWrappingMode = TextWrappingModes.Normal;
         card.AddComponent<Act2ObjectiveDisplay>().Configure(objectiveText);
         objectiveText.enableAutoSizing = true;
-        objectiveText.fontSizeMin = 25f;
-        objectiveText.fontSizeMax = 30f;
+        objectiveText.fontSizeMin = 18f;
+        objectiveText.fontSizeMax = 28f;
         objectiveText.outlineWidth = 0.18f;
         objectiveText.alignment = TextAlignmentOptions.MidlineLeft;
 
         progressText = CreateText("Progresso", card.transform, string.Empty, 18f, FontStyles.Bold,
             new Color(0.9f, 0.91f, 0.94f, 1f));
         SetRect(progressText.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f),
-            new Vector2(1f, 0f), new Vector2(-20f, 14f), new Vector2(110f, 22f));
+            new Vector2(1f, 0f), new Vector2(-pad + 4f, pad - 14f), new Vector2(130f, 22f));
         progressText.alignment = TextAlignmentOptions.Right;
+        progressText.outlineWidth = 0.18f;
+        progressText.outlineColor = new Color32(0, 0, 0, 200);
 
         GameObject track = new GameObject("TrilhoProgresso", typeof(RectTransform), typeof(Image));
         track.transform.SetParent(card.transform, false);
         SetRect(track.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f),
-            new Vector2(0f, 0f), new Vector2(22f, 13f), new Vector2(-155f, 5f));
-        track.GetComponent<Image>().color = new Color(0.28f, 0.3f, 0.37f, 1f);
+            new Vector2(0f, 0f), new Vector2(pad, pad - 6f), new Vector2(-pad * 2f - 140f, 5f));
+        track.GetComponent<Image>().color = new Color(0.1f, 0.07f, 0.05f, 0.85f);
         GameObject fill = new GameObject("ProgressoConcluido", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(track.transform, false);
         RectTransform fillRect = fill.GetComponent<RectTransform>();

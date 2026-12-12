@@ -1,8 +1,14 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Desfecho do Ato 1: Ethan esconde o colar e depois sai pela entrada do museu. A saída é o ponto de troca
+/// de ato (antes era só apertar Enter numa tela parada); ao usar, a tela de carregamento leva ao Ato 2.
+/// </summary>
 public class A1MuseumEnding : A1Sequence
 {
+    public const string LeaveId = "leave_museum";
+
     protected override Beat[] CreateBeats() => new[]
     {
         new Beat(
@@ -10,7 +16,13 @@ public class A1MuseumEnding : A1Sequence
             "Esconda o colar.",
             "Fim do turno",
             "Ethan — Amanhã eu volto aos arquivos. Tem que haver alguma coisa que ajude Elisa.",
-            "Ethan esconde o colar.",
+            "Ethan esconde o colar."),
+        new Beat(
+            LeaveId,
+            "Saia do museu pela entrada principal para encerrar o turno.",
+            "Fim do turno",
+            "Ethan apaga as luzes da recepção e fecha a porta principal atrás de si.",
+            "Ethan — Amanhã eu descubro o que esse colar está fazendo com a gente.",
             "Fim do Ato 1")
     };
 
@@ -29,26 +41,27 @@ public class A1MuseumEnding : A1Sequence
         base.Start();
         if (StoryProgression.ActOneComplete)
         {
-            step = beats.Length;
-            Finish();
+            // Colar já guardado numa partida anterior: falta só sair do museu.
+            step = 0;
+            AdvanceAutomatic();
         }
+    }
+
+    protected override void OnCompleted(string id)
+    {
+        if (id != "hide_necklace")
+            return;
+        StoryProgression.CompleteActOne();
+        FindAnyObjectByType<PlayerInventory>()?.RemoveItem("Colar de Elisa");
     }
 
     protected override void Finish()
     {
-        StoryProgression.CompleteActOne();
-        FindAnyObjectByType<PlayerInventory>()?.RemoveItem("Colar de Elisa");
         ObjectiveMarker.Clear();
-        SetObjective("Colar guardado. Amanhã, os arquivos.\nEnter: continuar para o dia seguinte.");
-    }
-
-    protected override void Update()
-    {
-        base.Update();
-        if (CurrentId == "complete" && !MuseumDialogueUI.IsOpen && Input.GetKeyDown(KeyCode.Return))
-        {
-            Time.timeScale = 1;
-            SceneManager.LoadScene(StoryProgression.ActTwoEntryScene); // jogo completo: segue para o Ato 2
-        }
+        SetObjective("Fim do Ato 1.");
+        busy = true;
+        Time.timeScale = 1;
+        // Jogo completo: segue para o Ato 2 com a tela de carregamento (o jogo não congela na troca).
+        BTMLoadingScreen.Load(StoryProgression.ActTwoEntryScene, "Ato 2", "O dia seguinte no museu");
     }
 }

@@ -86,8 +86,8 @@ public sealed class Act2CameraPlayRunner : MonoBehaviour
         hudTick.Invoke(hud, null);
         var cone = sensor.transform.Find("Campo de visão");
         var beam = cone != null ? cone.GetComponent<MeshRenderer>() : null;
-        Check(beam != null && beam.enabled && beam.sharedMaterial.color.a < 0.1f,
-            "Feixe discreto mostra o campo de visão no museu");
+        Check(beam != null && beam.enabled && beam.sharedMaterial.color.a > 0.08f && beam.sharedMaterial.color.a < 0.3f,
+            "Feixe translúcido mostra o campo de visão no museu");
         bool sawOn = false;
         bool sawOff = false;
         float blinkDeadline = Time.unscaledTime + 0.7f;

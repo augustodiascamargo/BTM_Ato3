@@ -55,6 +55,53 @@ internal static class StorySubtitles
         return (speaker, caption);
     }
 
+    /// <summary>
+    /// Falas dentro do balão oficial (OfficialInterface/DialogoComNome e DialogoNarracao), no mesmo lugar e
+    /// com as mesmas medidas do MuseumDialogueUI. Use SetFramed a cada fala para trocar a moldura (com/sem nome).
+    /// </summary>
+    internal static (TMP_Text speaker, TMP_Text caption, Image frame) AddFramedLines(Transform parent, string speakerName, string captionName)
+    {
+        var host = new GameObject("Área da fala", typeof(RectTransform)).GetComponent<RectTransform>();
+        host.SetParent(parent, false);
+        Place(host, new Vector2(.11f, .064f), new Vector2(.89f, .333f));
+        var frame = new GameObject("Balão", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter)).GetComponent<Image>();
+        frame.transform.SetParent(host, false);
+        frame.sprite = Resources.Load<Sprite>("OfficialInterface/DialogoComNome");
+        frame.raycastTarget = false;
+        var fitter = frame.GetComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        fitter.aspectRatio = frame.sprite != null ? frame.sprite.rect.width / frame.sprite.rect.height : 3452f / 1050f;
+
+        var speaker = MakeText(speakerName, frame.transform, A1ProjectFonts.Body, 23f, GamePalette.Gold);
+        speaker.fontStyle = FontStyles.Bold;
+        speaker.characterSpacing = 1.2f;
+        speaker.enableAutoSizing = true;
+        speaker.fontSizeMin = 16f;
+        speaker.fontSizeMax = 23f;
+        Place(speaker.rectTransform, new Vector2(.157f, .788f), new Vector2(.414f, .912f));
+        var caption = MakeText(captionName, frame.transform, A1ProjectFonts.Body, 34f, GamePalette.Ivory);
+        caption.textWrappingMode = TextWrappingModes.Normal;
+        caption.alignment = TextAlignmentOptions.MidlineLeft;
+        caption.enableAutoSizing = true;
+        caption.fontSizeMin = 21f;
+        caption.fontSizeMax = 34f;
+        caption.lineSpacing = 4f;
+        Place(caption.rectTransform, new Vector2(.087f, .255f), new Vector2(.913f, .712f));
+        return (speaker, caption, frame);
+    }
+
+    /// <summary>Fala com nome: moldura com aba. Narração: moldura sem aba, texto em itálico e um pouco mais alto.</summary>
+    internal static void SetFramed(Image frame, TMP_Text speaker, TMP_Text caption, bool named)
+    {
+        Sprite sprite = Resources.Load<Sprite>(named ? "OfficialInterface/DialogoComNome" : "OfficialInterface/DialogoNarracao");
+        if (sprite != null && frame.sprite != sprite)
+            frame.sprite = sprite;
+        speaker.gameObject.SetActive(named);
+        caption.fontStyle = named ? FontStyles.Normal : FontStyles.Italic;
+        Place(caption.rectTransform, named ? new Vector2(.087f, .255f) : new Vector2(.087f, .21f),
+            named ? new Vector2(.913f, .712f) : new Vector2(.913f, .76f));
+    }
+
     internal static TMP_Text MakeText(string name, Transform parent, TMP_FontAsset font, float size, Color color)
     {
         var text = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();

@@ -26,7 +26,9 @@ public class SecurityCamera : MonoBehaviour
     [SerializeField, Min(0.05f)] private float sweepSpeed = 0.12f;
     [SerializeField, Min(0f)] private float endpointPause = 0.7f;
     [SerializeField] private bool museumMode;
-    [SerializeField] private Color museumBeamColor = new Color(0.45f, 0.72f, 0.9f, 0.055f);
+    // Opacidade maior que a original (0,055): o campo de visão no museu quase não aparecia.
+    [SerializeField] private Color museumBeamColor = new Color(0.45f, 0.72f, 0.9f, 0.14f);
+    [SerializeField] private Color museumWatchColor = new Color(1f, 0.68f, 0.15f, 0.22f);
 
     public void ConfigureMuseum(float distance, float angle, float seconds)
     {
@@ -168,6 +170,8 @@ public class SecurityCamera : MonoBehaviour
         SeesPlayer = seesPlayer;
         if (museumMode)
         {
+            // O cone fica âmbar enquanto enxerga o jogador, como o ícone da HUD.
+            SetConeColor(seesPlayer ? museumWatchColor : museumBeamColor);
             var mission = Act2MissionFlow.Instance;
             bool suspicious = seesPlayer && mission != null && !mission.IsFailed && !mission.IsComplete &&
                 mission.IsPerformingSuspiciousAction && !Act2BodySwapTransition.IsPlaying && !Act2Inventory.IsOpen &&

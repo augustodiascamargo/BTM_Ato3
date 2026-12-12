@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Mira travada no combate: Tab (ou o botão do meio do mouse, como no Ato 2) trava/destrava no guarda
-/// mais perto do centro da tela.
+/// Mira travada no combate: o botão do meio do mouse (como nos Atos 1 e 2) trava/destrava no guarda
+/// mais perto do centro da tela. O Tab ficou para o objetivo, igual ao Ato 1 (veja Act3Hud).
+/// Dá para ligar uma tecla extra no campo "key" (padrão: nenhuma).
 /// Com a mira travada, mexer o mouse para um lado troca para o guarda mais perto daquele lado
 /// (a roda do mouse também troca). Com a mira travada, Elisa/Ethan fica de frente para o guarda
 /// (os socos vão nele) e a câmera mantém os dois no quadro.
@@ -12,7 +13,8 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3LockOn : MonoBehaviour
 {
-    [SerializeField] KeyCode key = KeyCode.Tab;
+    [Tooltip("Tecla extra para travar a mira (além do botão do meio). Não use Tab: é o atalho do objetivo.")]
+    [SerializeField] KeyCode key = KeyCode.None;
     [SerializeField] float range = 12f;
     [SerializeField] float breakRange = 16f;
     [SerializeField] float cameraPitch = 14f;
@@ -41,7 +43,7 @@ public sealed class Act3LockOn : MonoBehaviour
         if (Act3Cards.IsPlaying)
             return;
 
-        if (Input.GetKeyDown(key) || Input.GetMouseButtonDown(2))
+        if ((key != KeyCode.None && key != KeyCode.Tab && Input.GetKeyDown(key)) || Input.GetMouseButtonDown(2))
         {
             if (Target == null) Lock(FindBest(null));
             else Unlock();

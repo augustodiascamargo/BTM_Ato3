@@ -29,6 +29,10 @@ public sealed class OfficialPlayerHud : MonoBehaviour
     private float flashRemaining, flashDuration;
     private CanvasGroup visibility;
     private TMP_Text meterLabel;
+    // Ícone de câmera (mesma arte oficial do Ato 2): aparece quando há câmeras ligadas na cena
+    // e pisca aceso enquanto alguma delas vê o jogador.
+    private Image cameraImage;
+    private Sprite cameraOn, cameraOff;
     private string MirrorSpriteName => controller == null ? "Mirror"
         : controller.CharacterRole == A1PlayerCharacterRole.Ethan ? "MirrorEthan" : "MirrorElisa";
 
@@ -78,6 +82,7 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         var labelShadow = label.AddComponent<Shadow>();
         labelShadow.effectColor = new Color(0, 0, 0, .9f);
         labelShadow.effectDistance = new Vector2(1, -1);
+        hud.BuildCameraIcon(go.transform);
         var shader = Resources.Load<Shader>("OfficialHUD/DamageFlash");
         if (shader != null)
         {
@@ -117,6 +122,7 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         bool stealth = controller != null && !controller.CanFight;
         visibility.alpha = A1PlayerController.IsGameplayBlocked ? 0 : 1;
         float amount;
+        FuryMeter fury = null;
         if (stealth)
         {
             var meter = owner.GetComponent<EthanStealthMeter>();
@@ -124,8 +130,8 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         }
         else
         {
-            var meter = owner.GetComponent<FuryMeter>();
-            amount = meter != null ? meter.Charge : 0;
+            fury = owner.GetComponent<FuryMeter>();
+            amount = fury != null ? fury.Charge : 0;
         }
 
         // Reserve the full sprite for actual full charge / detection.
@@ -133,15 +139,76 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         meterImage.sprite = LoadSprite((stealth ? "Stealth" : "Fury") + level);
         string status = stealth
             ? amount >= 1 ? "DETECTADO" : amount > .02f ? "SENDO OBSERVADO  ·  " + Mathf.CeilToInt(amount * 100) + "%" : "DISCRETO"
-            : amount >= 1 ? "FÚRIA COMPLETA" : "FÚRIA  ·  " + Mathf.RoundToInt(amount * 100) + "%";
+            : fury != null && fury.IsEmpowered ? "FÚRIA ATIVA"
+            : fury != null && fury.IsReady ? "FÚRIA PRONTA  ·  APERTE " + fury.ActivateKey
+            : "FÚRIA  ·  " + Mathf.RoundToInt(amount * 100) + "%";
         if (meterLabel.text != status) meterLabel.text = status;
-        meterLabel.color = stealth && amount > .02f ? GamePalette.Warning : GamePalette.Ivory;
+        UpdateCameraIcon(stealth);
+        meterLabel.color = (stealth && amount > .02f) || (fury != null && fury.IsReady) ? GamePalette.Warning : GamePalette.Ivory;
         if (flashRemaining <= 0 || damageMaterial == null)
             return;
         flashRemaining = Mathf.Max(0, flashRemaining - Time.unscaledDeltaTime);
         float elapsed = 1 - flashRemaining / flashDuration;
         // Hold the red peak briefly, then reveal the new health sprite smoothly.
         damageMaterial.SetFloat(FlashAmount, 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, 1, elapsed)));
+    }
+
+    private void BuildCameraIcon(Transform parent)
+    {
+        var on = Resources.Load<Texture2D>("OfficialHUD/CameraOn");
+        var off = Resources.Load<Texture2D>("OfficialHUD/CameraOff");
+        if (on == null || off == null)
+            return;
+        // Mesmo recorte (sem as margens transparentes) para os dois estados: a luz não desloca a carcaça.
+        Rect shared = new Rect(0, 0, on.width, on.height);
+        if (on.isReadable && off.isReadable && on.width == off.width && on.height == off.height)
+        {
+            Rect a = VisibleRect(on), b = VisibleRect(off);
+            shared = Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin),
+                Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+        }
+        cameraOn = Sprite.Create(on, shared, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+        cameraOff = Sprite.Create(off, shared, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+        var go = new GameObject("AvisoCamera", typeof(RectTransform), typeof(Image));
+        go.layer = 5;
+        go.transform.SetParent(parent, false);
+        cameraImage = go.GetComponent<Image>();
+        cameraImage.sprite = cameraOff;
+        cameraImage.preserveAspect = true;
+        cameraImage.raycastTarget = false;
+        var rect = cameraImage.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+        // Logo abaixo do medidor circular, à esquerda do texto de estado.
+        rect.anchoredPosition = new Vector2(30, -112);
+        rect.sizeDelta = new Vector2(118, 82);
+        cameraImage.enabled = false;
+    }
+
+    private static Rect VisibleRect(Texture2D texture)
+    {
+        var pixels = texture.GetPixels32();
+        int minX = texture.width, minY = texture.height, maxX = 0, maxY = 0;
+        for (int y = 0; y < texture.height; y++)
+            for (int x = 0; x < texture.width; x++)
+                if (pixels[y * texture.width + x].a > 0)
+                {
+                    minX = Mathf.Min(minX, x); minY = Mathf.Min(minY, y);
+                    maxX = Mathf.Max(maxX, x); maxY = Mathf.Max(maxY, y);
+                }
+        return maxX < minX ? new Rect(0, 0, texture.width, texture.height) : new Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+    }
+
+    private void UpdateCameraIcon(bool stealth)
+    {
+        if (cameraImage == null)
+            return;
+        bool show = stealth && A1SecurityCamera.AnyActive;
+        if (cameraImage.enabled != show)
+            cameraImage.enabled = show;
+        if (!show)
+            return;
+        bool blinkOn = Mathf.Repeat(Time.unscaledTime, .6f) < .3f;
+        cameraImage.sprite = A1SecurityCamera.AnySeesPlayer && blinkOn ? cameraOn : cameraOff;
     }
 
     private void OnDisable()
@@ -155,6 +222,8 @@ public sealed class OfficialPlayerHud : MonoBehaviour
     {
         if (damageMaterial != null)
             Destroy(damageMaterial);
+        if (cameraOn != null) Destroy(cameraOn);
+        if (cameraOff != null) Destroy(cameraOff);
     }
 
     private Image Art(string name, string spriteName, Vector2 position, Vector2 size, Transform parent = null)

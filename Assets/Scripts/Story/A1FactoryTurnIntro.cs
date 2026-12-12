@@ -132,6 +132,16 @@ public class A1FactoryTurnIntro : A1Sequence
     {
         const float preparationTime = 3f;
         SetObjective("Prepare-se para enfrentar os guardas.");
+        // Mesma apresentação de entrada em combate do Ato 3: a câmera passa pelos guardas e pelo herói.
+        yield return new WaitWhile(() => A1PlayerController.IsGameplayBlocked && !Act3CombatIntro.IsPlaying);
+        var factory = FindAnyObjectByType<A1FactoryScene>();
+        if (factory != null && factory.PlayerTransform != null)
+        {
+            bool introDone = false;
+            Act3CombatIntro.Play(factory.PlayerTransform, factory.CombatGuards,
+                "ETHAN", "No corpo de Elisa", "GUARDAS DA FÁBRICA", "Dois contra um", () => introDone = true);
+            yield return new WaitUntil(() => introDone);
+        }
         var (banner, timer) = FactoryCombatWarning.Create(Hud);
         float elapsed = 0f;
         while (elapsed < preparationTime || A1PlayerController.IsGameplayBlocked)

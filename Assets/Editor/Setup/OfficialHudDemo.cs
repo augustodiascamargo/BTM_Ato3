@@ -189,6 +189,8 @@ public sealed class OfficialHudDemoRunner : MonoBehaviour
             }
 
             ScreenCapture.CaptureScreenshot(Output + "/FuriaCheia.png");
+            // A fúria cheia espera o R (como no Ato 3); a demonstração aciona por código.
+            fury.TryActivate();
             stage = "FÚRIA ATIVA — o bônus entra e a carga diminui até esvaziar";
             yield return new WaitForSecondsRealtime(8);
             Record("Fury activates and expires", !fury.IsEmpowered && fury.Charge < .01f);

@@ -153,7 +153,8 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         };
         for (int i = 0; i < 3; i++)
         {
-            PickupToastUI.Show(titles[i] + " — " + (i + 1) + "/3", exchanges[recipient.Id][i]);
+            // Conversa no balão de diálogo (nome na aba), como nos Atos 1 e 3.
+            PickupToastUI.ShowSpeech(titles[i], exchanges[recipient.Id][i]);
             while (PickupToastUI.IsOpen) yield return null;
             if (ended) { conversation = false; yield break; }
         }

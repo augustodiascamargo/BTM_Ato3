@@ -44,6 +44,7 @@ public class OpeningDreamCutscene : MonoBehaviour
     private GameObject factory, morning, woman, necklace, mirror;
     private Image mirrorGlass, mirrorPortrait, fade;
     private TMP_Text title, location, speaker, caption, controls;
+    private Image speechFrame;
     private Animator worker, womanAnimator;
     private Transform upperArm, forearm, hand;
     private MeshRenderer[] necklaceSurfaces;
@@ -204,9 +205,9 @@ public class OpeningDreamCutscene : MonoBehaviour
         location.gameObject.SetActive(title.gameObject.activeSelf);
         bool named = activePage.Name.Length > 0;
         speaker.text = activePage.Name;
-        speaker.gameObject.SetActive(named);
         caption.text = activePage.Text;
-        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)caption.transform.parent);
+        // Fala e narração no balão da interface, como nas conversas do museu.
+        StorySubtitles.SetFramed(speechFrame, speaker, caption, named);
         controls.text = waking ? "Espaço · Ir ao museu" : "Espaço · Avançar     Esc · Pular";
     }
 
@@ -345,7 +346,7 @@ public class OpeningDreamCutscene : MonoBehaviour
         mirrorPortrait.preserveAspect = true;
 
         StorySubtitles.AddShade(canvas.transform);
-        (speaker, caption) = StorySubtitles.AddLines(canvas.transform, "Quem fala", "Legenda");
+        (speaker, caption, speechFrame) = StorySubtitles.AddFramedLines(canvas.transform, "Quem fala", "Legenda");
         controls = Label("Controles", canvas.transform, new Vector2(.06f, .019f), new Vector2(.94f, .061f), A1ProjectFonts.Body,
             18f, GamePalette.Muted, TextAlignmentOptions.Center);
         fade = MakeImage("Transição", canvas.transform, Vector2.zero, Vector2.one, Color.black);

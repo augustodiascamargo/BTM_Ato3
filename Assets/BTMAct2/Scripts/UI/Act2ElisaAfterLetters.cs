@@ -142,7 +142,7 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
         if (Keyboard.current.spaceKey.wasPressedThisFrame && Application.CanStreamedLevelBeLoaded(NextActScene))
         {
             Time.timeScale = 1;
-            SceneTransitionController.LoadWithIntro(NextActScene);
+            BTMLoadingScreen.Load(NextActScene, "Ato 3", "A noite do ataque");
             return;
         }
         bool replayMission = Keyboard.current.rKey.wasPressedThisFrame;

@@ -64,8 +64,9 @@ public sealed class Act2TeamCharacters : MonoBehaviour
     }
 
     /// <summary>
-    /// O Ethan do museu usava um rig antigo (ossos desproporcionais, corpo sumindo). Entra o modelo atual do time,
-    /// com a altura média dos guardas da cena e os pés na base da cápsula do jogador.
+    /// O Ethan do museu usava um rig antigo (ossos desproporcionais, corpo sumindo). Entra o mesmo Ethan do Ato 1
+    /// (Act1EthanLook: mesmo rosto e texturas; antes entrava outro modelo e o rosto mudava de um ato para o outro).
+    /// Sem ele, cai no modelo da biblioteca do time. Altura média dos guardas da cena e pés na base da cápsula.
     /// </summary>
     void SwapEthan()
     {
@@ -73,7 +74,8 @@ public sealed class Act2TeamCharacters : MonoBehaviour
         if (player == null) return;
         Animator animator = player.GetComponent<Animator>();
         if (animator == null || !animator.isHuman || TeamModelSwap.IsSwapped(animator)) return;
-        GameObject prefab = TeamCharacterLibrary.Get("Ethan");
+        GameObject template = Act1EthanLook.CreateTemplate(player.transform.position + Vector3.down * 500f);
+        GameObject prefab = template != null ? template : TeamCharacterLibrary.Get("Ethan");
         if (prefab == null) return;
         float total = 0f; int count = 0;
         foreach (MuseumGuard guard in FindObjectsByType<MuseumGuard>(FindObjectsInactive.Exclude))
@@ -88,6 +90,8 @@ public sealed class Act2TeamCharacters : MonoBehaviour
         CharacterController cc = player.GetComponent<CharacterController>();
         float foot = cc != null ? cc.bounds.min.y : player.transform.position.y;
         GameObject swapped = TeamModelSwap.Apply(animator, prefab, 1f, height, foot);
+        // A cópia temporária do Ato 1 só serviu de molde para o Apply.
+        if (template != null) Destroy(template);
         if (swapped == null) return;
         foreach (Renderer r in swapped.GetComponentsInChildren<Renderer>()) r.SetPropertyBlock(null);
     }

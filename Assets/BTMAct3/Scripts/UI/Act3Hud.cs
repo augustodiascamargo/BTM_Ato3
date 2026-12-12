@@ -8,6 +8,8 @@ using UnityEngine.UI;
 ///   barra de vida verde e o ícone de câmera (acende quando algum guarda está vendo a jogadora);
 /// - canto superior direito: espelho com a silhueta de quem está no controle e o objetivo numa caixa de madeira;
 /// - combo numa caixa pequena à direita e avisos no centro.
+/// O objetivo funciona como no Ato 1: o Tab mostra/esconde a caixa (antes o Tab travava a mira).
+/// Quando o objetivo muda, a caixa aparece sozinha por alguns segundos e depois some.
 /// A API estática é a mesma de antes, então Act3Mission, Act3Fury, Act3Character etc. não mudam.
 /// </summary>
 public sealed class Act3Hud : MonoBehaviour
@@ -20,6 +22,11 @@ public sealed class Act3Hud : MonoBehaviour
 
     TMP_Text objectiveText;
     Image objectivePanel;
+    TMP_Text objectiveHint;
+    const float ObjectiveShowSeconds = 6f;
+    float objectiveTimer;
+    bool objectivePinned;
+    bool objectiveForced;
     TMP_Text characterText;
     TMP_Text bannerText;
     TMP_Text defenseText;
@@ -84,11 +91,38 @@ public sealed class Act3Hud : MonoBehaviour
             canvas.enabled = visible;
     }
 
-    public static void SetObjective(string text)
+    /// <summary>
+    /// Troca o objetivo. Texto novo aparece por alguns segundos; depois só com o Tab.
+    /// alwaysShow deixa a caixa fixa na tela (ex.: "Pressione R para tentar de novo").
+    /// </summary>
+    public static void SetObjective(string text, bool alwaysShow = false)
     {
         Act3Hud hud = Get();
+        text = text ?? "";
+        if (hud.objectiveText.text != text)
+            hud.objectiveTimer = ObjectiveShowSeconds;
         hud.objectiveText.text = text;
-        hud.objectivePanel.gameObject.SetActive(!string.IsNullOrEmpty(text));
+        hud.objectiveForced = alwaysShow;
+        hud.UpdateObjectiveBox();
+    }
+
+    void UpdateObjectiveBox()
+    {
+        bool hasText = !string.IsNullOrEmpty(objectiveText.text);
+        bool cutscene = Act3Cards.IsPlaying || Act3CombatIntro.IsPlaying;
+        // Tab: mesmo atalho do Ato 1 (lá abre o painel de objetivo/inventário).
+        if (!cutscene && Input.GetKeyDown(KeyCode.Tab))
+        {
+            objectivePinned = !objectivePinned;
+            objectiveTimer = 0f;
+        }
+        if (objectiveTimer > 0f)
+            objectiveTimer -= Time.unscaledDeltaTime;
+        bool show = hasText && (objectivePinned || objectiveForced || objectiveTimer > 0f);
+        if (objectivePanel.gameObject.activeSelf != show)
+            objectivePanel.gameObject.SetActive(show);
+        if (objectiveHint != null)
+            objectiveHint.text = hasText && !cutscene ? (show ? "TAB  ·  ESCONDER OBJETIVO" : "TAB  ·  OBJETIVO") : "";
     }
 
     public static void SetCharacter(string name, Color color)
@@ -160,6 +194,7 @@ public sealed class Act3Hud : MonoBehaviour
     {
         UpdateTopLeft();
         UpdatePortrait();
+        UpdateObjectiveBox();
 
         if (comboPop > 0f)
         {
@@ -336,6 +371,14 @@ public sealed class Act3Hud : MonoBehaviour
         objectiveText.fontSizeMin = 15f;
         objectiveText.fontSizeMax = 22f;
         objectivePanel.gameObject.SetActive(false);
+        // Atalho no canto inferior esquerdo, como no Ato 1 ("TAB · OBJETIVO / INVENTÁRIO").
+        objectiveHint = Label(transform, "", 18f, TextAlignmentOptions.Left);
+        Place(objectiveHint.rectTransform, new Vector2(0f, 0f), new Vector2(28f, 22f), new Vector2(520f, 30f));
+        objectiveHint.fontStyle = FontStyles.Bold;
+        objectiveHint.characterSpacing = 2f;
+        objectiveHint.color = new Color(0.91f, 0.79f, 0.55f);
+        objectiveHint.outlineWidth = 0.2f;
+        objectiveHint.outlineColor = new Color32(0, 0, 0, 220);
 
         // --- Combo (lado direito, no meio da tela) numa caixa pequena.
         GameObject comboRoot = new GameObject("Combo", typeof(RectTransform), typeof(CanvasGroup));

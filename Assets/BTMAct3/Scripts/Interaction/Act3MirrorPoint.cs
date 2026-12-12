@@ -27,7 +27,7 @@ public sealed class Act3MirrorPoint : MonoBehaviour
 
         bool near = (player.position - transform.position).sqrMagnitude <= radius * radius;
         if (near)
-            Act3InteractMarker.Request(transform.position + Vector3.up * 2f, "Chamar Elisa");
+            Act3InteractMarker.Request(transform.position + Vector3.up * 1.6f, "Chamar Elisa"); // logo acima da moldura do espelho de pé
         if (near && Input.GetKeyDown(KeyCode.E))
         {
             used = true;

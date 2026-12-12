@@ -286,7 +286,9 @@ public class PlayerInteraction : MonoBehaviour
 
         foreach (Renderer renderer in renderers)
         {
-            if (!renderer.enabled)
+            // O losango do objetivo (Act2MissionInteractable) não é o objeto: fica de fora da altura do selo.
+            if (!renderer.enabled || renderer.transform.parent != null &&
+                renderer.transform.parent.name == "Indicador_Objetivo_Atual")
                 continue;
 
             if (!hasBounds)
@@ -314,7 +316,13 @@ public class PlayerInteraction : MonoBehaviour
         }
         else
         {
-            promptHeight = promptTarget.position.y + 2.3f;
+            // Ponto sem malha (ex.: "Assumir seu posto"): antes ficava 2,3 m acima do ponto e parecia voando.
+            // Agora fica na altura de uma mesa/balcão, medida a partir do chão embaixo do ponto.
+            float floor = promptTarget.position.y;
+            if (Physics.Raycast(promptTarget.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit ground, 3f,
+                    ~0, QueryTriggerInteraction.Ignore))
+                floor = ground.point.y;
+            promptHeight = floor + 1.15f;
         }
 
         MuseumExhibit exhibit = promptTarget.GetComponent<MuseumExhibit>();
