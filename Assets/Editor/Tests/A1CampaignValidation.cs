@@ -113,7 +113,8 @@ public class A1CampaignValidationRunner : MonoBehaviour
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
-        deadline = Time.realtimeSinceStartup + 240;
+        // Folga para PCs/Editor mais lentos: o sonho e a apresentação de combate avançam pelo tempo de jogo.
+        deadline = Time.realtimeSinceStartup + 480;
         Application.logMessageReceived += OnLog;
     }
 
@@ -285,7 +286,8 @@ public class A1CampaignValidationRunner : MonoBehaviour
             !StoryProgression.ActOneComplete && StoryProgression.GetContinueScene() == "A1_Sonho_Ethan",
             "New game resets completion and starts at dream");
         SceneManager.LoadScene("A1_Sonho_Ethan");
-        float mirrorDeadline = Time.realtimeSinceStartup + 24f;
+        // As páginas do sonho contam no máximo 0,075 s por quadro: com o Editor lento o espelho demora mais.
+        float mirrorDeadline = Time.realtimeSinceStartup + 75f;
         while (GameObject.Find("Espelho_na_Mao") == null && Time.realtimeSinceStartup < mirrorDeadline)
             yield return null;
         A1CampaignValidation.Check(GameObject.Find("Reflexo_Elisa")?.GetComponent<UnityEngine.UI.Image>().sprite?.name == "MirrorElisa",
@@ -415,7 +417,7 @@ public class A1CampaignValidationRunner : MonoBehaviour
                     guards[0].TakeDamage(1000);
                     A1CampaignValidation.Check(guards[0].CurrentHealth == hp, "Guard immunity lasts through combat preparation");
                     yield return Capture("Aviso_Combate_Fabrica.png");
-                    float preparationDeadline = Time.realtimeSinceStartup + 5f;
+                    float preparationDeadline = Time.realtimeSinceStartup + 10f;
                     while (guards.Any(g => !g.GetComponent<A1EnemyAI>().enabled) && Time.realtimeSinceStartup < preparationDeadline)
                         yield return null;
                     A1CampaignValidation.Check(GameObject.Find("Aviso_Combate_Fabrica") == null && guards.All(g => g.GetComponent<A1EnemyAI>().enabled),
@@ -604,8 +606,12 @@ public class A1CampaignValidationRunner : MonoBehaviour
         Physics.SyncTransforms();
         var meter = player.GetComponent<EthanStealthMeter>();
         var health = player.GetComponent<A1PlayerHealth>();
-        float firstExposureDeadline = Time.realtimeSinceStartup + 2f;
-        while (meter.Exposure <= .05f && !health.IsDead && Time.realtimeSinceStartup < firstExposureDeadline)
+        // Conta pelo tempo de jogo (o mesmo que enche a barra): logo depois de reiniciar a fase os primeiros
+        // quadros podem demorar segundos reais e a barra ainda nem começou a encher.
+        float firstExposureDeadline = Time.time + 2f;
+        float firstExposureRealLimit = Time.realtimeSinceStartup + 15f;
+        while (meter.Exposure <= .05f && !health.IsDead && Time.time < firstExposureDeadline &&
+               Time.realtimeSinceStartup < firstExposureRealLimit)
             yield return null;
         A1CampaignValidation.Check(meter.Exposure > .05f && meter.Exposure < 1f, source + " progressively fills Ethan's bar");
         if (useCamera)
