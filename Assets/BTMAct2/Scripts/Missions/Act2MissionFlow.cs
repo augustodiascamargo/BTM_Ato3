@@ -225,9 +225,18 @@ public sealed class Act2MissionFlow : MonoBehaviour
             }
             PickupToastUI.ShowLiveConversation(node.ResponseTitle, response);
         }
+        else if (IsSpeaker(node.ResponseTitle))
+            // Fala ou narração de um personagem: balão de diálogo com a aba do nome, como nos Atos 1 e 3.
+            PickupToastUI.ShowSpeech(SpeakerName(node.ResponseTitle), node.ResponseText);
         else
             PickupToastUI.Show(node.ResponseTitle, node.ResponseText);
     }
+
+    private static bool IsSpeaker(string title) =>
+        title == "ETHAN" || title == "ELISA" || title == "FAXINEIRA" || title == "FIM DO TURNO";
+
+    private static string SpeakerName(string title) =>
+        title == "FIM DO TURNO" ? "" : char.ToUpperInvariant(title[0]) + title.Substring(1).ToLowerInvariant();
 
     private IEnumerator InterruptMirror(MuseumGuard witness)
     {
@@ -469,6 +478,13 @@ public sealed class Act2MissionFlow : MonoBehaviour
         if (Act2Inventory.Instance != null) Act2Inventory.Instance.enabled = false;
         var camera = FindFirstObjectByType<CameraController>();
         if (camera != null) camera.enabled = false;
+        if (IsFailed)
+        {
+            // Mesma tela de derrota dos outros atos (moldura do inventário, Tentar novamente / Menu inicial).
+            BTMDefeatScreen.Show("Flagrado", failureReason, () => SceneManager.LoadScene(SceneManager.GetActiveScene().path));
+            endingShown = true;
+            return;
+        }
         GameObject end = new GameObject("Fim_Primeira_Parte", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         end.transform.SetParent(transform, false);
         end.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;

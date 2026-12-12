@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+using Unity.AI.Navigation;
 
 /// <summary>
 /// Instala a gameplay da primeira parte no mapa final do museu.
@@ -107,9 +108,16 @@ public static class Act2FinalMuseumGameplay
             "Ethan volta ao posto e age normalmente enquanto Elisa prepara a mobilização dos trabalhadores.");
 
         AddThrowable(root, "Distração_Entrada", new Vector3(-5.5f, 0.45f, -6.5f));
-        AddThrowable(root, "Distração_Rotunda", new Vector3(15.8f, 0.45f, -4.8f));
+        // Antes ficava a 1 m do espelho (15,8; -4,8): o "PEGAR" da caixa disputava com o do espelho.
+        AddThrowable(root, "Distração_Rotunda", new Vector3(19.4f, 0.45f, -1.6f));
         AddThrowable(root, "Distração_Segunda_RI", new Vector3(-3.5f, 0.45f, 12.2f));
 
+        // O posto do Ethan era só um ponto no ar ("ASSUMIR SEU POSTO" flutuando): agora há uma mesa com a lista.
+        AddPostDesk(root, new Vector3(17.2f, 0f, 14.0f));
+        // O espelho de mão do mapa ficava solto na parede: um aparador embaixo segura o espelho.
+        AddMirrorStand(root);
+
+        EnsureGuardNavigation();
         InstallGuards(root);
         InstallRevoltsPatrols(root);
         InstallCircularRoomEntrance(root);
@@ -242,18 +250,211 @@ public static class Act2FinalMuseumGameplay
 
     private static void AddThrowable(Transform root, string name, Vector3 position)
     {
+        // Caixinha de madeira menor (antes um cubo de 38 cm que, carregado, cobria o corpo do Ethan).
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
         go.tag = "Throwable";
         go.transform.SetParent(root, false);
         go.transform.position = position;
-        go.transform.localScale = new Vector3(0.38f, 0.38f, 0.38f);
+        go.transform.localScale = new Vector3(0.26f, 0.18f, 0.2f);
         go.GetComponent<Renderer>().sharedMaterial = NewMaterial(new Color(0.42f, 0.27f, 0.14f));
+        Material band = NewMaterial(new Color(0.22f, 0.13f, 0.07f));
+        foreach (float x in new[] { -0.36f, 0.36f })
+        {
+            GameObject strap = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            strap.name = "Cinta";
+            strap.transform.SetParent(go.transform, false);
+            strap.transform.localPosition = new Vector3(x, 0f, 0f);
+            strap.transform.localScale = new Vector3(0.12f, 1.04f, 1.04f);
+            strap.GetComponent<Renderer>().sharedMaterial = band;
+            Object.Destroy(strap.GetComponent<Collider>());
+        }
 
         Rigidbody body = go.AddComponent<Rigidbody>();
         body.mass = 0.8f;
         body.isKinematic = true;
         go.AddComponent<NoiseEmitter>();
+    }
+
+    /// <summary>Chão embaixo de um ponto (primeiro colisor sólido), ou a altura padrão do piso do mapa.</summary>
+    private static float FloorBelow(Vector3 point, float fallback = -0.48f)
+    {
+        foreach (RaycastHit hit in Physics.RaycastAll(point + Vector3.up * 1.5f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+            if (hit.collider.GetComponentInParent<CharacterController>() == null && hit.point.y < point.y + 1.2f)
+                return hit.point.y;
+        return fallback;
+    }
+
+    private static GameObject Part(Transform parent, string name, Vector3 position, Vector3 size, Material material, bool solid = false)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = position;
+        go.transform.localScale = size;
+        go.GetComponent<Renderer>().sharedMaterial = material;
+        if (!solid) Object.Destroy(go.GetComponent<Collider>());
+        return go;
+    }
+
+    /// <summary>
+    /// Mesa do posto do Ethan ao lado de onde ele começa (sem invadir parede: testa atrás, à esquerda, à direita
+    /// e à frente). Os pontos "assumir posto", "ler a lista" e "encerrar o dia" passam para cima dela.
+    /// </summary>
+    private static void AddPostDesk(Transform root, Vector3 spawn)
+    {
+        float floor = FloorBelow(new Vector3(spawn.x, 0.5f, spawn.z));
+        const float height = 0.78f;
+        Vector3 half = new Vector3(0.85f, height * 0.5f, 0.35f);
+        Vector3[] offsets = { Vector3.forward, Vector3.right, Vector3.left, Vector3.back };
+        Vector3 center = Vector3.zero;
+        Quaternion rotation = Quaternion.identity;
+        bool found = false;
+        foreach (float distance in new[] { 1.0f, 1.25f })
+        {
+            foreach (Vector3 offset in offsets)
+            {
+                Vector3 c = new Vector3(spawn.x, floor, spawn.z) + offset * distance;
+                Quaternion r = Quaternion.LookRotation(-offset, Vector3.up);
+                bool blocked = false;
+                foreach (Collider hit in Physics.OverlapBox(c + Vector3.up * (half.y + 0.05f), half + new Vector3(0.1f, -0.02f, 0.1f), r, ~0, QueryTriggerInteraction.Ignore))
+                    if (hit.GetComponentInParent<CharacterController>() == null) { blocked = true; break; }
+                if (blocked) continue;
+                center = c;
+                rotation = r;
+                found = true;
+                break;
+            }
+            if (found) break;
+        }
+        if (!found) return;
+
+        Transform desk = new GameObject("Mesa_Posto_Ethan").transform;
+        desk.SetParent(root, false);
+        desk.SetPositionAndRotation(center, rotation);
+        Material wood = NewMaterial(new Color(0.34f, 0.2f, 0.11f));
+        Material dark = NewMaterial(new Color(0.18f, 0.1f, 0.06f));
+        Material paper = NewMaterial(new Color(0.93f, 0.9f, 0.8f));
+        // Tampo e painel sólidos (o jogador não atravessa); pernas só visuais. O painel fica do lado do Ethan.
+        Part(desk, "Tampo", new Vector3(0f, height - 0.025f, 0f), new Vector3(1.7f, 0.05f, 0.7f), wood, true);
+        Part(desk, "Painel_Frontal", new Vector3(0f, height * 0.55f, -0.31f), new Vector3(1.6f, height * 0.7f, 0.03f), dark, true);
+        foreach (float x in new[] { -0.8f, 0.8f })
+            foreach (float z in new[] { -0.3f, 0.3f })
+                Part(desk, "Perna", new Vector3(x, (height - 0.05f) * 0.5f, z), new Vector3(0.06f, height - 0.05f, 0.06f), dark);
+        GameObject book = Part(desk, "Livro_De_Ponto", new Vector3(-0.45f, height + 0.025f, 0.05f), new Vector3(0.34f, 0.04f, 0.25f), dark);
+        GameObject list = Part(desk, "Lista_Ethan", new Vector3(0.5f, height + 0.004f, 0.05f), new Vector3(0.21f, 0.004f, 0.29f), paper);
+        list.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
+
+        // Pontos de interação em cima do que eles representam.
+        MoveNode(root, "Posto_Ethan_Final", book.transform.position);
+        MoveNode(root, "Encerrar_Dia_Final", book.transform.position);
+        MoveNode(root, "Lista_Ethan_Final", list.transform.position);
+    }
+
+    private static void MoveNode(Transform root, string name, Vector3 position)
+    {
+        Transform node = root.Find(name);
+        if (node != null) node.position = position + Vector3.up * 0.05f;
+    }
+
+    /// <summary>Aparador encostado na parede embaixo do espelho de mão do mapa (sem colisor: não corta a visão do espelho).</summary>
+    private static void AddMirrorStand(Transform root)
+    {
+        GameObject map = GameObject.Find(MapName);
+        if (map == null) return;
+        Renderer disc = null;
+        foreach (Renderer part in map.GetComponentsInChildren<Renderer>())
+            if (part.name == "Vishhhh:pDisc2") { disc = part; break; }
+        if (disc == null) return;
+
+        // Peças pequenas em volta do disco (vidro, moldura e cabo) formam o espelho.
+        Bounds mirror = disc.bounds;
+        foreach (Renderer part in map.GetComponentsInChildren<Renderer>())
+        {
+            Bounds b = part.bounds;
+            if (b.size.magnitude > 0.9f) continue;
+            Vector3 d = b.center - disc.bounds.center;
+            if (d.magnitude < 0.45f) mirror.Encapsulate(b);
+        }
+
+        // Parede mais próxima: dela sai o aparador.
+        Vector3 center = mirror.center;
+        Vector3 normal = Vector3.zero;
+        float best = 1.2f;
+        foreach (Vector3 dir in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+            foreach (RaycastHit hit in Physics.RaycastAll(center, dir, best, ~0, QueryTriggerInteraction.Ignore))
+                if (hit.distance < best && hit.collider.GetComponentInParent<CharacterController>() == null &&
+                    !mirror.Contains(hit.point))
+                {
+                    best = hit.distance;
+                    normal = Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized;
+                }
+        if (normal == Vector3.zero) return;
+
+        float floor = FloorBelow(new Vector3(center.x, mirror.min.y, center.z) + normal * 0.25f);
+        float top = mirror.min.y - 0.005f;
+        float height = top - floor;
+        if (height < 0.25f || height > 1.6f) return;
+
+        Vector3 wallPoint = center - normal * best;
+        Transform stand = new GameObject("Aparador_Espelho").transform;
+        stand.SetParent(root, false);
+        stand.position = new Vector3(wallPoint.x, floor, wallPoint.z) + normal * 0.2f;
+        stand.rotation = Quaternion.LookRotation(normal, Vector3.up);
+        Material wood = NewMaterial(new Color(0.3f, 0.17f, 0.09f));
+        Material dark = NewMaterial(new Color(0.16f, 0.09f, 0.05f));
+        Material cloth = NewMaterial(new Color(0.45f, 0.08f, 0.09f));
+        Part(stand, "Tampo", new Vector3(0f, height - 0.02f, 0f), new Vector3(0.7f, 0.04f, 0.36f), wood);
+        Part(stand, "Toalha", new Vector3(0f, height + 0.002f, 0f), new Vector3(0.5f, 0.004f, 0.3f), cloth);
+        Part(stand, "Gaveta", new Vector3(0f, height - 0.11f, 0.005f), new Vector3(0.64f, 0.14f, 0.34f), dark);
+        foreach (float x in new[] { -0.31f, 0.31f })
+            foreach (float z in new[] { -0.14f, 0.14f })
+                Part(stand, "Perna", new Vector3(x, (height - 0.04f) * 0.5f, z), new Vector3(0.045f, height - 0.04f, 0.045f), dark);
+    }
+
+    // Pontos por onde os guardas andam (saídas e rotas de InstallGuards).
+    private static readonly Vector3[] GuardNavigationProbes =
+    {
+        new Vector3(-8f, -0.52f, -5f), new Vector3(19f, -0.52f, -5f), new Vector3(-7f, -0.52f, 9f),
+        new Vector3(22f, -0.52f, -2f), new Vector3(17f, -0.52f, 1f), new Vector3(16f, -0.52f, -4f),
+        new Vector3(-10f, -0.52f, 8f), new Vector3(-3f, -0.52f, 13f),
+        new Vector3(-10f, -0.52f, -7f), new Vector3(-3f, -0.52f, -3f)
+    };
+
+    /// <summary>
+    /// Os guardas ficavam "parados girando": a malha de navegação salva na cena não
+    /// cobria o mapa atual, o NavMeshAgent ficava fora dela e a ronda nunca começava.
+    /// Se a malha salva não alcança as rotas, gera outra em jogo a partir das colisões do mapa.
+    /// </summary>
+    private static void EnsureGuardNavigation()
+    {
+        int reachable = CountReachableProbes();
+        if (reachable >= GuardNavigationProbes.Length - 2) return;
+
+        GameObject map = GameObject.Find(MapName);
+        if (map == null) return;
+
+        foreach (NavMeshSurface old in Object.FindObjectsByType<NavMeshSurface>(FindObjectsSortMode.None))
+            old.enabled = false;
+
+        NavMeshSurface surface = map.GetComponent<NavMeshSurface>();
+        if (surface == null) surface = map.AddComponent<NavMeshSurface>();
+        surface.enabled = true;
+        surface.collectObjects = CollectObjects.Children;
+        surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+        surface.BuildNavMesh();
+
+        Debug.Log("[Ato 2] Malha de navegação do museu gerada em jogo: " + reachable + "/" +
+            GuardNavigationProbes.Length + " pontos de ronda alcançáveis antes, " +
+            CountReachableProbes() + " depois.");
+    }
+
+    private static int CountReachableProbes()
+    {
+        int count = 0;
+        foreach (Vector3 probe in GuardNavigationProbes)
+            if (NavMesh.SamplePosition(probe, out NavMeshHit _, 1.2f, NavMesh.AllAreas)) count++;
+        return count;
     }
 
     private static void InstallGuards(Transform root)
@@ -280,7 +481,7 @@ public static class Act2FinalMuseumGameplay
             Vector3 start = starts[role];
             Vector3 floorStart = new Vector3(start.x, -0.52f, start.z);
 
-            if (NavMesh.SamplePosition(floorStart, out NavMeshHit hit, 0.75f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(floorStart, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
                 guard.transform.position = hit.position;
 
             guard.SetWatchDirection(role == 1 ? 180f : role == 2 ? 90f : 0f);
@@ -332,7 +533,7 @@ public static class Act2FinalMuseumGameplay
 
             patrol.Configure(points, 2.5f + index);
 
-            if (NavMesh.SamplePosition(new Vector3(guard.transform.position.x, -0.52f, guard.transform.position.z), out NavMeshHit guardFloor, 0.75f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(new Vector3(guard.transform.position.x, -0.52f, guard.transform.position.z), out NavMeshHit guardFloor, 1.5f, NavMesh.AllAreas))
             {
                 float originalOffset = -0.51f - guardFloor.position.y;
                 agent.baseOffset = 0.01f;
@@ -423,12 +624,9 @@ public static class Act2FinalMuseumGameplay
 
         GameObject mount = new GameObject("Vigilancia_" + housing.name);
 
-        Vector3 direction = housing.transform.forward;
-
-        if (direction.sqrMagnitude < 0.001f)
-            direction = Vector3.forward;
-
-        direction.Normalize();
+        // O eixo "forward" das carcaças do FBX nem sempre aponta para a sala:
+        // várias ficavam viradas para a parede e o cone sumia (alcance zero).
+        Vector3 direction = ChooseCameraDirection(housing, range);
 
         Vector3 lensPosition = housing.bounds.ClosestPoint(
             housing.bounds.center + direction * (housing.bounds.extents.magnitude + 0.01f));
@@ -449,6 +647,57 @@ public static class Act2FinalMuseumGameplay
             revoltsCamera ? 7f : range,
             revoltsCamera ? 42f : 54f,
             4.2f);
+    }
+
+    /// <summary>
+    /// Escolhe para onde a câmera do museu olha: a direção horizontal mais livre
+    /// (preferindo o forward da carcaça), inclinada para baixo até o feixe
+    /// alcançar o chão perto do fim do alcance.
+    /// </summary>
+    private static Vector3 ChooseCameraDirection(Renderer housing, float range)
+    {
+        Transform housingTransform = housing.transform;
+        Vector3 center = housing.bounds.center;
+        Vector3 preferred = Vector3.ProjectOnPlane(housingTransform.forward, Vector3.up);
+        if (preferred.sqrMagnitude < 0.001f) preferred = Vector3.forward;
+        preferred.Normalize();
+
+        Vector3 best = preferred;
+        float bestScore = float.MinValue;
+        const int samples = 16;
+
+        for (int i = 0; i < samples; i++)
+        {
+            Vector3 candidate = Quaternion.AngleAxis(i * 360f / samples, Vector3.up) * preferred;
+            float free = FreeDistance(center, candidate, range * 1.6f, housingTransform);
+            float alignment = Vector3.Dot(candidate, preferred);
+            float score = Mathf.Min(free, range) + alignment * 1.5f + free * 0.15f;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = candidate;
+            }
+        }
+
+        float height = 2.6f;
+        if (Physics.Raycast(center + Vector3.down * (housing.bounds.extents.y + 0.05f), Vector3.down,
+                out RaycastHit floor, 12f, ~0, QueryTriggerInteraction.Ignore))
+            height = floor.distance + housing.bounds.extents.y;
+
+        float pitch = Mathf.Clamp(Mathf.Atan2(height, range * 0.62f) * Mathf.Rad2Deg, 14f, 42f);
+        Vector3 side = Vector3.Cross(Vector3.up, best);
+        return (Quaternion.AngleAxis(pitch, side) * best).normalized;
+    }
+
+    private static float FreeDistance(Vector3 origin, Vector3 direction, float maxDistance, Transform ignore)
+    {
+        float nearest = maxDistance;
+        foreach (RaycastHit hit in Physics.RaycastAll(origin, direction, maxDistance, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.transform == ignore || hit.transform.IsChildOf(ignore)) continue;
+            if (hit.distance < nearest) nearest = hit.distance;
+        }
+        return nearest;
     }
 
     private static void PlacePlayerAtCorridor3()

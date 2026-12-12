@@ -119,7 +119,18 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
     private void Update()
     {
         if (agent == null || route == null || route.Length == 0) return;
-        if (!agent.isOnNavMesh) return;
+        if (!agent.isOnNavMesh)
+        {
+            // Fora da malha o guarda só girava no lugar: tenta encaixá-lo na malha mais próxima.
+            if (Time.time >= routeRetry && agent.enabled)
+            {
+                routeRetry = Time.time + 1f;
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit snap, 3f, NavMesh.AllAreas))
+                    agent.Warp(snap.position);
+            }
+            if (!agent.isOnNavMesh) return;
+            routeRetry = 0f;
+        }
         if (!initialized) { agent.isStopped = true; initialized = true; }
         bool paused = (PickupToastUI.IsOpen && !PickupToastUI.IsLiveConversation) || Act2Inventory.IsOpen ||
             (JournalUI.Instance != null && JournalUI.Instance.IsReading) ||
@@ -238,7 +249,21 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
         {
             var point = route[nextPoint % route.Length];
             nextPoint = (nextPoint + 1) % route.Length;
-            if (point == null || !NavMesh.SamplePosition(point.position, out NavMeshHit hit, 1f, agent.areaMask)) continue;
+            if (point == null || !NavMesh.SamplePosition(point.position, out NavMeshHit hit, 2.5f, agent.areaMask)) continue;
+            var path = new NavMeshPath();
+            if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+            agent.updateRotation = true;
+            agent.isStopped = false;
+            agent.SetPath(path);
+            travelling = true;
+            return;
+        }
+        // Nenhuma parada da rota é alcançável (mapa mudou): faz uma ronda curta pela sala em vez de ficar parado.
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            Vector2 offset = Random.insideUnitCircle.normalized * Random.Range(2.5f, 6f);
+            Vector3 candidate = transform.position + new Vector3(offset.x, 0f, offset.y);
+            if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1.5f, agent.areaMask)) continue;
             var path = new NavMeshPath();
             if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) continue;
             agent.updateRotation = true;

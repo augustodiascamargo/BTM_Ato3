@@ -17,7 +17,10 @@ public sealed class Act2Inventory : MonoBehaviour
     private GameObject hudRoot;
     private GameObject panel;
     private TMP_Text contents;
+    private TMP_Text objectiveLabel, countLabel;
+    private Button closeButton;
     private bool isOpen;
+    private float previousTimeScale = 1f;
     private string objective = "";
     public void SetObjective(string value)
     {
@@ -55,12 +58,47 @@ public sealed class Act2Inventory : MonoBehaviour
             PickupToastUI.IsOpen || (JournalUI.Instance != null && JournalUI.Instance.IsReading))
             return;
 
-        isOpen = !isOpen;
-        panel.SetActive(isOpen);
+        SetOpen(!isOpen);
+    }
+
+    private void LateUpdate()
+    {
+        // Esc fecha o painel (como no Ato 1); o menu de pausa só abre com o jogo rodando.
+        if (isOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            SetOpen(false);
+    }
+
+    /// <summary>Como no Ato 1: o tempo para com o painel aberto e o botão "Voltar ao jogo" fecha.</summary>
+    private void SetOpen(bool open)
+    {
+        if (open == isOpen) return;
+        if (open)
+        {
+            RefreshContents();
+            previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Time.timeScale = previousTimeScale;
+        }
+        isOpen = open;
+        panel.SetActive(open);
+        if (open)
+        {
+            BTMPaperUI.EnsureEventSystem();
+            BTMPaperUI.Select(closeButton);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (isOpen) SetOpen(false);
     }
 
     private void OnDestroy()
     {
+        if (isOpen) Time.timeScale = previousTimeScale;
         if (Instance == this) Instance = null;
         if (hudRoot != null) Destroy(hudRoot);
     }
@@ -99,54 +137,40 @@ public sealed class Act2Inventory : MonoBehaviour
 
     private void BuildHud()
     {
-        hudRoot = new GameObject("HUD_Inventario_Ato2", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-        Canvas canvas = hudRoot.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 90;
-        CanvasScaler scaler = hudRoot.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        // Mesma folha do inventário do Ato 1 (moldura oficial, título na fonte do menu, botão dourado).
+        Canvas canvas = BTMPaperUI.CreateCanvas("HUD_Inventario_Ato2", 90);
+        hudRoot = canvas.gameObject;
 
-        GameObject hint = new GameObject("Atalho", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        hint.transform.SetParent(hudRoot.transform, false);
-        RectTransform hintRect = hint.GetComponent<RectTransform>();
-        hintRect.anchorMin = hintRect.anchorMax = new Vector2(0f, 0f);
-        hintRect.pivot = Vector2.zero;
-        hintRect.anchoredPosition = new Vector2(24f, 20f);
-        hintRect.sizeDelta = new Vector2(430f, 32f);
-        TMP_Text hintText = hint.GetComponent<TMP_Text>();
-        hintText.text = "[ TAB ]  INVENTÁRIO / OBJETIVO";
-        hintText.font = TMP_Settings.defaultFontAsset;
-        hintText.fontSize = 18f;
+        TMP_Text hintText = BTMPaperUI.Text("Atalho", hudRoot.transform, "TAB  ·  OBJETIVO / INVENTÁRIO", 18f, GamePalette.Ivory, 0f, 36f);
+        BTMPaperUI.Set(hintText.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(34f, 28f), new Vector2(440f, 36f));
         hintText.fontStyle = FontStyles.Bold;
-        hintText.color = new Color(0.91f, 0.79f, 0.55f);
-        hintText.raycastTarget = false;
 
-        panel = new GameObject("Painel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        panel = new GameObject("PainelInventario", typeof(RectTransform));
         panel.transform.SetParent(hudRoot.transform, false);
         RectTransform panelRect = panel.GetComponent<RectTransform>();
-        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0f, 0f);
-        panelRect.pivot = Vector2.zero;
-        panelRect.anchoredPosition = new Vector2(24f, 62f);
-        panelRect.sizeDelta = new Vector2(640f, 530f);
-        panel.GetComponent<Image>().color = new Color(0.075f, 0.09f, 0.15f, 0.96f);
-
-        GameObject textObject = new GameObject("Itens", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(panel.transform, false);
-        RectTransform textRect = textObject.GetComponent<RectTransform>();
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(22f, 18f);
-        textRect.offsetMax = new Vector2(-22f, -18f);
-        contents = textObject.GetComponent<TMP_Text>();
-        contents.font = TMP_Settings.defaultFontAsset;
-        contents.fontSize = 22f;
+        panelRect.anchorMin = Vector2.zero;
+        panelRect.anchorMax = Vector2.one;
+        panelRect.offsetMin = panelRect.offsetMax = Vector2.zero;
+        BTMPaperUI.Backdrop(panel.transform, .79f);
+        RectTransform sheet = BTMPaperUI.Sheet(panel.transform);
+        BTMPaperUI.Title(sheet, "Inventário");
+        BTMPaperUI.Rule(sheet, 155f, .62f);
+        BTMPaperUI.Heading(sheet, "OBJETIVO ATUAL", 181f);
+        objectiveLabel = BTMPaperUI.Text("ObjetivoInventario", sheet, "", 29f, GamePalette.Ivory, 217f, 119f);
+        objectiveLabel.enableAutoSizing = true;
+        objectiveLabel.fontSizeMin = 20f;
+        objectiveLabel.fontSizeMax = 29f;
+        BTMPaperUI.Rule(sheet, 342f, .45f);
+        countLabel = BTMPaperUI.Heading(sheet, "PERTENCES", 369f);
+        contents = BTMPaperUI.Text("Itens", sheet, "", 24f, GamePalette.Ivory, 410f, 232f);
         contents.enableAutoSizing = true;
-        contents.fontSizeMin = 16f;
-        contents.fontSizeMax = 22f;
-        contents.color = new Color(0.95f, 0.94f, 0.89f);
-        contents.textWrappingMode = TextWrappingModes.Normal;
-        contents.raycastTarget = false;
+        contents.fontSizeMin = 15f;
+        contents.fontSizeMax = 24f;
+        contents.lineSpacing = 6f;
+        BTMPaperUI.Rule(sheet, 655f, .45f);
+        TMP_Text keys = BTMPaperUI.Text("AtalhosFecharInventario", sheet, "TAB ou ESC", 19f, GamePalette.Muted, 688f, 44f, BTMPaperUI.ContentLeft, 174f);
+        keys.alignment = TextAlignmentOptions.MidlineLeft;
+        closeButton = BTMPaperUI.Button(sheet, "Voltar ao jogo", 683f, () => SetOpen(false), 351f, 215f, 54f);
 
         panel.SetActive(false);
     }
@@ -154,20 +178,16 @@ public sealed class Act2Inventory : MonoBehaviour
     private void RefreshContents()
     {
         if (contents == null) return;
-        StringBuilder text = new StringBuilder("INVENTÁRIO   ").Append(items.Count).Append(" / ").Append(capacity);
+        objectiveLabel.text = string.IsNullOrWhiteSpace(objective) ? "Nenhum objetivo ativo." : objective;
+        countLabel.text = "PERTENCES  (" + items.Count + " / " + capacity + ")";
+        StringBuilder text = new StringBuilder();
         if (items.Count == 0)
-        {
-            text.Append("\n\nVazio");
-        }
-        else
-        {
-            for (int i = 0; i < items.Count; i++)
-                text.Append("\n•  ").Append(items[i]);
-        }
-        text.Append("\n\nOBJETIVO ATUAL\n").Append(objective);
+            text.Append("<color=#").Append(GamePalette.MutedHex).Append(">Nenhum item coletado.</color>");
+        for (int i = 0; i < items.Count; i++)
+            text.Append(i > 0 ? "\n" : "").Append("•  ").Append(items[i]);
         if (investigationNotes.Count > 0)
         {
-            text.Append("\n\nANOTAÇÕES DA SALA DAS REVOLTAS");
+            text.Append("\n\n<size=80%><color=#").Append(GamePalette.GoldHex).Append(">ANOTAÇÕES DA SALA DAS REVOLTAS</color></size>");
             foreach (string note in investigationNotes)
                 text.Append("\n•  ").Append(note);
         }

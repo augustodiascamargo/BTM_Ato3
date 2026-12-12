@@ -213,9 +213,20 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         ended = true;
         LockControls();
         PickupToastUI.DismissImmediately();
-        Popup("ELISA FOI VISTA\n\nUm guarda encontrou Elisa na área restrita.\nObserve as pausas da ronda e use as coberturas para atravessar.\n\n" +
-            (FirstDeliveriesComplete ? "[R] Retomar antes da área dos guardas\n" : "[R] Tentar novamente\n") +
-            "[BACKSPACE] Recomeçar todas as entregas");
+        // Tela de derrota comum aos três atos (antes: texto solto com [R] / [BACKSPACE]).
+        BTMDefeatScreen.Show("Elisa foi vista",
+            "Um guarda encontrou Elisa na área restrita.\nObserve as pausas da ronda e use as coberturas para atravessar.",
+            () => Retry(FirstDeliveriesComplete), false,
+            FirstDeliveriesComplete ? "Retomar antes dos guardas" : "Tentar novamente",
+            FirstDeliveriesComplete ? "Recomeçar as entregas" : null, () => Retry(false));
+    }
+
+    private void Retry(bool resume)
+    {
+        resumeAtGuardArea = resume;
+        Act2ElisaIntroduction.SkipOnNextLoad = true;
+        Time.timeScale = 1;
+        SceneManager.LoadScene(Act2ElisaIntroduction.ScenePath);
     }
 
     private void LockControls()
@@ -234,8 +245,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private void Update()
     {
         var keyboard = Keyboard.current;
-        if (!ended && !conversation && !PickupToastUI.IsOpen && !Act2Inventory.IsOpen && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-            TogglePause();
+        // Esc agora abre o menu de pausa comum aos três atos (BTMPauseMenu).
         if (paused) return;
         if (!ended && stealth != null)
         {
@@ -244,14 +254,8 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
                 : "ENTREGAS DISCRETAS\nNo corredor do portão de carga, mantenha-se fora da visão do guarda.";
             stealth.color = PlayerInRestrictedArea ? new Color(1f, 0.78f, 0.52f) : Color.white;
         }
-        if (ended && !endingSequence && !PickupToastUI.IsOpen && keyboard != null &&
-            (keyboard.rKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame))
-        {
-            resumeAtGuardArea = keyboard.rKey.wasPressedThisFrame && FirstDeliveriesComplete;
-            Act2ElisaIntroduction.SkipOnNextLoad = true;
-            Time.timeScale = 1;
-            SceneManager.LoadScene(Act2ElisaIntroduction.ScenePath);
-        }
+        if (ended && !endingSequence && !PickupToastUI.IsOpen && keyboard != null && keyboard.backspaceKey.wasPressedThisFrame)
+            Retry(false); // R fica com a tela de derrota (BTMDefeatScreen)
     }
 
     private void TogglePause()

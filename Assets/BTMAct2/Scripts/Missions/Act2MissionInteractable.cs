@@ -20,7 +20,6 @@ public sealed class Act2MissionInteractable : MonoBehaviour
     private void OnDisable() { Nodes.Remove(this); }
     public void MarkCollected() { if (collectedVisual != null) collectedVisual.SetActive(false); }
     private GameObject marker;
-    private Material markerMaterial;
     private Vector3 markerBasePosition;
     private Camera view;
     private PlayerController player;
@@ -28,32 +27,51 @@ public sealed class Act2MissionInteractable : MonoBehaviour
     public void AnchorMarkerTo(Renderer exhibit) => markerAnchor = exhibit;
     private void Start()
     {
+        // Mesmo marcador de objetivo do Ato 1 (selo verde com "!" e borda dourada), no lugar do losango amarelo.
         marker = new GameObject("Indicador_Objetivo_Atual");
-        marker.name = "Indicador_Objetivo_Atual";
         marker.transform.SetParent(transform, false);
         markerBasePosition = Vector3.up * 1.05f;
         marker.transform.localPosition = markerBasePosition;
-        var shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Unlit/Color");
-        if (shader != null)
-        {
-            markerMaterial = new Material(shader);
-            markerMaterial.color = new Color(1f, 0.78f, 0.27f);
-        }
-        var diamond = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        diamond.name = "Losango";
-        diamond.transform.SetParent(marker.transform, false);
-        diamond.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-        diamond.transform.localScale = new Vector3(0.3f, 0.3f, 0.09f);
-        if (markerMaterial != null) diamond.GetComponent<Renderer>().sharedMaterial = markerMaterial;
-        Destroy(diamond.GetComponent<Collider>());
 
-        var point = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        point.name = "Ponto_Central";
-        point.transform.SetParent(marker.transform, false);
-        point.transform.localPosition = new Vector3(0f, 0f, -0.07f);
-        point.transform.localScale = Vector3.one * 0.07f;
-        Destroy(point.GetComponent<Collider>());
+        var canvasObject = new GameObject("Marcador_Objetivo_Exclamacao", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+        canvasObject.transform.SetParent(marker.transform, false);
+        var canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.sortingOrder = 80;
+        canvasObject.GetComponent<UnityEngine.UI.CanvasScaler>().dynamicPixelsPerUnit = 12f;
+        var canvasRect = canvasObject.GetComponent<RectTransform>();
+        canvasRect.sizeDelta = new Vector2(100f, 100f);
+        canvasRect.localScale = Vector3.one * 0.0045f;
+
+        var badge = new GameObject("Fundo", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Outline));
+        badge.transform.SetParent(canvasObject.transform, false);
+        var badgeRect = badge.GetComponent<RectTransform>();
+        badgeRect.anchorMin = Vector2.zero;
+        badgeRect.anchorMax = Vector2.one;
+        badgeRect.offsetMin = new Vector2(9f, 5f);
+        badgeRect.offsetMax = new Vector2(-9f, -5f);
+        var badgeImage = badge.GetComponent<UnityEngine.UI.Image>();
+        badgeImage.color = GamePalette.Alpha(GamePalette.MirrorGreen, .96f);
+        badgeImage.raycastTarget = false;
+        var outline = badge.GetComponent<UnityEngine.UI.Outline>();
+        outline.effectColor = GamePalette.Alpha(GamePalette.Gold, .85f);
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
+
+        var glyph = new GameObject("Exclamacao", typeof(RectTransform), typeof(CanvasRenderer), typeof(TMPro.TextMeshProUGUI));
+        glyph.transform.SetParent(badge.transform, false);
+        var text = glyph.GetComponent<TMPro.TMP_Text>();
+        text.text = "!";
+        text.font = A1ProjectFonts.Body;
+        text.fontSize = 72f;
+        text.fontStyle = TMPro.FontStyles.Bold;
+        text.color = GamePalette.Ivory;
+        text.alignment = TMPro.TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+        var textRect = glyph.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
         marker.SetActive(false);
     }
     private void Update()
@@ -85,11 +103,10 @@ public sealed class Act2MissionInteractable : MonoBehaviour
             {
                 marker.transform.rotation = view.transform.rotation;
                 float range = Vector3.Distance(view.transform.position, marker.transform.position);
-                marker.transform.localScale = Vector3.one * Mathf.Clamp(range / 9f, 1f, 2.3f);
+                marker.transform.localScale = Vector3.one * Mathf.Clamp(range / 9f, 1f, 1.8f);
             }
         }
     }
-    private void OnDestroy() { if (markerMaterial != null) Destroy(markerMaterial); }
 
     public string StepId => stepId;
     public string InteractionId => string.IsNullOrWhiteSpace(interactionId) ? gameObject.name : interactionId;

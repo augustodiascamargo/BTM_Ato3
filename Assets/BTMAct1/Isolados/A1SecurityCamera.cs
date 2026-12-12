@@ -77,9 +77,10 @@ public class A1SecurityCamera : MonoBehaviour
     private Bounds forbiddenViewBounds;
     private bool hasForbiddenViewBounds;
     // Opacidades maiores que as originais (0,045 / 0,10 / 0,16): o campo de visão quase não aparecia.
-    private static readonly Color SafeColor = new Color(0.30f, 0.68f, 0.59f, 0.13f);
-    private static readonly Color SuspiciousColor = new Color(1f, 0.68f, 0.15f, 0.2f);
-    private static readonly Color AlertColor = new Color(1f, 0.16f, 0.08f, 0.28f);
+    // Campo de visão vermelho e em gradiente (BTMVisionCone), igual nos Atos 1 e 2.
+    private static readonly Color SafeColor = BTMVisionCone.Calm;
+    private static readonly Color SuspiciousColor = BTMVisionCone.Watching;
+    private static readonly Color AlertColor = BTMVisionCone.Alert;
     public float ExposureProgress => isSeeingPlayer && player != null && detectionSeconds > 0f ? Mathf.Clamp01(detectedFor / detectionSeconds) : 0f;
 
     public static float GetPlayerExposure(Transform targetPlayer)
@@ -273,6 +274,7 @@ public class A1SecurityCamera : MonoBehaviour
 
         coneMesh.vertices = vertices;
         coneMesh.triangles = triangles;
+        coneMesh.uv = BTMVisionCone.BuildUVs(segments, rings);
         coneMesh.RecalculateNormals();
         MeshFilter filter = cone.GetComponent<MeshFilter>();
         if (filter.sharedMesh != null)
@@ -282,7 +284,7 @@ public class A1SecurityCamera : MonoBehaviour
         coneRenderer.shadowCastingMode = ShadowCastingMode.Off;
         coneRenderer.receiveShadows = false;
         if (coneMaterial == null)
-            coneMaterial = CreateTransparentMaterial(SafeColor);
+            coneMaterial = BTMVisionCone.CreateMaterial(SafeColor);
         else
             coneMaterial.color = SafeColor;
         coneRenderer.sharedMaterial = coneMaterial;
@@ -356,32 +358,5 @@ public class A1SecurityCamera : MonoBehaviour
                 indicatorMaterial.SetColor("_EmissionColor", color * 1.5f);
             }
         }
-    }
-
-    private static Material CreateTransparentMaterial(Color color)
-    {
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null)
-            shader = Shader.Find("Unlit/Transparent");
-        if (shader == null)
-            shader = Shader.Find("Sprites/Default");
-        Material material = new Material(shader)
-        {
-            color = color,
-            renderQueue = 3000
-        };
-        if (material.HasProperty("_Surface"))
-            material.SetFloat("_Surface", 1f);
-        if (material.HasProperty("_Blend"))
-            material.SetFloat("_Blend", 0f);
-        if (material.HasProperty("_SrcBlend"))
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-        if (material.HasProperty("_DstBlend"))
-            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-        if (material.HasProperty("_ZWrite"))
-            material.SetFloat("_ZWrite", 0f);
-        material.SetInt("_Cull", (int)CullMode.Off);
-        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        return material;
     }
 }

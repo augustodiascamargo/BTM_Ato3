@@ -26,9 +26,9 @@ public class SecurityCamera : MonoBehaviour
     [SerializeField, Min(0.05f)] private float sweepSpeed = 0.12f;
     [SerializeField, Min(0f)] private float endpointPause = 0.7f;
     [SerializeField] private bool museumMode;
-    // Opacidade maior que a original (0,055): o campo de visão no museu quase não aparecia.
-    [SerializeField] private Color museumBeamColor = new Color(0.45f, 0.72f, 0.9f, 0.14f);
-    [SerializeField] private Color museumWatchColor = new Color(1f, 0.68f, 0.15f, 0.22f);
+    // Campo de visão vermelho e em gradiente (BTMVisionCone), igual nos Atos 1 e 2.
+    private static readonly Color museumBeamColor = BTMVisionCone.Calm;
+    private static readonly Color museumWatchColor = BTMVisionCone.Watching;
 
     public void ConfigureMuseum(float distance, float angle, float seconds)
     {
@@ -76,8 +76,8 @@ public class SecurityCamera : MonoBehaviour
             (mountedHousing != null && (candidate == mountedHousing || candidate.IsChildOf(mountedHousing)));
     }
 
-    private static readonly Color SafeColor = new Color(0.13f, 0.95f, 0.32f, 0.17f);
-    private static readonly Color AlertColor = new Color(1f, 0.07f, 0.055f, 0.24f);
+    private static readonly Color SafeColor = BTMVisionCone.Calm;
+    private static readonly Color AlertColor = BTMVisionCone.Alert;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetAlarm()
@@ -307,6 +307,7 @@ public class SecurityCamera : MonoBehaviour
         }
         coneMesh.vertices = vertices;
         coneMesh.triangles = triangles;
+        coneMesh.uv = BTMVisionCone.BuildUVs(segments, rings);
         coneMesh.RecalculateNormals();
         MeshFilter filter = cone.GetComponent<MeshFilter>();
         if (filter.sharedMesh != null)
@@ -318,7 +319,7 @@ public class SecurityCamera : MonoBehaviour
         coneRenderer.receiveShadows = false;
         Color beamColor = museumMode ? museumBeamColor : SafeColor;
         if (coneMaterial == null)
-            coneMaterial = CreateTransparentMaterial(beamColor);
+            coneMaterial = BTMVisionCone.CreateMaterial(beamColor);
         else
             coneMaterial.color = beamColor;
         coneRenderer.sharedMaterial = coneMaterial;
@@ -404,29 +405,5 @@ public class SecurityCamera : MonoBehaviour
                 indicatorMaterial.SetColor("_EmissionColor", color * 1.5f);
             }
         }
-    }
-
-    private static Material CreateTransparentMaterial(Color color)
-    {
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null)
-            shader = Shader.Find("Unlit/Transparent");
-        if (shader == null)
-            shader = Shader.Find("Sprites/Default");
-
-        Material material = new Material(shader) { color = color, renderQueue = 3000 };
-        if (material.HasProperty("_Surface"))
-            material.SetFloat("_Surface", 1f);
-        if (material.HasProperty("_Blend"))
-            material.SetFloat("_Blend", 0f);
-        if (material.HasProperty("_SrcBlend"))
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-        if (material.HasProperty("_DstBlend"))
-            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-        if (material.HasProperty("_ZWrite"))
-            material.SetFloat("_ZWrite", 0f);
-        material.SetInt("_Cull", (int)CullMode.Off);
-        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        return material;
     }
 }

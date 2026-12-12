@@ -33,6 +33,7 @@ public sealed class OfficialPlayerHud : MonoBehaviour
     // e pisca aceso enquanto alguma delas vê o jogador.
     private Image cameraImage;
     private Sprite cameraOn, cameraOff;
+    private bool ownsCameraSprites;
     private string MirrorSpriteName => controller == null ? "Mirror"
         : controller.CharacterRole == A1PlayerCharacterRole.Ethan ? "MirrorEthan" : "MirrorElisa";
 
@@ -158,7 +159,15 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         var on = Resources.Load<Texture2D>("OfficialHUD/CameraOn");
         var off = Resources.Load<Texture2D>("OfficialHUD/CameraOff");
         if (on == null || off == null)
+        {
+            // A arte da câmera do time fica em HUD/ (a mesma do Ato 3), já importada como sprite.
+            Sprite onSprite = Resources.Load<Sprite>("HUD/Camera_Ligada");
+            Sprite offSprite = Resources.Load<Sprite>("HUD/Camera_Desligada");
+            if (onSprite == null || offSprite == null)
+                return;
+            CreateCameraImage(parent, onSprite, offSprite, false);
             return;
+        }
         // Mesmo recorte (sem as margens transparentes) para os dois estados: a luz não desloca a carcaça.
         Rect shared = new Rect(0, 0, on.width, on.height);
         if (on.isReadable && off.isReadable && on.width == off.width && on.height == off.height)
@@ -167,8 +176,17 @@ public sealed class OfficialPlayerHud : MonoBehaviour
             shared = Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin),
                 Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
         }
-        cameraOn = Sprite.Create(on, shared, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
-        cameraOff = Sprite.Create(off, shared, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+        CreateCameraImage(parent,
+            Sprite.Create(on, shared, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect),
+            Sprite.Create(off, shared, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect),
+            true);
+    }
+
+    private void CreateCameraImage(Transform parent, Sprite on, Sprite off, bool owned)
+    {
+        cameraOn = on;
+        cameraOff = off;
+        ownsCameraSprites = owned;
         var go = new GameObject("AvisoCamera", typeof(RectTransform), typeof(Image));
         go.layer = 5;
         go.transform.SetParent(parent, false);
@@ -222,8 +240,8 @@ public sealed class OfficialPlayerHud : MonoBehaviour
     {
         if (damageMaterial != null)
             Destroy(damageMaterial);
-        if (cameraOn != null) Destroy(cameraOn);
-        if (cameraOff != null) Destroy(cameraOff);
+        if (ownsCameraSprites && cameraOn != null) Destroy(cameraOn);
+        if (ownsCameraSprites && cameraOff != null) Destroy(cameraOff);
     }
 
     private Image Art(string name, string spriteName, Vector2 position, Vector2 size, Transform parent = null)
