@@ -99,6 +99,14 @@ public sealed class BTMLoadingScreen : MonoBehaviour
         Animate(1f);
         for (int i = 0; i < 3; i++)
             yield return null;
+#if UNITY_EDITOR
+        // No Editor, os shaders da cena nova compilam na primeira vez e tudo aparece em ciano: espera.
+        for (float wait = 0f; wait < 20f && UnityEditor.ShaderUtil.anythingCompiling; wait += Time.unscaledDeltaTime)
+        {
+            Animate(1f);
+            yield return null;
+        }
+#endif
         for (float t = 0f; t < FadeSeconds; t += Time.unscaledDeltaTime)
         {
             group.alpha = 1f - t / FadeSeconds;

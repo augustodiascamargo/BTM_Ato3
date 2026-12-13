@@ -105,7 +105,17 @@ public sealed class Act3Mission : MonoBehaviour
             playerHealth = player.GetComponentInParent<PlayerHealth>();
 
         foreach (Light l in alarmLights) if (l != null) l.enabled = false;
-        if (mirror != null) mirror.gameObject.SetActive(false);
+        if (mirror != null)
+        {
+            // O espelho é cenário desde o começo, encostado na parede ao lado da porta dos fundos
+            // (antes surgia do nada no meio do caminho dos trabalhadores).
+            mirror.gameObject.SetActive(true);
+            Vector3 door = exitGate != null ? exitGate.transform.position : (exitBeyond != null ? exitBeyond.position : mirror.transform.position);
+            Vector3 outward = exitPoint != null && exitBeyond != null ? exitBeyond.position - exitPoint.position
+                : exitPoint != null ? door - exitPoint.position : Vector3.zero;
+            mirror.PlaceBesideDoor(door, outward);
+            mirror.SetReady(false);
+        }
         if (exitGate != null) exitGate.SetActive(true);
 
         Act3Hud.SetObjective("");
@@ -122,7 +132,9 @@ public sealed class Act3Mission : MonoBehaviour
             if (!restartHintShown)
             {
                 restartHintShown = true;
-                Act3Hud.SetObjective("Pressione R para tentar de novo", true);
+                // A tela de derrota comum (BTMDefeatScreen, aberta pelo PlayerHealth) já tem "Tentar novamente";
+                // R continua funcionando como atalho, sem repetir o aviso no objetivo.
+                Act3Hud.SetObjective("");
             }
             if (Input.GetKeyDown(KeyCode.R))
             {
@@ -279,8 +291,8 @@ public sealed class Act3Mission : MonoBehaviour
             return;
         stage = Stage.Mirror;
         foreach (Light l in alarmLights) if (l != null) l.enabled = false;
-        if (mirror != null) mirror.gameObject.SetActive(true);
-        Act3Hud.SetObjective("Chame Elisa pelo espelho, perto da porta dos fundos (E)");
+        if (mirror != null) mirror.SetReady(true);
+        Act3Hud.SetObjective("Chame Elisa pelo espelho ao lado da porta dos fundos (E)");
     }
 
     void OnMirrorUsed()

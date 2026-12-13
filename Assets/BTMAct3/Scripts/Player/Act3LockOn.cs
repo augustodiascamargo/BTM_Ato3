@@ -15,8 +15,8 @@ public sealed class Act3LockOn : MonoBehaviour
 {
     [Tooltip("Tecla extra para travar a mira (além do botão do meio). Não use Tab: é o atalho do objetivo.")]
     [SerializeField] KeyCode key = KeyCode.None;
-    [SerializeField] float range = 12f;
-    [SerializeField] float breakRange = 16f;
+    [SerializeField] float range = 18f;
+    [SerializeField] float breakRange = 22f;
     [SerializeField] float cameraPitch = 14f;
     [SerializeField] float turnSpeed = 14f;
     [Header("Trocar de alvo com o mouse")]
@@ -43,9 +43,18 @@ public sealed class Act3LockOn : MonoBehaviour
         if (Act3Cards.IsPlaying)
             return;
 
-        if ((key != KeyCode.None && key != KeyCode.Tab && Input.GetKeyDown(key)) || Input.GetMouseButtonDown(2))
+        // Botão do meio (igual ao Ato 1). A cena da metalurgia trazia "key = Q", que é a esquiva:
+        // cada esquiva travava/destravava a mira e ela parecia não funcionar. Q e Tab são ignorados aqui.
+        bool extraKey = key != KeyCode.None && key != KeyCode.Tab && key != KeyCode.Q;
+        bool pressed = Input.GetMouseButtonDown(2) || (extraKey && Input.GetKeyDown(key));
+        if (pressed)
         {
-            if (Target == null) Lock(FindBest(null));
+            if (Target == null)
+            {
+                FactoryGuardAI best = FindBest(null);
+                if (best != null) Lock(best);
+                else Act3Hud.Flash("Nenhum guarda por perto para travar a mira", 1.5f);
+            }
             else Unlock();
         }
         else if (Target != null && Mathf.Abs(Input.mouseScrollDelta.y) > 0.1f)
@@ -121,6 +130,7 @@ public sealed class Act3LockOn : MonoBehaviour
         }
         Target = target;
         flick = 0f;
+        if (cameraController == null) cameraController = FindAnyObjectByType<CameraController>();
     }
 
     void Unlock()

@@ -89,6 +89,15 @@ public sealed class CutsceneDirector : MonoBehaviour
         ui.ClearSubtitle();
         Director.time = 0;
         Director.Evaluate();
+
+        // Tela preta até os materiais estarem prontos. No Editor a Unity compila os shaders do museu na
+        // primeira vez e, enquanto isso, desenha tudo em ciano (a "cutscene azul"). Na build já vêm prontos.
+        yield return null;
+#if UNITY_EDITOR
+        for (float wait = 0f; wait < 25f && UnityEditor.ShaderUtil.anythingCompiling; wait += Time.unscaledDeltaTime)
+            yield return null;
+#endif
+        yield return null;
         Director.Play();
 
         // Entrada: clareia e abre as barras.
