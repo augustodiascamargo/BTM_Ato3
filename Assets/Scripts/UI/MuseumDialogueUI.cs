@@ -163,7 +163,8 @@ public class MuseumDialogueUI : MonoBehaviour
         string line = lines[lineIndex];
         int separator = line.IndexOf(" — ", StringComparison.Ordinal);
         bool hasSpeaker = separator > 0;
-        speakerText.text = hasSpeaker ? line.Substring(0, separator) : conversationTitle;
+        // Nome em maiúsculas na aba, como nos Atos 2 e 3.
+        speakerText.text = (hasSpeaker ? line.Substring(0, separator) : conversationTitle ?? "").ToUpperInvariant();
         speakerText.gameObject.SetActive(hasSpeaker);
         lineText.text = hasSpeaker ? line.Substring(separator + 3) : line;
         lineText.fontStyle = hasSpeaker ? FontStyles.Normal : FontStyles.Italic;
@@ -205,7 +206,9 @@ public class MuseumDialogueUI : MonoBehaviour
         speakerText.transform.SetParent(parent, false);
         lineText.transform.SetParent(parent, false);
         speakerText.enableAutoSizing = lineText.enableAutoSizing = framed;
-        lineText.alignment = framed ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
+        // Texto centralizado na moldura, como nas conversas dos Atos 2 e 3 (Act3DialogBox).
+        lineText.alignment = TextAlignmentOptions.Center;
+        speakerText.alignment = TextAlignmentOptions.Center;
         if (framed)
         {
             StorySubtitles.Place(speakerText.rectTransform, new Vector2(.157f, .788f), new Vector2(.414f, .912f));
@@ -245,7 +248,8 @@ public class MuseumDialogueUI : MonoBehaviour
 
     private void RefreshHint()
     {
-        hintText.text = visibleCharacters < characterCount ? "E / Espaço · Mostrar tudo" : lineIndex + 1 < lines.Length ? "E / Espaço · Continuar" : "E / Espaço · Fechar";
+        hintText.text = visibleCharacters < characterCount ? Act3DialogBox.HintReveal
+            : lineIndex + 1 < lines.Length ? Act3DialogBox.HintNext : Act3DialogBox.HintClose;
     }
 
     private void OnDisable()
@@ -298,11 +302,27 @@ public class MuseumDialogueUI : MonoBehaviour
         (speakerText, lineText) = StorySubtitles.AddLines(panel.transform, "Nome", "Fala");
         subtitleStack = (RectTransform)lineText.transform.parent;
         speakerText.fontSizeMin = 16f;
-        speakerText.fontSizeMax = 23f;
+        speakerText.fontSizeMax = 29f;
         lineText.fontSizeMin = 21f;
         lineText.fontSizeMax = 34f;
-        hintText = StorySubtitles.MakeText("Instrucao", panel.transform, A1ProjectFonts.Body, 18f, GamePalette.Muted);
+        // Mesmas fontes e cores das conversas dos Atos 2 e 3: nome em IM Fell na aba, fala em Source Serif.
+        speakerText.font = Act3Fonts.Title;
+        speakerText.fontStyle = FontStyles.Normal;
+        speakerText.characterSpacing = 4f;
+        speakerText.color = Act3DialogBox.StyleSpeaker;
+        lineText.font = Act3Fonts.Body;
+        lineText.color = Act3DialogBox.StyleLine;
+        hintText = StorySubtitles.MakeText("Instrucao", panel.transform, Act3Fonts.Body, 18f, Act3DialogBox.StyleHint);
         Place(hintText.rectTransform, new Vector2(.23f, .022f), new Vector2(.77f, .069f));
+        if (namedFrame != null)
+        {
+            // A dica fica no canto de baixo da moldura, no mesmo lugar dos Atos 2 e 3.
+            hintText.transform.SetParent(conversationFrame.transform, false);
+            hintText.rectTransform.anchorMin = new Vector2(.5f, .02f);
+            hintText.rectTransform.anchorMax = new Vector2(.92f, .15f);
+            hintText.rectTransform.offsetMin = hintText.rectTransform.offsetMax = Vector2.zero;
+            hintText.alignment = TextAlignmentOptions.BottomRight;
+        }
         hintText.enableAutoSizing = true;
         hintText.fontSizeMin = 13f;
         hintText.fontSizeMax = 18f;

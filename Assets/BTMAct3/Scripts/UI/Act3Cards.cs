@@ -85,8 +85,9 @@ public sealed class Act3Cards : MonoBehaviour
             titleText.text = "";
         }
 
-        foreach (string raw in lines)
+        for (int index = 0; index < lines.Length; index++)
         {
+            string raw = lines[index];
             string speaker = "";
             string text = raw;
             int split = raw.IndexOf('|');
@@ -96,10 +97,13 @@ public sealed class Act3Cards : MonoBehaviour
                 text = raw.Substring(split + 1).Trim();
             }
 
-            box.Show(speaker, text, false);
+            // Letra a letra, com a mesma dica e o mesmo som das conversas dos Atos 1 e 2.
+            box.Show(speaker, text, false, true);
             box.Group.alpha = 1f;
-            yield return Hold(Mathf.Clamp(2.2f + text.Length * 0.035f, 2.6f, 7f));
+            yield return Hold(Mathf.Clamp(2.2f + text.Length * 0.035f, 2.6f, 7f) + text.Length / Act3DialogBox.CharactersPerSecond,
+                index == lines.Length - 1);
         }
+        GameAudio.StopDialogueBlip();
 
         box.Group.alpha = 0f;
         yield return Fade(1f, 0f, 0.45f);
@@ -112,15 +116,21 @@ public sealed class Act3Cards : MonoBehaviour
         callback?.Invoke();
     }
 
-    IEnumerator Hold(float seconds)
+    IEnumerator Hold(float seconds, bool last = false)
     {
         float elapsed = 0f;
         while (elapsed < seconds)
         {
             elapsed += Time.unscaledDeltaTime;
-            bool skip = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
-            if (skip && elapsed > 0.35f)
-                break;
+            box.Tick(Time.unscaledDeltaTime);
+            box.RefreshHint(last);
+            bool skip = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
+            if (skip && elapsed > 0.2f)
+            {
+                // Primeiro toque mostra a fala inteira; o segundo avança.
+                if (box.Revealing) { box.RevealAll(); box.RefreshHint(last); elapsed = Mathf.Min(elapsed, seconds - 1.5f); }
+                else break;
+            }
             yield return null;
         }
         yield return null;
@@ -161,11 +171,8 @@ public sealed class Act3Cards : MonoBehaviour
         titleText.font = Act3Fonts.Title;
         titleText.characterSpacing = 6f;
         // Caixa de diálogo ornamentada (arte do time) na parte de baixo, como no Exemplos/Fábrica.png.
-        box = Act3DialogBox.Create(transform, 1480f, 40f, 34f, new Color(0.91f, 0.79f, 0.55f), new Color(0.93f, 0.92f, 0.87f));
+        box = Act3DialogBox.Create(transform, 1480f, 40f, 34f, Act3DialogBox.StyleSpeaker, Act3DialogBox.StyleLine);
         box.Group.alpha = 0f;
-
-        TMP_Text hint = Text("Dica", 17f, new Vector2(0.5f, 0.022f), new Vector2(900f, 40f), new Color(1f, 1f, 1f, 0.45f));
-        hint.text = "Espaço / clique para avançar";
     }
 
     TMP_Text Text(string name, float size, Vector2 anchor, Vector2 sizeDelta, Color color)

@@ -263,10 +263,13 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         if (paused) return;
         if (!ended && stealth != null)
         {
-            stealth.text = PlayerInRestrictedArea
-                ? "ÁREA DOS GUARDAS\nSer vista pelo guarda encerra a tentativa. Use as coberturas e observe a ronda."
-                : "ENTREGAS DISCRETAS\nNo corredor do portão de carga, mantenha-se fora da visão do guarda.";
-            stealth.color = PlayerInRestrictedArea ? new Color(1f, 0.78f, 0.52f) : Color.white;
+            // "DISCRETO / SENDO OBSERVADO" fica no orbe da HUD, igual aos outros atos (BTMHudStatus).
+            // Este aviso só aparece dentro da área dos guardas.
+            bool restricted = PlayerInRestrictedArea;
+            var panel = stealth.transform.parent.gameObject;
+            if (panel.activeSelf != restricted) panel.SetActive(restricted);
+            stealth.text = "ÁREA DOS GUARDAS\nSer vista pelo guarda encerra a tentativa. Use as coberturas e observe a ronda.";
+            stealth.color = new Color(1f, 0.78f, 0.52f);
         }
         if (ended && !endingSequence && !PickupToastUI.IsOpen && keyboard != null && keyboard.backspaceKey.wasPressedThisFrame)
             Retry(false); // R fica com a tela de derrota (BTMDefeatScreen)
@@ -670,7 +673,8 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         var go = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)); go.transform.SetParent(parent, false);
         var rect = go.GetComponent<RectTransform>(); rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
         rect.offsetMin = new Vector2(20, 16); rect.offsetMax = new Vector2(-20, -16);
-        var text = go.GetComponent<TMP_Text>(); text.font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF") ?? TMP_Settings.defaultFontAsset;
+        // Fonte de texto do jogo (a mesma das HUDs dos Atos 1 e 3); a caixa de madeira entra pelo Act2UiStyle.
+        var text = go.GetComponent<TMP_Text>(); text.font = Act3Fonts.Body;
         text.fontSize = size; text.color = Color.white; text.raycastTarget = false;
         return text;
     }

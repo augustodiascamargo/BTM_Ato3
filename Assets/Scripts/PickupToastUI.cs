@@ -128,18 +128,9 @@ public class PickupToastUI : MonoBehaviour
         closeText.characterSpacing = 2f;
 
         // Balão de fala (mesma arte das conversas dos Atos 1 e 3), preso à base da tela.
-        speechBox = Act3DialogBox.Create(transform, 1300f, 40f, 34f, new Color(0.95f, 0.85f, 0.6f), new Color(0.95f, 0.93f, 0.86f));
-        GameObject hint = CreateRect("InstruçãoFala", speechBox.Root);
-        RectTransform hintRect = hint.GetComponent<RectTransform>();
-        hintRect.anchorMin = new Vector2(0.5f, 0.02f);
-        hintRect.anchorMax = new Vector2(0.92f, 0.15f);
-        hintRect.offsetMin = hintRect.offsetMax = Vector2.zero;
-        speechHint = hint.AddComponent<TextMeshProUGUI>();
-        speechHint.font = Act3Fonts.Body;
-        speechHint.fontSize = 18f;
-        speechHint.color = new Color(0.91f, 0.79f, 0.55f);
-        speechHint.alignment = TextAlignmentOptions.BottomRight;
-        speechHint.raycastTarget = false;
+        // Mesma caixa, fontes, cores, escrita letra a letra e dica dos Atos 1 e 3 (Act3DialogBox).
+        speechBox = Act3DialogBox.Create(transform, 1300f, 40f, 34f, Act3DialogBox.StyleSpeaker, Act3DialogBox.StyleLine);
+        speechHint = speechBox.Hint;
         speechBox.Root.gameObject.SetActive(false);
 
         backdrop.SetActive(false);
@@ -148,18 +139,29 @@ public class PickupToastUI : MonoBehaviour
 
     private void Update()
     {
+        if (IsOpen && speechMode && !isClosing)
+        {
+            speechBox.Tick(Time.unscaledDeltaTime);
+            if (!IsLiveConversation || openCooldown <= 0f) speechBox.RefreshHint();
+        }
         if (openCooldown > 0f)
         {
             openCooldown -= Time.unscaledDeltaTime;
             if (IsLiveConversation)
                 closeText.text = openCooldown > 0f ? "CONVERSANDO COM ELISA…" : "E  ·  VOLTAR";
-            if (IsLiveConversation && speechHint != null)
-                speechHint.text = openCooldown > 0f ? "Conversando com Elisa…" : "E · Continuar";
+            if (IsLiveConversation && speechHint != null && openCooldown > 0f)
+                speechHint.text = "Conversando com Elisa…";
             return;
         }
 
-        if (IsOpen && !isClosing && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
-            Close();
+        var keyboard = Keyboard.current;
+        if (!IsOpen || isClosing || keyboard == null) return;
+        // Falas avançam com E, Espaço ou Enter, como no Ato 1; a primeira tecla mostra a fala inteira.
+        bool advance = keyboard.eKey.wasPressedThisFrame ||
+            (speechMode && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame));
+        if (!advance) return;
+        if (speechMode && speechBox.Revealing) { speechBox.RevealAll(); speechBox.RefreshHint(); return; }
+        Close();
     }
 
     private void ShowMessage(string title, string message, bool speech = false)
@@ -185,8 +187,8 @@ public class PickupToastUI : MonoBehaviour
         if (speechMode)
         {
             // Fala: só o balão embaixo, sem escurecer a tela toda.
-            speechBox.Show(title, message, false);
-            speechHint.text = "E · Continuar";
+            speechBox.Show(title, message, false, true);
+            speechBox.RefreshHint();
             speechBox.Group.alpha = 0f;
             speechBox.Root.gameObject.SetActive(true);
             backdrop.gameObject.SetActive(false);
@@ -206,6 +208,7 @@ public class PickupToastUI : MonoBehaviour
         if (!IsOpen || isClosing)
             return;
 
+        GameAudio.StopDialogueBlip();
         isClosing = true;
         StartCoroutine(AnimatePanel(false));
     }
