@@ -74,7 +74,10 @@ public sealed class BTMPauseMenu : MonoBehaviour
     void Update()
     {
         if (!inGameplayScene) return;
-        bool escape = Input.GetKeyDown(KeyCode.Escape);
+        // Lê o Esc pelos dois sistemas de entrada: se o projeto ficar só com o Input System novo, a pausa continua.
+        bool escape = UnityEngine.InputSystem.Keyboard.current != null
+            ? UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame
+            : Input.GetKeyDown(KeyCode.Escape);
         if (open)
         {
             if (escape) SetOpen(false);

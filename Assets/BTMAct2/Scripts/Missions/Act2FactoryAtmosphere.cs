@@ -13,7 +13,7 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
     private AudioClip machineHum;
     private AudioSource source;
 
-    public void Build(Transform factoryRoot)
+    public void Build(Transform factoryRoot, bool lamps = true)
     {
         if (decor != null) return;
         decor = new GameObject("Detalhes_Industriais").transform;
@@ -27,8 +27,9 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
 
         // O mapa atual do time já traz máquinas, teares, tubos e janelas: aqui só entram as luminárias
         // (a luz em si vem do prefab do mapa) e o som das máquinas.
-        foreach (var p in Act2FactoryLamps.Points)
-            Lamp(p + Vector3.up * 0.25f, iron, lamp, false);
+        if (lamps)
+            foreach (var p in Act2FactoryLamps.Points)
+                Lamp(p + Vector3.up * 0.25f, iron, lamp, false);
         if (Application.isPlaying) CreateHum();
     }
 

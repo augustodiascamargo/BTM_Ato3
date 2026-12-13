@@ -9,8 +9,9 @@ using UnityEngine.UI;
 using Unity.AI.Navigation;
 
 /// <summary>
-/// Missão das cartas na fábrica têxtil (mapa atual do time, só térreo), fuga da área dos guardas
-/// junto ao portão de carga e transição narrativa de Elisa.
+/// Missão das cartas na fábrica têxtil, fuga da área dos guardas junto ao portão de carga e transição
+/// narrativa de Elisa. O prédio é o mapa oficial da fábrica do Ato 1 (Resources/OfficialFactory/FabricaTextil):
+/// é o mesmo modelo do mapa antigo do Ato 2, só deslocado, então as coordenadas abaixo continuam valendo.
 /// </summary>
 public sealed class Act2FactoryGameplay : MonoBehaviour
 {
@@ -33,6 +34,10 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private readonly List<Material> materials = new List<Material>();
     private bool ended;
     private bool endingSequence;
+    private bool officialMap;
+    // Mapa oficial do Ato 1 = mapa antigo do Ato 2 + (40,385; 0; 0,67) (medido peça a peça nos dois FBX).
+    public static readonly Vector3 OfficialMapOffset = new Vector3(-40.385f, 0f, -0.67f);
+    public bool UsesOfficialMap => officialMap;
     public bool Ended => ended;
     public bool FirstDeliveriesComplete => delivered.Contains(0) && delivered.Contains(1);
     // Corredor do fundo, entre as salas e o portão de carga: área dos guardas (antes era o mezanino).
@@ -54,7 +59,8 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     {
         Time.timeScale = 1f;
         BuildFactory();
-        gameObject.AddComponent<Act2FactoryAtmosphere>().Build(transform);
+        // O mapa do Ato 1 já tem luminárias próprias: só entra o som das máquinas.
+        gameObject.AddComponent<Act2FactoryAtmosphere>().Build(transform, !officialMap);
         var rig = Instantiate(playerPrefab, transform);
         rig.name = "Elisa_Controles_Reutilizados";
         player = rig.GetComponentInChildren<PlayerController>();
@@ -69,7 +75,10 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         orbit.target = player.transform;
         orbit.transform.position = player.transform.position + new Vector3(0, 2, -5);
         orbit.transform.rotation = Quaternion.Euler(15, 0, 0);
+        ConfigureCamera();
         orbit.SyncOrbitToCurrentTransform();
+        // Mesma atmosfera da fábrica do Ato 1 (luz ambiente, neblina e pós-processamento na câmera da Elisa).
+        if (officialMap) SceneVisualPolish.ApplyInterior(gameObject, false);
         // Não há inimigos de combate nesta missão de cartas.
         player.attackDamage = 0;
         player.combatEnabled = false;
@@ -88,13 +97,17 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         }
         resumeAtGuardArea = false;
         BuildHud();
-        CreateWorker(0, "Trabalhadora — sala das máquinas", WorkerSpots[0], 200f, npcController);
-        CreateWorker(1, "Trabalhadora — sala das linhas", WorkerSpots[1], 270f, npcController);
-        CreateWorker(2, "Trabalhadora — outras fábricas", WorkerSpots[2], 180f, npcController);
+        // Mesmos modelos da fábrica do Ato 1 (Resources/FactoryStoryArt), com o tom da roupa variando.
+        CreateWorker(0, "Trabalhadora — sala das máquinas", WorkerSpots[0], 200f, npcController, "OperariaFabrica", new Color(.69f, .79f, .93f));
+        CreateWorker(1, "Trabalhadora — sala das linhas", WorkerSpots[1], 270f, npcController, "OperariaTextil", new Color(.98f, .83f, .73f));
+        CreateWorker(2, "Trabalhadora — outras fábricas", WorkerSpots[2], 180f, npcController, "OperariaTextil", new Color(.82f, .95f, .79f));
         CreateGuard(npcController);
         Act2DistractionProps.Create(transform, new Vector3(-53.9f, 0.25f, -1.0f), null);
         Act2DistractionProps.Create(transform, new Vector3(-35.6f, 0.25f, -3.0f), null);
         Act2DistractionProps.Create(transform, new Vector3(-49.0f, 0.25f, 4.9f), null);
+        // Trabalhadoras paradas longe de barris e caixotes (a saia atravessava os objetos).
+        Physics.SyncTransforms();
+        foreach (var recipient in recipients) BTMNpcClearance.PushOutOfProps(recipient.transform);
         CreateStation("Diario_Consulta", DiaryPosition(), false);
         CreateStation("Saida_Das_Entregas", new Vector3(-44.6f, 1f, -11.9f), true);
         RefreshObjective();
@@ -308,26 +321,221 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void BuildFactory()
     {
-        // Mapa atual do time (só térreo), montado no Editor por "Beyond The Mirror/Ato 2/Montar mapa da fábrica".
-        var prefab = Resources.Load<GameObject>("Act2/FabricaTextil");
-        if (prefab != null) Instantiate(prefab, transform).name = "Fabrica_Textil";
-        else Debug.LogError("Falta Resources/Act2/FabricaTextil: rode 'Beyond The Mirror/Ato 2/Montar mapa da fábrica'.");
+        // Mapa oficial da fábrica (o mesmo do Ato 1). O mapa antigo do Ato 2 fica só como reserva.
+        var official = Resources.Load<GameObject>("OfficialFactory/FabricaTextil");
+        officialMap = official != null;
+        if (officialMap) BuildOfficialFactory(official);
+        else
+        {
+            var prefab = Resources.Load<GameObject>("Act2/FabricaTextil");
+            if (prefab != null) Instantiate(prefab, transform).name = "Fabrica_Textil";
+            else Debug.LogError("Falta o mapa da fábrica (Resources/OfficialFactory/FabricaTextil ou Resources/Act2/FabricaTextil).");
+        }
         var captions = gameObject.AddComponent<Act2LocationCaption>();
         captions.AddRoom("Entrada da fábrica", new Bounds(new Vector3(-45f, 1, -11.5f), new Vector3(5, 4, 5)));
         captions.AddRoom("Sala das linhas", new Bounds(new Vector3(-48.9f, 1, -0.3f), new Vector3(7.2f, 4, 8.8f)));
         captions.AddRoom("Sala das máquinas", new Bounds(new Vector3(-41.9f, 1, -1.2f), new Vector3(5.6f, 4, 7.2f)));
         captions.AddRoom("Área de bater ponto", new Bounds(new Vector3(-36.1f, 1, -0.5f), new Vector3(4.6f, 4, 9.5f)));
         captions.AddRoom("Portão de carga — área dos guardas", new Bounds(new Vector3(-44.5f, 1, 6.6f), new Vector3(21.5f, 4, 4.4f)));
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.5f, 0.47f, 0.42f);
-        var sun = new GameObject("Luz_Fabrica"); sun.transform.SetParent(transform, false);
-        sun.transform.rotation = Quaternion.Euler(50, -25, 0);
-        var light = sun.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 0.7f;
-        light.shadows = LightShadows.Soft;
+        if (officialMap) BuildOfficialLighting();
+        else
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.5f, 0.47f, 0.42f);
+            var sun = new GameObject("Luz_Fabrica"); sun.transform.SetParent(transform, false);
+            sun.transform.rotation = Quaternion.Euler(50, -25, 0);
+            var light = sun.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 0.7f;
+            light.shadows = LightShadows.Soft;
+        }
+        Physics.SyncTransforms();
         var surface = gameObject.AddComponent<NavMeshSurface>();
         surface.collectObjects = CollectObjects.Children;
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+        if (officialMap) { surface.overrideVoxelSize = true; surface.voxelSize = 0.1f; }
         surface.BuildNavMesh();
+    }
+
+    private readonly Dictionary<string, Vector3> mapPoints = new Dictionary<string, Vector3>();
+
+    /// <summary>
+    /// Monta o mapa oficial como a fábrica do Ato 1 monta (A1FactoryScene): paredes "Solid_" com colisão da malha,
+    /// máquinas "Block_" com caixas e objetos do chão "Vis_" com caixas um pouco menores. As folhas das portas das
+    /// salas ficam abertas e sem colisão (como no mapa antigo do Ato 2) e as portas da fachada são fechadas.
+    /// </summary>
+    private void BuildOfficialFactory(GameObject model)
+    {
+        var layout = Instantiate(model, transform);
+        layout.name = "Fabrica_Textil_Oficial";
+        layout.transform.SetPositionAndRotation(OfficialMapOffset, Quaternion.identity);
+        layout.transform.localScale = Vector3.one;
+        foreach (var node in layout.GetComponentsInChildren<Transform>(true))
+            if (node.name.StartsWith("P_")) mapPoints[node.name.Substring(2)] = node.position;
+        var doorLeaf = new System.Text.RegularExpressions.Regex("^(Solid_|Block_|Vis_)?[LR]_?[0-9]+$");
+        foreach (var filter in layout.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (filter.sharedMesh == null || doorLeaf.IsMatch(filter.name)) continue;
+            if (filter.name.StartsWith("Solid_"))
+                filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+            else if (filter.name.StartsWith("Block_") && filter.TryGetComponent<MeshRenderer>(out var renderer))
+            {
+                var bounds = renderer.bounds;
+                var hull = new GameObject("Colisao_" + filter.name);
+                hull.transform.SetParent(layout.transform, false);
+                hull.transform.position = bounds.center;
+                hull.AddComponent<BoxCollider>().size = Vector3.Max(bounds.size, Vector3.one * .07f);
+            }
+        }
+        AddFloorPropColliders(layout);
+
+        // A escada levava ao andar de cima, que não existe: vira só a saída da fábrica (como no mapa antigo).
+        var stairs = new GameObject("Bloqueio_Escada", typeof(BoxCollider));
+        stairs.transform.SetParent(layout.transform, false);
+        stairs.transform.position = new Vector3(-44.6f, 2f, -13f);
+        stairs.GetComponent<BoxCollider>().size = new Vector3(4.4f, 4f, 1.9f);
+        stairs.layer = 2; // Ignore Raycast: segura a Elisa sem empurrar a câmera
+
+        // Portas da fachada: lá fora não há nada. Fecha o vão e põe um fundo escuro atrás, como no Ato 1.
+        var facade = new Bounds();
+        bool hasFacade = false;
+        foreach (string frame in new[] { "Solid_frame1", "Solid_frame" })
+        {
+            var node = FindDeep(layout.transform, frame);
+            if (node == null || !node.TryGetComponent<Renderer>(out var frameRenderer)) continue;
+            var b = frameRenderer.bounds;
+            var seal = new GameObject("Bloqueio_" + frame, typeof(BoxCollider));
+            seal.transform.SetParent(layout.transform, false);
+            seal.transform.position = new Vector3(b.center.x, b.max.y * .5f, b.center.z);
+            seal.GetComponent<BoxCollider>().size = new Vector3(b.size.x + .12f, b.max.y + .16f, .24f);
+            if (hasFacade) facade.Encapsulate(b); else { facade = b; hasFacade = true; }
+        }
+        if (hasFacade && mapPoints.TryGetValue("Entrada", out var entrance) && mapPoints.TryGetValue("OlharEntrada", out var look))
+        {
+            var outside = (entrance - look).normalized;
+            var backdrop = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            backdrop.name = "Fundo_Exterior_Fachada";
+            backdrop.transform.SetParent(layout.transform, false);
+            var backdropCollider = backdrop.GetComponent<Collider>();
+            if (Application.isPlaying) Destroy(backdropCollider); else DestroyImmediate(backdropCollider);
+            var wall = facade.center + outside * 1.65f; wall.y = 2.5f;
+            backdrop.transform.position = wall;
+            backdrop.transform.rotation = Quaternion.LookRotation(outside);
+            backdrop.transform.localScale = new Vector3(facade.size.x + 5f, 5.2f, .18f);
+            var dark = Material(new Color(.012f, .014f, .017f));
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit != null) { dark.shader = unlit; dark.color = new Color(.012f, .014f, .017f); }
+            backdrop.GetComponent<Renderer>().sharedMaterial = dark;
+        }
+    }
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        foreach (var node in root.GetComponentsInChildren<Transform>(true))
+            if (node.name == name) return node;
+        return null;
+    }
+
+    /// <summary>Peças "Vis_" apoiadas no chão ganham uma caixa um pouco menor (igual ao Ato 1), longe dos pontos da missão.</summary>
+    private void AddFloorPropColliders(GameObject layout)
+    {
+        var mission = new List<Vector3>(WorkerSpots) { Spawn, GuardAreaEntrance, ExitPoint, new Vector3(-50.6f, 0f, -8.0f) };
+        mission.AddRange(GuardRoute);
+        var parent = new GameObject("Colisao_Objetos_Do_Chao").transform;
+        parent.SetParent(layout.transform, false);
+        foreach (var renderer in layout.GetComponentsInChildren<MeshRenderer>())
+        {
+            string name = renderer.name;
+            if (!name.StartsWith("Vis_") || name.StartsWith("Vis_Door") || name.StartsWith("Vis_WIN") ||
+                name.StartsWith("Vis_okno") || name.StartsWith("Vis_lp") || name.StartsWith("Vis_Null") || name.StartsWith("Vis_f_"))
+                continue;
+            if (renderer.GetComponent<Collider>() != null) continue;
+            var bounds = renderer.bounds;
+            float footprint = Mathf.Max(bounds.size.x, bounds.size.z);
+            if (bounds.min.y > .35f || bounds.size.y < .2f || bounds.size.y > 2.6f || footprint > 3f || bounds.size.magnitude < .25f)
+                continue;
+            bool nearMission = false;
+            foreach (var point in mission)
+            {
+                var flat = new Vector3(point.x, bounds.center.y, point.z);
+                if (bounds.SqrDistance(flat) < .9f * .9f) { nearMission = true; break; }
+            }
+            if (nearMission) continue;
+            var hull = new GameObject("Colisao_" + name);
+            hull.transform.SetParent(parent, false);
+            hull.transform.position = bounds.center;
+            hull.AddComponent<BoxCollider>().size = new Vector3(bounds.size.x * .85f, bounds.size.y, bounds.size.z * .85f);
+        }
+    }
+
+    /// <summary>Luzes da fábrica do Ato 1 (mesmas posições e cores) e um reforço quente no corredor do portão de carga.</summary>
+    private void BuildOfficialLighting()
+    {
+        var amber = new Color(1f, .77f, .53f);
+        var workLight = new Color(1f, .88f, .73f);
+        var steel = new Color(.62f, .78f, 1f);
+        Lamp("LuzEntrada", 3.05f, 7.3f, 6.4f, amber, true);
+        Lamp("LuzTecido", 2.95f, 7.6f, 7.3f, workLight, true);
+        Lamp("LuzLinha", 2.95f, 8.8f, 7.8f, amber, true);
+        Lamp("LuzCorredor", 3.15f, 7.8f, 6.6f, workLight, true);
+        Lamp("LuzEscada", 3.20f, 5.8f, 5.7f, steel, false);
+        // O mapa antigo tinha luminárias em todas as salas; aqui elas só completam onde o Ato 1 não ilumina.
+        foreach (var p in Act2FactoryLamps.Points)
+        {
+            bool covered = false;
+            foreach (var marker in new[] { "LuzEntrada", "LuzTecido", "LuzLinha", "LuzCorredor", "LuzEscada" })
+                if (mapPoints.TryGetValue(marker, out var lamp) && (new Vector2(lamp.x - p.x, lamp.z - p.z)).sqrMagnitude < 16f) { covered = true; break; }
+            if (covered) continue;
+            var go = new GameObject("Luz_Complemento", typeof(Light));
+            go.transform.SetParent(transform, false);
+            go.transform.position = p;
+            var light = go.GetComponent<Light>();
+            light.type = LightType.Point; light.color = amber;
+            light.intensity = 2.2f; light.range = 7.5f; light.shadows = LightShadows.None;
+        }
+    }
+
+    private void Lamp(string marker, float height, float range, float intensity, Color color, bool shadow)
+    {
+        if (!mapPoints.TryGetValue(marker, out var point)) return;
+        var lamp = new GameObject(marker, typeof(Light)).GetComponent<Light>();
+        lamp.transform.SetParent(transform, false);
+        lamp.transform.SetPositionAndRotation(point + Vector3.up * height, Quaternion.Euler(90, 0, 0));
+        lamp.type = LightType.Spot;
+        lamp.range = range; lamp.intensity = intensity; lamp.spotAngle = 108f; lamp.innerSpotAngle = 108f * .67f;
+        lamp.color = color;
+        lamp.shadows = shadow ? LightShadows.Soft : LightShadows.None;
+        lamp.shadowStrength = .56f; lamp.shadowNormalBias = .22f;
+    }
+
+    /// <summary>
+    /// Câmera como na fábrica do Ato 1: perto do ombro da Elisa e com colisão fina nos corredores. Antes ficava a
+    /// 4,5 m e mirava 1,2 m acima do centro da cápsula de 3 m (quase 3 m do chão): parecia voar por cima dela.
+    /// </summary>
+    private void ConfigureCamera()
+    {
+        float feet = float.MaxValue, head = float.MinValue;
+        foreach (var r in player.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            if (!r.enabled) continue;
+            feet = Mathf.Min(feet, r.bounds.min.y); head = Mathf.Max(head, r.bounds.max.y);
+        }
+        float height = head - feet;
+        if (feet == float.MaxValue || height < 1.1f || height > 2.4f)
+        {
+            var body = player.GetComponent<CharacterController>();
+            feet = body.bounds.min.y; height = 1.75f;
+        }
+        // Act2TeamCharacters troca o boneco pela Elisa com 92% da altura dele; a câmera mira na altura do ombro.
+        float shoulder = feet + height * 0.92f * 0.79f;
+        orbit.heightOffset = shoulder - player.transform.position.y;
+        orbit.distance = 2.8f;
+        orbit.collisionRadius = 0.18f;
+        orbit.crouchHeightReduction = Mathf.Min(orbit.crouchHeightReduction, 0.35f);
+        orbit.minPitch = Mathf.Max(orbit.minPitch, -25f);
+        var view = orbit.GetComponent<Camera>();
+        if (view != null) view.nearClipPlane = 0.08f;
+        var target = player.transform.position + Vector3.up * orbit.heightOffset;
+        orbit.transform.position = target - player.transform.forward * orbit.distance + Vector3.up * 0.4f;
+        orbit.transform.rotation = Quaternion.LookRotation(target - orbit.transform.position);
     }
 
     /// <summary>O diário fica em cima dos caixotes perto da entrada (ou no chão, se o mapa mudar).</summary>
@@ -340,11 +548,13 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         return new Vector3(-50.6f, 0.06f, -8.0f);
     }
 
-    private GameObject Character(string name, Vector3 feet, Color color, RuntimeAnimatorController controller)
+    private GameObject Character(string name, Vector3 feet, Color color, RuntimeAnimatorController controller,
+        string modelName = null, Color? clothing = null)
     {
         var go = new GameObject(name); go.transform.SetParent(transform, false);
         go.transform.position = feet + Vector3.up * 1.5f;
         var collider = go.AddComponent<CapsuleCollider>(); collider.height = 3; collider.radius = 0.45f;
+        if (OfficialModel(go, modelName, controller, clothing)) return go;
         foreach (Transform child in player.transform)
         {
             if (child.GetComponentInChildren<SkinnedMeshRenderer>(true) == null) continue;
@@ -358,6 +568,43 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         return go;
     }
 
+    /// <summary>
+    /// Modelo da fábrica do Ato 1 (Resources/FactoryStoryArt) como filho, com Animator próprio e pés no chão
+    /// (a raiz fica 1,5 m acima do chão, no centro da cápsula). Sem o modelo, cai no boneco antigo.
+    /// </summary>
+    private static bool OfficialModel(GameObject root, string modelName, RuntimeAnimatorController controller, Color? clothing)
+    {
+        if (string.IsNullOrEmpty(modelName)) return false;
+        var model = Resources.Load<GameObject>("FactoryStoryArt/" + modelName);
+        if (model == null || !model.TryGetComponent<Animator>(out var imported) || imported.avatar == null ||
+            !imported.avatar.isValid || !imported.avatar.isHuman)
+        {
+            Debug.LogWarning("[Ato 2] Modelo da fábrica indisponível: " + modelName + " (usando o boneco antigo).");
+            return false;
+        }
+        var visual = Instantiate(model, root.transform, false);
+        visual.name = modelName;
+        visual.transform.localPosition = Vector3.down * 1.5f;
+        visual.transform.localRotation = Quaternion.identity;
+        var animator = visual.GetComponent<Animator>();
+        animator.runtimeAnimatorController = controller;
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        if (clothing.HasValue)
+        {
+            var coloring = new MaterialPropertyBlock();
+            coloring.SetColor("_BaseColor", clothing.Value);
+            foreach (var renderer in visual.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var shared = renderer.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                    if (shared[i] != null && (shared[i].name.Contains("_cloth") || shared[i].name.Contains("_apron")))
+                        renderer.SetPropertyBlock(coloring, i);
+            }
+        }
+        return true;
+    }
+
     private static void Tint(GameObject go, Color color)
     {
         var properties = new MaterialPropertyBlock();
@@ -365,9 +612,10 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         foreach (var renderer in go.GetComponentsInChildren<SkinnedMeshRenderer>()) renderer.SetPropertyBlock(properties);
     }
 
-    private void CreateWorker(int id, string name, Vector3 feet, float yaw, RuntimeAnimatorController controller)
+    private void CreateWorker(int id, string name, Vector3 feet, float yaw, RuntimeAnimatorController controller,
+        string modelName = null, Color? clothing = null)
     {
-        var go = Character(name, feet, new Color(0.72f, 0.58f, 0.31f), controller);
+        var go = Character(name, feet, new Color(0.72f, 0.58f, 0.31f), controller, modelName, clothing);
         go.transform.rotation = Quaternion.Euler(0, yaw, 0);
         go.AddComponent<Interactable>();
         var recipient = go.AddComponent<Act2FactoryRecipient>(); recipient.Configure(this, id);
@@ -376,7 +624,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void CreateGuard(RuntimeAnimatorController controller)
     {
-        var go = Character("Guarda_Portao_De_Carga", GuardRoute[0], new Color(0.65f, 0.17f, 0.14f), controller);
+        var go = Character("Guarda_Portao_De_Carga", GuardRoute[0], new Color(0.65f, 0.17f, 0.14f), controller, "GuardaFabrica1");
         var guard = go.AddComponent<MuseumGuard>(); guard.SetWatchDirection(90);
         var agent = go.AddComponent<NavMeshAgent>(); agent.baseOffset = 1.5f;
         if (NavMesh.SamplePosition(GuardRoute[0], out NavMeshHit hit, 1, NavMesh.AllAreas)) agent.Warp(hit.position);
