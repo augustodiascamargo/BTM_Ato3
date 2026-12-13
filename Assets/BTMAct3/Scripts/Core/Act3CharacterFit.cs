@@ -54,11 +54,11 @@ public sealed class Act3CharacterFit : MonoBehaviour
     // Altura do jogador medida no começo da cena (de pé). Quem nasce depois (brigas do alarme, reforços)
     // usa esse valor: medir na hora pegava a Elisa agachada e os personagens nasciam pequenos demais.
     static float standingHeight;
-    static int standingScene = -1;
+    static UnityEngine.SceneManagement.Scene standingScene; // compara a cena inteira (o handle virou SceneHandle no Unity 6.5)
 
     static float PlayerHeight()
     {
-        int scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+        UnityEngine.SceneManagement.Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         if (standingScene == scene && standingHeight > 0.05f)
             return standingHeight;
         GameObject player = GameObject.FindGameObjectWithTag("Player");
