@@ -28,6 +28,9 @@ public sealed class ElisaGarmentMotion : MonoBehaviour
             return;
         }
 
+        // Jogadora: barris e caixotes não entram na saia (a cápsula é mais fina que o vestido).
+        if (GetComponentInParent<CharacterController>() != null)
+            BTMSkirtClearance.Ensure(gameObject);
         upright = Quaternion.Inverse(animator.transform.rotation) * dress.rotation;
         localRest = dress.localRotation;
         standingDressHeight = animator.transform.InverseTransformPoint(dress.position).y;

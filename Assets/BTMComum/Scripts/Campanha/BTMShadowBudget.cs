@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -43,19 +44,41 @@ public sealed class BTMShadowBudget : MonoBehaviour
 
     public static void Apply()
     {
-        int budget = BTMGraphicsQuality.Level <= 0 ? MaxSlicesLow : MaxSlicesHigh; // "Baixa" no menu: menos sombras
+        bool low = BTMGraphicsQuality.Level <= 0; // "Baixa" no menu: menos sombras
+        // Um atlas de 2048 comporta 4 mapas na resolução alta: as luzes mais fortes ficam nítidas,
+        // as seguintes entram na resolução baixa do URP (cabem muitas) e o resto fica sem sombra.
+        int sharpBudget = low ? 0 : 4;
+        int totalBudget = low ? MaxSlicesLow : MaxSlicesHigh;
         var candidates = new List<Light>();
         foreach (Light l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             if (l.type != LightType.Directional && l.shadows != LightShadows.None && l.enabled)
                 candidates.Add(l);
         // Mais fortes e de maior alcance primeiro.
         candidates.Sort((a, b) => (b.intensity * b.range).CompareTo(a.intensity * a.range));
-        int used = 0;
+        int sharp = 0, used = 0;
         foreach (Light l in candidates)
         {
             int cost = l.type == LightType.Point ? 6 : 1;
-            if (used + cost <= budget) { used += cost; continue; }
-            l.shadows = LightShadows.None;
+            if (used + cost > totalBudget)
+            {
+                l.shadows = LightShadows.None;
+                continue;
+            }
+            used += cost;
+            bool keepSharp = sharp + cost <= sharpBudget;
+            if (keepSharp) sharp += cost;
+            else SetLowTier(l);
         }
+    }
+
+    static readonly System.Reflection.FieldInfo TierField = typeof(UniversalAdditionalLightData).GetField(
+        "m_AdditionalLightsShadowResolutionTier", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+    /// <summary>Resolução "baixa" das sombras extras do URP (o campo só tem leitura pública).</summary>
+    static void SetLowTier(Light light)
+    {
+        var data = light.GetComponent<UniversalAdditionalLightData>();
+        if (data == null) data = light.gameObject.AddComponent<UniversalAdditionalLightData>();
+        TierField?.SetValue(data, UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
     }
 }

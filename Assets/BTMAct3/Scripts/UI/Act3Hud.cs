@@ -43,6 +43,7 @@ public sealed class Act3Hud : MonoBehaviour
     Image orb;
     Image orbGlow;
     TMP_Text furyHint;
+    TMP_Text statusText;
     Image healthFill;
     Image cameraIcon;
     Image portrait;
@@ -242,8 +243,10 @@ public sealed class Act3Hud : MonoBehaviour
             float pulse = furyEmpowered ? 0.45f + 0.35f * Mathf.Sin(Time.unscaledTime * 8f)
                 : ready ? 0.3f + 0.25f * Mathf.Sin(Time.unscaledTime * 4f) : 0f;
             orbGlow.color = new Color(1f, 0.55f, 0.2f, Mathf.Max(0f, pulse));
-            furyHint.text = ready ? Act3Fury.Instance.ActivateKey + "  ·  FÚRIA" : "";
-            furyHint.alpha = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 4f);
+            furyHint.text = "";
+            statusText.text = BTMHudStatus.Fury(furyValue, ready, furyEmpowered,
+                Act3Fury.Instance != null ? Act3Fury.Instance.ActivateKey.ToString() : "R");
+            statusText.color = BTMHudStatus.FuryColor(ready, furyEmpowered);
         }
         else
         {
@@ -253,6 +256,8 @@ public sealed class Act3Hud : MonoBehaviour
             orb.sprite = Step(hidden ? "Orbe_Escondida" : "Orbe_Furtividade", shownStealth);
             cameraIcon.enabled = true;
             furyHint.text = "";
+            statusText.text = BTMHudStatus.Stealth(seen ? Mathf.Max(detection, 0.03f) : detection);
+            statusText.color = BTMHudStatus.StealthColor(seen ? Mathf.Max(detection, 0.03f) : detection);
             cameraIcon.sprite = Sprite(seen ? "Camera_Ligada" : "Camera_Desligada");
             orbGlow.color = seen ? new Color(1f, 0.15f, 0.1f, 0.25f + 0.2f * Mathf.Sin(Time.unscaledTime * 10f)) : Color.clear;
         }
@@ -331,8 +336,12 @@ public sealed class Act3Hud : MonoBehaviour
         orb = Art("Orbe", transform, "Orbe_Furtividade_100");
         Place(orb.rectTransform, new Vector2(0f, 1f), new Vector2(14f, -18f), new Vector2(205f, 159f));
 
+        // Câmera embaixo do orbe e o estado ("DISCRETO", "FÚRIA · 40%"...) ao lado, como nos Atos 1 e 2.
         cameraIcon = Art("Camera", transform, "Camera_Desligada");
-        Place(cameraIcon.rectTransform, new Vector2(0f, 1f), new Vector2(232f, -136f), new Vector2(104f, 80f));
+        Place(cameraIcon.rectTransform, new Vector2(0f, 1f), new Vector2(64f, -170f), new Vector2(104f, 80f));
+        statusText = Label(transform, "", 21f, TextAlignmentOptions.MidlineLeft);
+        Place(statusText.rectTransform, new Vector2(0f, 1f), new Vector2(214f, -122f), new Vector2(560f, 32f));
+        BTMHudStatus.Style(statusText);
 
         furyHint = Label(transform, "", 17f, TextAlignmentOptions.Center);
         Place(furyHint.rectTransform, new Vector2(0f, 1f), new Vector2(14f, -176f), new Vector2(205f, 26f));

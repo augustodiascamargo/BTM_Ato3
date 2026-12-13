@@ -53,6 +53,7 @@ public sealed class Act3Character : MonoBehaviour
         baseSprint = controller.sprintSpeed;
         baseCrouch = controller.crouchSpeed;
         controller.canJump = false; // o Ato 3 não tem pulo
+        BTMSkirtClearance.Ensure(gameObject); // barris e caixotes não entram na saia da Elisa
         // O aviso "[ E ] PEGAR OBJETO" no centro da tela vira o selo em cima do objeto (Act3InteractMarker).
         pickup = GetComponent<PlayerPickup>();
         if (pickup != null)

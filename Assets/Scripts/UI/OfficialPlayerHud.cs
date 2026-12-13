@@ -80,6 +80,8 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         hud.meterLabel.characterSpacing = 1.2f;
         hud.meterLabel.color = GamePalette.Ivory;
         hud.meterLabel.raycastTarget = false;
+        // Mesmo estilo nos três atos (fonte de título com contorno), em vez da fonte simples.
+        BTMHudStatus.Style(hud.meterLabel);
         var labelShadow = label.AddComponent<Shadow>();
         labelShadow.effectColor = new Color(0, 0, 0, .9f);
         labelShadow.effectDistance = new Vector2(1, -1);
@@ -139,13 +141,12 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         int level = amount >= 1 ? 100 : Mathf.Clamp(Mathf.FloorToInt(amount * 4), 0, 3) * 25;
         meterImage.sprite = LoadSprite((stealth ? "Stealth" : "Fury") + level);
         string status = stealth
-            ? amount >= 1 ? "DETECTADO" : amount > .02f ? "SENDO OBSERVADO  ·  " + Mathf.CeilToInt(amount * 100) + "%" : "DISCRETO"
-            : fury != null && fury.IsEmpowered ? "FÚRIA ATIVA"
-            : fury != null && fury.IsReady ? "FÚRIA PRONTA  ·  APERTE " + fury.ActivateKey
-            : "FÚRIA  ·  " + Mathf.RoundToInt(amount * 100) + "%";
+            ? BTMHudStatus.Stealth(amount)
+            : BTMHudStatus.Fury(amount, fury != null && fury.IsReady, fury != null && fury.IsEmpowered, fury != null ? fury.ActivateKey.ToString() : "R");
         if (meterLabel.text != status) meterLabel.text = status;
         UpdateCameraIcon(stealth);
-        meterLabel.color = (stealth && amount > .02f) || (fury != null && fury.IsReady) ? GamePalette.Warning : GamePalette.Ivory;
+        meterLabel.color = stealth ? BTMHudStatus.StealthColor(amount)
+            : BTMHudStatus.FuryColor(fury != null && fury.IsReady, fury != null && fury.IsEmpowered);
         if (flashRemaining <= 0 || damageMaterial == null)
             return;
         flashRemaining = Mathf.Max(0, flashRemaining - Time.unscaledDeltaTime);

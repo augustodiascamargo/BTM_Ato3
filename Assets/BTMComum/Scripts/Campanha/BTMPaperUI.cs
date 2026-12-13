@@ -94,27 +94,23 @@ public static class BTMPaperUI
         Place(line.rectTransform, ContentLeft, y, ContentWidth, 1f);
     }
 
-    /// <summary>Botão dourado com texto escuro, igual ao "Voltar ao jogo" do inventário do Ato 1.</summary>
+    /// <summary>Botão do jogo: placa de madeira com moldura de cobre (BTMButtonSkin), o mesmo do menu inicial.</summary>
     public static Button Button(Transform sheet, string label, float y, Action onClick, float x = ContentLeft, float width = ContentWidth,
         float height = 56f)
     {
         var go = new GameObject("Botao_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(sheet, false);
         Place(go.GetComponent<RectTransform>(), x, y, width, height);
-        go.GetComponent<Image>().color = Color.white;
         var button = go.GetComponent<Button>();
-        var colors = button.colors;
-        colors.normalColor = GamePalette.Gold;
-        colors.highlightedColor = colors.selectedColor = GamePalette.Ivory;
-        colors.pressedColor = GamePalette.GoldPressed;
-        colors.disabledColor = GamePalette.Muted;
-        colors.fadeDuration = .08f;
-        button.colors = colors;
         if (onClick != null)
-            button.onClick.AddListener(() => onClick());
-        var text = Text("Rotulo", go.transform, label, 25f, GamePalette.PaperInk, 0f, height, 0f, width);
+            button.onClick.AddListener(() => { GameAudio.PlayMenuClick(); onClick(); });
+        var text = Text("Rotulo", go.transform, label, 26f, GamePalette.Ivory, 0f, height, 0f, width);
         text.alignment = TextAlignmentOptions.Center;
         text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 18f;
+        text.fontSizeMax = 26f;
+        BTMButtonSkin.Apply(button, go.GetComponent<Image>(), text, height);
         return button;
     }
 

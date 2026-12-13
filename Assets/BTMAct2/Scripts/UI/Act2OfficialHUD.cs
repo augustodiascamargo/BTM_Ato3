@@ -8,6 +8,7 @@ public sealed class Act2OfficialHUD : MonoBehaviour
     private Image stealthImage;
     private Image surveillanceImage;
     private Image controllerIndicator;
+    private TMPro.TMP_Text statusText;
     private Sprite cameraOn, cameraOff;
     private Sprite ethanIndicator, elisaIndicator;
     private Canvas canvas;
@@ -39,10 +40,22 @@ public sealed class Act2OfficialHUD : MonoBehaviour
                 cameraOn = Sprite.Create(on, shared, Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
                 cameraOff = Sprite.Create(off, shared, Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
                 surveillanceImage = CreateImage("Aviso_Camera", group);
-                Place(surveillanceImage, cameraOff, new Vector2(stealthImage.rectTransform.sizeDelta.x + 16f, 0f), 90f / shared.width);
+                // Embaixo do orbe, como nos Atos 1 e 3 (o lado direito fica com o texto de estado).
+                Place(surveillanceImage, cameraOff, new Vector2(28f, -stealthImage.rectTransform.sizeDelta.y - 6f), 90f / shared.width);
             }
             else Debug.LogWarning("HUD: confira as duas artes oficiais de câmera e suas dimensões.");
         }
+        // "DISCRETO" / "SENDO OBSERVADO · 40%" / "DETECTADO" ao lado do orbe, igual aos outros atos.
+        var status = new GameObject("EstadoDoMedidor", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
+        status.transform.SetParent(root.transform, false);
+        statusText = status.GetComponent<TMPro.TMP_Text>();
+        var statusRect = statusText.rectTransform;
+        statusRect.anchorMin = statusRect.anchorMax = statusRect.pivot = new Vector2(0, 1);
+        statusRect.anchoredPosition = new Vector2(20f + stealthImage.rectTransform.sizeDelta.x + 12f,
+            -20f - stealthImage.rectTransform.sizeDelta.y * 0.5f + 16f);
+        statusRect.sizeDelta = new Vector2(520f, 32f);
+        BTMHudStatus.Style(statusText);
+
         var ethanTexture = Resources.Load<Texture2D>("OfficialHUD/CharacterEthan");
         var elisaTexture = Resources.Load<Texture2D>("OfficialHUD/CharacterElisa");
         if (ethanTexture == null || elisaTexture == null ||
@@ -102,6 +115,14 @@ public sealed class Act2OfficialHUD : MonoBehaviour
         // A primeira arte parcial avisa assim que a exposição começa. A última exige 100%.
         if (stage == 0 && suspicion > 0f) stage = 1;
         stealthImage.sprite = stealth[stage];
+        if (statusText != null)
+        {
+            // Fora da parte de furtividade (conversa, posto) o estado fica escondido.
+            bool active = captured || (Act2StealthMeter.Instance != null ? Act2StealthMeter.Instance.IsActive : suspicion > 0f) ||
+                gameObject.scene.name == "Segunda Parte";
+            statusText.text = active ? BTMHudStatus.Stealth(suspicion) : "";
+            statusText.color = BTMHudStatus.StealthColor(suspicion);
+        }
     }
     public void Captured() { captured = true; Suspicion = 1; }
     private void RefreshControllerIndicator()

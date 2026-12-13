@@ -224,6 +224,11 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
             pieces[i].position += targets[i] - PieceCenter(pieces[i]);
 
         if (console != null) console.position = consoleTarget;
+        // A casca esticada esticava junto a textura (tábuas do piso enormes, parede borrada): repete a textura
+        // na mesma proporção. Piso e teto crescem nos dois eixos; as paredes só no comprimento.
+        RetileShell(model.Find("Floor"), new Vector2(scale, scale));
+        RetileShell(model.Find("Ceiling"), new Vector2(scale, scale));
+        RetileShell(model.Find("Walls"), new Vector2(scale, 1f));
         var roomLight = room.Find("Luz_Sala_Seguranca");
         if (roomLight != null && roomLight.TryGetComponent<Light>(out var light))
         {
@@ -231,6 +236,26 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
             light.intensity *= Mathf.Lerp(1f, scale, .5f);
         }
         Physics.SyncTransforms();
+    }
+
+    static void RetileShell(Transform part, Vector2 tiling)
+    {
+        if (part == null) return;
+        foreach (var renderer in part.GetComponentsInChildren<Renderer>())
+        {
+            // Cópias só desta sala (também fora do Play, sem o aviso de "renderer.materials" no Editor).
+            var materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                if (materials[i] == null) continue;
+                var material = materials[i] = new Material(materials[i]) { name = materials[i].name + "_SalaAmpliada" };
+                if (material.HasProperty("_BaseMap"))
+                    material.SetTextureScale("_BaseMap", Vector2.Scale(material.GetTextureScale("_BaseMap"), tiling));
+                else if (material.HasProperty("_MainTex"))
+                    material.SetTextureScale("_MainTex", Vector2.Scale(material.GetTextureScale("_MainTex"), tiling));
+            }
+            renderer.sharedMaterials = materials;
+        }
     }
 
     static Vector3 PieceCenter(Transform piece)

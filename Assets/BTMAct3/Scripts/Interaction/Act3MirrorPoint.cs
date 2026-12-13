@@ -23,21 +23,93 @@ public sealed class Act3MirrorPoint : MonoBehaviour
 
     void Awake()
     {
-        Transform g = transform.Find("Espelho");
-        if (g != null) glass = g.GetComponent<Renderer>();
-        // Moldura com cara de espelho antigo (bronze escuro) em vez de madeira de caixote.
-        Transform frame = transform.Find("Moldura");
-        if (frame != null && frame.TryGetComponent(out Renderer fr))
+        if (!UseOfficialModel())
         {
-            var mpb = new MaterialPropertyBlock();
-            fr.GetPropertyBlock(mpb);
-            Color bronze = new Color(0.36f, 0.27f, 0.14f);
-            mpb.SetColor("_BaseColor", bronze);
-            mpb.SetColor("_Color", bronze);
-            fr.SetPropertyBlock(mpb);
+            // Sem o modelo oficial (arquivo faltando): fica o espelho de pé montado pelo construtor.
+            Transform g = transform.Find("Espelho");
+            if (g != null) glass = g.GetComponent<Renderer>();
+            Transform frame = transform.Find("Moldura");
+            if (frame != null && frame.TryGetComponent(out Renderer fr))
+            {
+                var mpb = new MaterialPropertyBlock();
+                fr.GetPropertyBlock(mpb);
+                Color bronze = new Color(0.36f, 0.27f, 0.14f);
+                mpb.SetColor("_BaseColor", bronze);
+                mpb.SetColor("_Color", bronze);
+                fr.SetPropertyBlock(mpb);
+            }
         }
         if (glow != null) glow.shadows = LightShadows.None;
         SetReady(false);
+    }
+
+    const float SupportHeight = 0.55f, MirrorHeight = 0.62f;
+    Renderer[] official;
+
+    /// <summary>
+    /// Troca as peças primitivas pelo espelho de mão oficial do jogo (o mesmo da fábrica do Ato 1,
+    /// <c>FactoryStoryArt/EspelhoDeMao</c>), em pé sobre um apoio de madeira, virado para quem chega.
+    /// </summary>
+    bool UseOfficialModel()
+    {
+        var holder = new GameObject("Espelho_Oficial").transform;
+        holder.SetParent(transform, false);
+        holder.localPosition = Vector3.up * SupportHeight;
+        // Como no Ato 1: o vidro do modelo olha para o -Z dele.
+        holder.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        GameObject model = A1OfficialItems.Create(A1OfficialItems.Mirror, holder);
+        if (model == null)
+        {
+            Destroy(holder.gameObject);
+            return false;
+        }
+        foreach (Collider c in model.GetComponentsInChildren<Collider>()) Destroy(c);
+        official = model.GetComponentsInChildren<Renderer>();
+        // Cópias dos materiais (r.materials) com emissão ligada: o asset original fica intacto.
+        foreach (Renderer r in official)
+            foreach (Material mat in r.materials)
+            {
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", Color.black);
+            }
+        Bounds b = BoundsOf(official);
+        if (b.size.y > 0.001f)
+        {
+            model.transform.localScale *= MirrorHeight / b.size.y;
+            b = BoundsOf(official);
+            // Base do cabo encostada no tampo do apoio, centrado nele.
+            Vector3 top = holder.position;
+            model.transform.position += new Vector3(top.x - b.center.x, top.y - b.min.y, top.z - b.center.z);
+        }
+
+        // A antiga moldura vira o apoio de madeira; o resto do espelho de pé some.
+        Transform frame = transform.Find("Moldura");
+        if (frame != null)
+        {
+            frame.localPosition = Vector3.up * (SupportHeight * 0.5f);
+            frame.localRotation = Quaternion.identity;
+            frame.localScale = new Vector3(0.46f, SupportHeight, 0.34f);
+            frame.name = "Apoio_Espelho";
+        }
+        foreach (string part in new[] { "Espelho", "Pe_Esquerdo", "Pe_Direito", "Apoio_Traseiro" })
+        {
+            Transform t = transform.Find(part);
+            if (t != null) t.gameObject.SetActive(false);
+        }
+        if (glow != null) glow.transform.localPosition = new Vector3(0f, SupportHeight + MirrorHeight * 0.6f, 0.45f);
+        return true;
+    }
+
+    static Bounds BoundsOf(Renderer[] renderers)
+    {
+        Bounds b = new Bounds();
+        bool any = false;
+        foreach (Renderer r in renderers)
+        {
+            if (!any) { b = r.bounds; any = true; }
+            else b.Encapsulate(r.bounds);
+        }
+        return b;
     }
 
     /// <summary>Liga/desliga o espelho: apagado ele é só cenário (sem marcador nem tecla).</summary>
@@ -51,6 +123,20 @@ public sealed class Act3MirrorPoint : MonoBehaviour
 
     void SetGlass(float lit)
     {
+        if (official != null)
+        {
+            // Modelo oficial: um brilho azulado leve em todo o espelho (sem trocar a cor da arte).
+            block ??= new MaterialPropertyBlock();
+            Color e = Color.Lerp(Color.black, new Color(0.16f, 0.22f, 0.36f), lit);
+            foreach (Renderer r in official)
+            {
+                if (r == null) continue;
+                r.GetPropertyBlock(block);
+                block.SetColor("_EmissionColor", e);
+                r.SetPropertyBlock(block);
+            }
+            return;
+        }
         if (glass == null) return;
         block ??= new MaterialPropertyBlock();
         glass.GetPropertyBlock(block);
@@ -117,7 +203,7 @@ public sealed class Act3MirrorPoint : MonoBehaviour
 
         bool near = (player.position - transform.position).sqrMagnitude <= radius * radius;
         if (near)
-            Act3InteractMarker.Request(transform.position + Vector3.up * 1.6f, "Chamar Elisa"); // logo acima da moldura do espelho de pé
+            Act3InteractMarker.Request(transform.position + Vector3.up * (official != null ? SupportHeight + MirrorHeight + 0.25f : 1.6f), "Chamar Elisa"); // logo acima do espelho
         if (near && Input.GetKeyDown(KeyCode.E))
         {
             used = true;

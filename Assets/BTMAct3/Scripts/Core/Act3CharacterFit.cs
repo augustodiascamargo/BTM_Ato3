@@ -51,17 +51,35 @@ public sealed class Act3CharacterFit : MonoBehaviour
         own.transform.position += Vector3.up * (groundY - soleY);
     }
 
+    // Altura do jogador medida no começo da cena (de pé). Quem nasce depois (brigas do alarme, reforços)
+    // usa esse valor: medir na hora pegava a Elisa agachada e os personagens nasciam pequenos demais.
+    static float standingHeight;
+    static int standingScene = -1;
+
     static float PlayerHeight()
     {
+        int scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+        if (standingScene == scene && standingHeight > 0.05f)
+            return standingHeight;
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player == null)
             return 0f;
         Animator animator = player.GetComponentInChildren<Animator>();
         if (animator == null)
             animator = player.GetComponentInParent<Animator>();
-        if (animator != null && animator.isHuman)
-            return Height(animator);
-        return RendererHeight(player);
+        float h = animator != null && animator.isHuman ? Height(animator) : RendererHeight(player);
+        if (h > 0.05f && !IsCrouching(player))
+        {
+            standingHeight = h;
+            standingScene = scene;
+        }
+        return h;
+    }
+
+    static bool IsCrouching(GameObject player)
+    {
+        var controller = player.GetComponent<PlayerController>();
+        return controller != null && controller.IsCrouching;
     }
 
     /// <summary>Altura aproximada: do solado até o topo da cabeça, pelos ossos humanoides.</summary>

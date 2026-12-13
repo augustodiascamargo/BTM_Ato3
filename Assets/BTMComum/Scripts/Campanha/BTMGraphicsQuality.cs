@@ -10,7 +10,8 @@ using UnityEngine.SceneManagement;
 /// Qualidade gráfica do jogo (Baixa / Média / Alta), escolhida em Configurações no menu inicial.
 /// Na primeira vez escolhe sozinha pelo hardware (placa de vídeo integrada → Baixa).
 /// Mexe na resolução interna, nas sombras, no SSAO, no antisserrilhado e nas texturas.
-/// No Editor o asset do URP não é alterado (as mudanças ficariam gravadas no projeto): vale na build.
+/// No Editor a troca vale numa cópia temporária do asset do URP (o asset do projeto não é gravado) e o original
+/// volta ao sair do Play. Antes a opção não fazia nada no Editor e parecia quebrada.
 /// </summary>
 public static class BTMGraphicsQuality
 {
@@ -67,10 +68,43 @@ public static class BTMGraphicsQuality
         ApplyCamera(Camera.main);
     }
 
+    static RenderPipelineAsset editorCopy, editorQualityAsset;
+    static float editorLodBias;
+    static int editorMipLimit;
+
+    /// <summary>Asset em que a qualidade é aplicada: o do jogo na build; no Editor, uma cópia só desta sessão de Play.</summary>
+    static RenderPipelineAsset Target()
+    {
+        var current = GraphicsSettings.currentRenderPipeline;
+        if (!Application.isEditor || current == null) return current;
+        if (editorCopy == null)
+        {
+            editorQualityAsset = QualitySettings.renderPipeline;
+            editorLodBias = QualitySettings.lodBias;
+            editorMipLimit = QualitySettings.globalTextureMipmapLimit;
+            editorCopy = UnityEngine.Object.Instantiate(current);
+            editorCopy.name = current.name + " (cópia do Play)";
+            editorCopy.hideFlags = HideFlags.DontSave;
+            QualitySettings.renderPipeline = editorCopy;
+            Application.quitting += RestoreEditorAsset;
+        }
+        return editorCopy;
+    }
+
+    static void RestoreEditorAsset()
+    {
+        Application.quitting -= RestoreEditorAsset;
+        QualitySettings.renderPipeline = editorQualityAsset;
+        QualitySettings.lodBias = editorLodBias;
+        QualitySettings.globalTextureMipmapLimit = editorMipLimit;
+        if (editorCopy != null) UnityEngine.Object.DestroyImmediate(editorCopy);
+        editorCopy = null;
+        captured = false;
+    }
+
     static void ApplyPipeline()
     {
-        if (Application.isEditor) return;
-        var asset = GraphicsSettings.currentRenderPipeline;
+        var asset = Target();
         if (asset == null) return;
         try
         {
@@ -120,7 +154,8 @@ public static class BTMGraphicsQuality
                     break;
             }
 
-            SetAmbientOcclusion(asset, Level >= 2);
+            // Os dados do renderizador são compartilhados com o asset do projeto: no Editor o SSAO fica como está.
+            if (!Application.isEditor) SetAmbientOcclusion(asset, Level >= 2);
             QualitySettings.lodBias = Level == 0 ? 0.7f : Level == 1 ? 1.2f : 2f;
             QualitySettings.globalTextureMipmapLimit = Level == 0 ? 1 : 0;
         }

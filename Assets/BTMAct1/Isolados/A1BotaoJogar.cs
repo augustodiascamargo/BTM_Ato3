@@ -57,7 +57,8 @@ public class A1BotaoJogar : MonoBehaviour
         {
             "MenuPrincipal",
             "Configuracoes",
-            "Creditos"
+            "Creditos",
+            "ListaResolucoes"
         }
 
         )
@@ -116,7 +117,7 @@ public class A1BotaoJogar : MonoBehaviour
         resolutionLabel = label;
         if (resolutionLabel == null)
             return;
-        resolutionLabel.text = Screen.width + " × " + Screen.height;
+        resolutionLabel.text = Screen.width + " × " + Screen.height + "  ▾";
         System.Collections.Generic.List<Resolution> available = GetUniqueResolutions();
         for (int i = 0; i < available.Count; i++)
         {
@@ -134,14 +135,29 @@ public class A1BotaoJogar : MonoBehaviour
         if (available.Count == 0)
             return;
         resolutionIndex = (resolutionIndex + 1) % available.Count;
-        Resolution resolution = available[resolutionIndex];
+        ApplyResolution(available[resolutionIndex]);
+    }
+
+    /// <summary>Resoluções do monitor sem repetição (a mesma em várias taxas de atualização), da maior para a menor.</summary>
+    public static System.Collections.Generic.List<Resolution> AvailableResolutions()
+    {
+        var list = GetUniqueResolutions();
+        list.Sort((a, b) => b.width != a.width ? b.width.CompareTo(a.width) : b.height.CompareTo(a.height));
+        return list;
+    }
+
+    /// <summary>Aplica a resolução escolhida na lista (mantém tela cheia/janela) e grava.</summary>
+    public void ApplyResolution(Resolution resolution)
+    {
         bool fullscreen = PlayerPrefs.GetInt("BM.Fullscreen", Screen.fullScreen ? 1 : 0) == 1;
-        Screen.SetResolution(resolution.width, resolution.height, fullscreen);
+        Screen.SetResolution(resolution.width, resolution.height, fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
         PlayerPrefs.SetInt("BM.Width", resolution.width);
         PlayerPrefs.SetInt("BM.Height", resolution.height);
         PlayerPrefs.Save();
+        var available = GetUniqueResolutions();
+        resolutionIndex = Mathf.Max(0, available.FindIndex(r => r.width == resolution.width && r.height == resolution.height));
         if (resolutionLabel != null)
-            resolutionLabel.text = resolution.width + " × " + resolution.height;
+            resolutionLabel.text = resolution.width + " × " + resolution.height + "  ▾";
     }
 
     private static System.Collections.Generic.List<Resolution> GetUniqueResolutions()

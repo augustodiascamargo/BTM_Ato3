@@ -16,6 +16,14 @@ public sealed class A1CombatLockOn : MonoBehaviour
     private A1EnemyHealth target;
     private bool locked;
     private float obstructedTime;
+    // Trocar de alvo movendo o mouse para o lado (igual ao Ato 3): soma o movimento horizontal e,
+    // passando do limite, trava no inimigo mais próximo daquele lado.
+    [SerializeField, Min(0.5f)]
+    private float flickAmount = 6f;
+    [SerializeField, Min(0f)]
+    private float switchCooldown = 0.35f;
+    private float flick;
+    private float lastSwitch = -10f;
     private TextMeshPro marker;
     private readonly List<Candidate> candidates = new List<Candidate>();
     private readonly HashSet<A1EnemyHealth> seen = new HashSet<A1EnemyHealth>();
@@ -46,6 +54,40 @@ public sealed class A1CombatLockOn : MonoBehaviour
             ToggleLock();
         else if (locked && Mathf.Abs(Input.mouseScrollDelta.y) > 0.1f)
             CycleTarget(Input.mouseScrollDelta.y > 0 ? 1 : -1);
+        else if (locked)
+        {
+            flick = Mathf.MoveTowards(flick, 0f, flickAmount * 2f * Time.unscaledDeltaTime) + Input.GetAxis("Mouse X");
+            if (Mathf.Abs(flick) >= flickAmount && Time.unscaledTime - lastSwitch >= switchCooldown)
+            {
+                if (SwitchToSide(flick > 0f ? 1 : -1))
+                    lastSwitch = Time.unscaledTime;
+                flick = 0f;
+            }
+        }
+        else
+            flick = 0f;
+    }
+
+    /// <summary>Trava no inimigo mais perto, na tela, do lado indicado (1 = direita, -1 = esquerda) do alvo atual.</summary>
+    private bool SwitchToSide(int side)
+    {
+        if (!CanControl || !locked || target == null)
+            return false;
+        CollectCandidates();
+        float current = 0f;
+        foreach (Candidate candidate in candidates)
+            if (candidate.enemy == target) { current = candidate.angle; break; }
+        A1EnemyHealth best = null;
+        float bestDelta = float.PositiveInfinity;
+        foreach (Candidate candidate in candidates)
+        {
+            if (candidate.enemy == target) continue;
+            float delta = (candidate.angle - current) * side;
+            if (delta <= 0.5f || delta >= bestDelta) continue;
+            bestDelta = delta;
+            best = candidate.enemy;
+        }
+        return best != null && TryLock(best);
     }
 
     public void ToggleLock()

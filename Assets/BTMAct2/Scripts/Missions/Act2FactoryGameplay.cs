@@ -59,6 +59,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         rig.name = "Elisa_Controles_Reutilizados";
         player = rig.GetComponentInChildren<PlayerController>();
         var body = player.GetComponent<CharacterController>();
+        BTMSkirtClearance.Ensure(player.gameObject); // barris e caixotes não entram na saia da Elisa
         body.enabled = false;
         player.transform.position = Spawn + Vector3.up * (body.height * 0.5f - body.center.y + 0.08f);
         player.transform.rotation = Quaternion.identity;

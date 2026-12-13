@@ -185,7 +185,7 @@ public static class A1MenuThemeDirector
 
         CreateButton(panel, "AbrirCreditos", "Créditos", y - 58f, actions.AbrirCreditos);
         CreateButton(panel, "AbrirConfiguracoes", "Configurações", y - 116f, actions.AbrirConfiguracoes);
-        CreateButton(panel, "SairDoJogo", "Sair", y - 174f, actions.Sair, 210f, 30f);
+        CreateButton(panel, "SairDoJogo", "Sair", y - 174f, actions.Sair, 210f, 28f);
     }
 
     private static void BuildSettingsPanel(Transform root, A1BotaoJogar actions)
@@ -219,7 +219,9 @@ public static class A1MenuThemeDirector
             value => value.ToString("0.0") + "x");
         BuildToggle(panel, PlayerPrefs.GetInt("BM.Fullscreen", Screen.fullScreen ? 1 : 0) == 1);
         CreateText("ResolucaoRotulo", panel, "Resolução", new Vector2(0, -135), new Vector2(320, 40), 28);
-        Button resolution = CreateButton(panel, "Resolucao", Screen.width + " × " + Screen.height, -179f, actions.CycleResolution, 300, 30);
+        // Lista com as resoluções que o monitor aceita (Screen.resolutions): clica e escolhe, em vez de ir trocando uma a uma.
+        RectTransform list = BuildResolutionList(panel.parent, actions);
+        Button resolution = CreateButton(panel, "Resolucao", Screen.width + " × " + Screen.height + "  ▾", -179f, () => OpenResolutionList(list, actions), 300, 28);
         actions.SetResolutionLabel(resolution.GetComponentInChildren<TMP_Text>());
         // Qualidade gráfica (BTMGraphicsQuality): Baixa para computadores mais fracos.
         TMP_Text qualityLabel = null;
@@ -227,10 +229,74 @@ public static class A1MenuThemeDirector
         {
             BTMGraphicsQuality.Cycle();
             if (qualityLabel != null) qualityLabel.text = "Gráficos: " + BTMGraphicsQuality.LevelName;
-        }, 300, 30);
+        }, 300, 28);
         qualityLabel = quality.GetComponentInChildren<TMP_Text>();
-        CreateButton(panel, "VoltarMenu", "Voltar", -292f, actions.FecharConfiguracoes, 210, 32);
+        CreateButton(panel, "VoltarMenu", "Voltar", -292f, actions.FecharConfiguracoes, 210, 28);
         panel.gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// Painel com a lista rolável das resoluções do monitor (da maior para a menor). Escolher uma aplica na hora,
+    /// grava em BM.Width/BM.Height e volta para as configurações.
+    /// </summary>
+    private static RectTransform BuildResolutionList(Transform root, A1BotaoJogar actions)
+    {
+        RectTransform panel = CreateRect("ListaResolucoes", root, Vector2.zero, new Vector2(400, 700));
+        CreateText("TituloResolucoes", panel, "Resolução", new Vector2(0, 242), new Vector2(300, 60), 40);
+        CreateRule(panel, 196f);
+
+        RectTransform viewport = CreateRect("Rolagem", panel, new Vector2(0, -10), new Vector2(300, 360));
+        Image viewportImage = viewport.gameObject.AddComponent<Image>();
+        viewportImage.color = new Color(0f, 0f, 0f, 0.25f);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        RectTransform content = CreateRect("Conteudo", viewport, Vector2.zero, new Vector2(300, 0));
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(1f, 1f);
+        content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        content.sizeDelta = new Vector2(0f, 0f);
+        ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 30f;
+
+        var resolutions = A1BotaoJogar.AvailableResolutions();
+        const float row = 46f;
+        for (int i = 0; i < resolutions.Count; i++)
+        {
+            Resolution r = resolutions[i];
+            Button option = CreateButton(content, "Resolucao_" + r.width + "x" + r.height, r.width + " × " + r.height, 0f, () =>
+            {
+                actions.ApplyResolution(r);
+                actions.MostrarPainel("Configuracoes");
+            }, 280, 24);
+            RectTransform optionRect = option.GetComponent<RectTransform>();
+            optionRect.anchorMin = optionRect.anchorMax = new Vector2(0.5f, 1f);
+            optionRect.pivot = new Vector2(0.5f, 1f);
+            optionRect.sizeDelta = new Vector2(280, row - 6f);
+            optionRect.anchoredPosition = new Vector2(0f, -6f - i * row);
+        }
+        content.sizeDelta = new Vector2(0f, resolutions.Count * row + 6f);
+
+        CreateButton(panel, "VoltarConfiguracoes", "Voltar", -255f, () => actions.MostrarPainel("Configuracoes"), 210, 28);
+        panel.gameObject.SetActive(false);
+        return panel;
+    }
+
+    private static void OpenResolutionList(RectTransform list, A1BotaoJogar actions)
+    {
+        if (list == null) return;
+        actions.MostrarPainel("ListaResolucoes");
+        // Leva a lista até a resolução atual.
+        ScrollRect scroll = list.GetComponentInChildren<ScrollRect>();
+        if (scroll == null) return;
+        var resolutions = A1BotaoJogar.AvailableResolutions();
+        int index = resolutions.FindIndex(r => r.width == Screen.width && r.height == Screen.height);
+        Canvas.ForceUpdateCanvases();
+        if (index >= 0 && resolutions.Count > 1)
+            scroll.verticalNormalizedPosition = 1f - index / (float)(resolutions.Count - 1);
     }
 
     private static void BuildCreditsPanel(Transform root, A1BotaoJogar actions)
@@ -238,31 +304,30 @@ public static class A1MenuThemeDirector
         RectTransform panel = CreateRect("Creditos", root, Vector2.zero, new Vector2(400, 700));
         CreateText("TituloCreditos", panel, "Créditos", new Vector2(0, 242), new Vector2(340, 66), 46);
         CreateRule(panel, 190f);
-        CreateText("Jogo", panel, "Beyond the Mirror", new Vector2(0, 114), new Vector2(380, 55), 36);
-        CreateText("MotorRotulo", panel, "Desenvolvido com", new Vector2(0, 24), new Vector2(340, 44), 25);
-        CreateText("Motor", panel, "Unity", new Vector2(0, -20), new Vector2(340, 48), 35);
-        CreateText("FonteRotulo", panel, "Tipografia", new Vector2(0, -102), new Vector2(340, 40), 25);
-        CreateText("Fonte", panel, "IM FELL · Igino Marini", new Vector2(0, -147), new Vector2(350, 48), 28);
-        CreateButton(panel, "VoltarMenu", "Voltar", -275f, actions.FecharConfiguracoes, 210, 32);
+        // Equipe do Beyond the Mirror. Cada nome numa linha (o validador do menu exige linha única dentro do vidro).
+        TMP_Text devs = CreateText("DesenvolvedoresRotulo", panel, "Desenvolvedores", new Vector2(0, 178), new Vector2(300, 34), 26);
+        devs.color = Gold;
+        string[] developers = { "Augusto Dias", "Enrique Ferreira", "Igor Justino" };
+        for (int i = 0; i < developers.Length; i++)
+            CreateText("Desenvolvedor" + (i + 1), panel, developers[i], new Vector2(0, 144 - i * 32), new Vector2(320, 30), 25);
+        TMP_Text artists = CreateText("ArtistasRotulo", panel, "Artistas", new Vector2(0, 32), new Vector2(300, 34), 26);
+        artists.color = Gold;
+        string[] artistNames = { "Augusto Dias", "Ingryd Vitoria", "Matheus Pellegrinelli", "Nathalia Brunelli", "Rafael Rodrigues" };
+        for (int i = 0; i < artistNames.Length; i++)
+            CreateText("Artista" + (i + 1), panel, artistNames[i], new Vector2(0, -2 - i * 32), new Vector2(320, 30), 25);
+        CreateText("Motor", panel, "Feito com Unity · Fonte IM FELL", new Vector2(0, -184), new Vector2(330, 28), 19);
+        CreateButton(panel, "VoltarMenu", "Voltar", -262f, actions.FecharConfiguracoes, 210, 28);
         panel.gameObject.SetActive(false);
     }
 
-    private static Button CreateButton(Transform parent, string name, string label, float y, UnityEngine.Events.UnityAction action, float width = 350f, float fontSize = 38f)
+    private static Button CreateButton(Transform parent, string name, string label, float y, UnityEngine.Events.UnityAction action, float width = 350f, float fontSize = 30f)
     {
-        RectTransform rect = CreateRect(name, parent, new Vector2(0, y), new Vector2(width, 54));
-        Image hitArea = rect.gameObject.AddComponent<Image>();
-        hitArea.color = Color.clear;
-        TMP_Text text = CreateText("Rotulo", rect, label, Vector2.zero, new Vector2(width - 16, 54), fontSize);
+        RectTransform rect = CreateRect(name, parent, new Vector2(0, y), new Vector2(width, 50));
+        Image plate = rect.gameObject.AddComponent<Image>();
+        TMP_Text text = CreateText("Rotulo", rect, label, Vector2.zero, new Vector2(width - 40, 44), fontSize);
         Button button = rect.gameObject.AddComponent<Button>();
-        // The label grows inside the mirror; the hit area stays stable.
-        button.targetGraphic = text;
-        ColorBlock colors = button.colors;
-        colors.normalColor = Color.white;
-        colors.highlightedColor = colors.selectedColor = Gold;
-        colors.pressedColor = GamePalette.GoldPressed;
-        colors.fadeDuration = 0.14f;
-        button.colors = colors;
-        rect.gameObject.AddComponent<MirrorMenuButtonHover>();
+        // Placa de madeira com moldura de cobre (BTMButtonSkin), a mesma da pausa e das telas de derrota.
+        BTMButtonSkin.Apply(button, plate, text, 50f);
         button.onClick.AddListener(GameAudio.PlayMenuClick);
         button.onClick.AddListener(action);
         return button;
@@ -314,7 +379,8 @@ public static class A1MenuThemeDirector
         toggle.onValueChanged.AddListener(value =>
         {
             GameAudio.PlayMenuClick();
-            Screen.fullScreen = value;
+            // Janela sem borda em tela cheia ou janela comum, mantendo a resolução escolhida.
+            Screen.fullScreenMode = value ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             PlayerPrefs.SetInt("BM.Fullscreen", value ? 1 : 0);
             PlayerPrefs.Save();
         });
@@ -372,6 +438,13 @@ public static class A1MenuThemeDirector
     private static void ApplySavedDisplaySettings()
     {
         bool fullscreen = PlayerPrefs.GetInt("BM.Fullscreen", Screen.fullScreen ? 1 : 0) == 1;
-        Screen.SetResolution(PlayerPrefs.GetInt("BM.Width", Screen.width), PlayerPrefs.GetInt("BM.Height", Screen.height), fullscreen);
+        int width = PlayerPrefs.GetInt("BM.Width", Screen.width), height = PlayerPrefs.GetInt("BM.Height", Screen.height);
+        // Resolução gravada que o monitor atual não aceita (trocou de monitor): fica na atual.
+        if (!A1BotaoJogar.AvailableResolutions().Exists(r => r.width == width && r.height == height))
+        {
+            width = Screen.width;
+            height = Screen.height;
+        }
+        Screen.SetResolution(width, height, fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
     }
 }
