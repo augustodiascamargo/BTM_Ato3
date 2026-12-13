@@ -37,8 +37,12 @@ public static class Act2TemporaryMuseumBlockout
         // Não gerar por cima dela os corredores e paredes do blockout antigo.
         if (GameObject.Find("Museu_Ato2Novo1") != null)
         {
-            AttachInventoryToPlayer();
-            Act2FinalMuseumGameplay.Ensure();
+            try
+            {
+                AttachInventoryToPlayer();
+                Act2FinalMuseumGameplay.Ensure();
+            }
+            catch (System.Exception e) { Debug.LogException(e); }
             return;
         }
         Build();
