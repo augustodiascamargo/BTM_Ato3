@@ -14,6 +14,12 @@ public sealed class MuseumGuard : MonoBehaviour
     private Quaternion patrolStartRotation;
     private float patrolPhase;
     private float attentionUntil;
+    // Olhar fixo tem limite: antes o guarda virava para o jogador e, como continuava vendo, ficava encarando
+    // para sempre e não sobrava janela para investigar. Agora encara no máximo MaxStare segundos e volta à ronda.
+    private const float MaxStare = 2.5f;
+    private const float StareRest = 6f;
+    private float stareStarted = -1f;
+    private float ignoreAttentionUntil;
     private Vector3 lastSeenPosition;
     private MuseumPassiveGuard patrol;
 
@@ -95,6 +101,20 @@ public sealed class MuseumGuard : MonoBehaviour
         transform.rotation = patrolStartRotation;
     }
 
+    /// <summary>
+    /// O que chama a atenção de um guarda: correr, examinar a Sala das Revoltas ou pegar o pertence enquanto observado.
+    /// Andar ou ficar parado perto dele não é suspeito.
+    /// </summary>
+    public static bool IsActingSuspicious(GameObject player, out bool running, out bool investigating, out bool stealing)
+    {
+        var controller = player.GetComponent<CharacterController>();
+        running = controller != null && controller.velocity.magnitude > 4.3f;
+        var flow = Act2MissionFlow.Instance;
+        investigating = flow != null && flow.CurrentStepId == "investigar_sala_revoltas" && flow.IsPerformingSuspiciousAction;
+        stealing = flow != null && flow.CurrentStepId == "conseguir_objeto_guarda" && flow.IsPerformingSuspiciousAction;
+        return running || investigating || stealing;
+    }
+
     public static bool AnyWatching(Transform target)
     {
         foreach (var guard in Guards)
@@ -167,7 +187,17 @@ public sealed class MuseumGuard : MonoBehaviour
         bool stealthActive = Act2StealthMeter.Instance != null && Act2StealthMeter.Instance.IsActive;
         if (patrol == null) patrol = GetComponent<MuseumPassiveGuard>();
         bool patrolOwnsRotation = patrol != null && patrol.enabled && patrol.ControlsFacing;
-        if (!patrolOwnsRotation && stealthActive && Time.time < attentionUntil)
+        bool staring = stealthActive && Time.time < attentionUntil && Time.time >= ignoreAttentionUntil;
+        if (staring && stareStarted < 0f) stareStarted = Time.time;
+        if (staring && Time.time - stareStarted > MaxStare)
+        {
+            // Já encarou o bastante: volta a varrer o salão por alguns segundos (janela para o jogador agir).
+            ignoreAttentionUntil = Time.time + StareRest;
+            attentionUntil = 0f;
+            staring = false;
+        }
+        if (!staring) stareStarted = -1f;
+        if (!patrolOwnsRotation && staring)
         {
             Vector3 direction = Vector3.ProjectOnPlane(lastSeenPosition - transform.position, Vector3.up);
             if (direction.sqrMagnitude > 0.01f)
@@ -179,20 +209,12 @@ public sealed class MuseumGuard : MonoBehaviour
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (stealthActive && player != null && CanSee(player.transform))
         {
-            lastSeenPosition = player.transform.position;
-            attentionUntil = Time.time + 2.5f;
-            var controller = player.GetComponent<CharacterController>();
             var movement = player.GetComponent<PlayerController>();
-            bool running = controller != null && controller.velocity.magnitude > 4.3f;
-            bool investigating = Act2MissionFlow.Instance != null &&
-                Act2MissionFlow.Instance.CurrentStepId == "investigar_sala_revoltas" &&
-                Act2MissionFlow.Instance.IsPerformingSuspiciousAction;
-            bool stealing = Act2MissionFlow.Instance != null &&
-                Act2MissionFlow.Instance.CurrentStepId == "conseguir_objeto_guarda" &&
-                Act2MissionFlow.Instance.IsPerformingSuspiciousAction;
-            // Na Sala das Revoltas, presença e caminhada normal não são infrações.
-            // Só correr ou examinar enquanto está sendo observado aumenta a suspeita.
-            if (!investigating && !stealing && !running) return;
+            // Na Sala das Revoltas, presença e caminhada normal não são infrações (nem motivo para encarar).
+            // Só correr ou examinar enquanto está sendo observado chama a atenção e aumenta a suspeita.
+            if (!IsActingSuspicious(player, out bool running, out bool investigating, out bool stealing)) return;
+            lastSeenPosition = player.transform.position;
+            if (Time.time >= ignoreAttentionUntil) attentionUntil = Time.time + 2.5f;
             float rate = running ? 0.8f : movement != null && movement.IsCrouching ? 0.28f : 0.48f;
             float distance = Vector3.Distance(transform.position, player.transform.position);
             rate *= Mathf.Lerp(3f, 1f, Mathf.InverseLerp(1.5f, viewDistance, distance));

@@ -224,6 +224,8 @@ public sealed class Act3Mission : MonoBehaviour
         }
         Spawn(Mathf.Max(0, wave1Count - wave.Count), wave);
         yield return Present("Guardas da Metalurgia", "Onda 1 de 2");
+        // Primeiro combate do Ato 3: mesmo cartão de comandos do Ato 1 (antes não havia instrução nenhuma).
+        BTMCombatControls.ShowFor(7f, "Comandos de combate", BTMCombatControls.Act3);
         waveSpawning = false;
     }
 

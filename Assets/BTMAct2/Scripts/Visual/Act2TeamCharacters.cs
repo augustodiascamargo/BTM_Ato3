@@ -15,6 +15,9 @@ public sealed class Act2TeamCharacters : MonoBehaviour
     const string FactoryScene = "Segunda Parte";
 
     static readonly string[] MuseumGuards = { "GuardaMuseu1", "GuardaMuseu2", "GuardaMuseu3" };
+    // Os mesmos seguranças do museu do Ato 1 (o museu é o mesmo; antes o Ato 2 usava outro modelo, mais caricato).
+    const string ActOnePrefix = "Ato1:";
+    static readonly string[] ActOneMuseumGuards = { "Guarda", "Guarda2" };
     static readonly string[] FactoryGuards = { "GuardaFabrica1", "GuardaFabrica2", "GuardaFabrica3" };
 
     int museumGuardIndex, factoryGuardIndex;
@@ -115,13 +118,28 @@ public sealed class Act2TeamCharacters : MonoBehaviour
             // metalurgia (npc-fabrica) na sala das máquinas, para as três não ficarem iguais.
             return animator.name.Contains("máquinas") ? "TrabalhadoraFabrica" : "TrabalhadoraTextil";
         }
-        if (guard) return MuseumGuards[museumGuardIndex++ % MuseumGuards.Length];
+        if (guard)
+        {
+            int i = museumGuardIndex++;
+            string actOne = ActOneMuseumGuards[i % ActOneMuseumGuards.Length];
+            return ActOneModel(actOne) != null ? ActOnePrefix + actOne : MuseumGuards[i % MuseumGuards.Length];
+        }
         return null; // o Ethan do museu já é o modelo do time (Act2EthanPlayerVisual)
+    }
+
+    /// <summary>Modelo do Ato 1 (Resources/OfficialMuseum/Personagens) com avatar humanoide válido, ou nulo.</summary>
+    static GameObject ActOneModel(string name)
+    {
+        GameObject prefab = Resources.Load<GameObject>("OfficialMuseum/Personagens/" + name);
+        return prefab != null && prefab.TryGetComponent<Animator>(out var a) && a.avatar != null &&
+            a.avatar.isHuman && a.avatar.isValid ? prefab : null;
     }
 
     static void Swap(Animator animator, string model, float ratio)
     {
-        GameObject prefab = TeamCharacterLibrary.Get(model);
+        GameObject prefab = model.StartsWith(ActOnePrefix)
+            ? ActOneModel(model.Substring(ActOnePrefix.Length))
+            : TeamCharacterLibrary.Get(model);
         GameObject swapped = prefab != null ? TeamModelSwap.Apply(animator, prefab, ratio) : null;
         if (swapped == null) return;
         // Tira o tom aplicado aos bonecos (MaterialPropertyBlock) das malhas novas.

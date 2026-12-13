@@ -171,8 +171,11 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
             Act2StealthMeter.Instance != null && Act2StealthMeter.Instance.IsActive;
         if (!Act2BodySwapTransition.IsPlaying && watching && reactionCooldown <= 0 && reactionTimer <= 0)
         {
-            reactionTimer = 2.2f;
-            reactionCooldown = 8f;
+            // Atitude suspeita: para e observa. Só de passagem: uma olhada rápida e segue a ronda
+            // (antes parava 2,2 s a cada 8 s encarando o jogador, o que travava a investigação).
+            bool suspicious = MuseumGuard.IsActingSuspicious(player.gameObject, out _, out _, out _);
+            reactionTimer = suspicious ? 2.2f : 0.9f;
+            reactionCooldown = suspicious ? 8f : 14f;
         }
         if (reactionTimer > 0)
         {
@@ -185,7 +188,7 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
                 if (direction.sqrMagnitude > 0.01f)
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), 110f * Time.deltaTime);
             }
-            restFacing = transform.rotation;
+            // Não guarda o jogador como "direção de descanso": depois da olhada, volta a vigiar o posto.
             AnimateSpeed();
             return;
         }

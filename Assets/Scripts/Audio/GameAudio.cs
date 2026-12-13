@@ -138,6 +138,26 @@ public sealed class GameAudio : MonoBehaviour
         crowdB.volume = Mathf.MoveTowards(crowdB.volume, crowdLevel * duck, fade);
     }
 
+    /// <summary>
+    /// Ambiente dos Atos 2 e 3 com os mesmos sons do Ato 1 (antes essas cenas ficavam mudas).
+    /// Chamado pelo BTMActAudio depois do carregamento da cena, que zera os loops.
+    /// </summary>
+    public static void PlayActAmbience(bool industrial, Vector3? murmurA = null, Vector3? murmurB = null)
+    {
+        if (Instance == null)
+            return;
+        GameAudio a = Instance;
+        if (industrial)
+        {
+            a.factoryLevel = Mathf.Clamp01(a.Mix.factory);
+            if (!a.factory.isPlaying) StartLoop(a.factory, a.factoryClip, Vector3.zero);
+        }
+        if (murmurA.HasValue || murmurB.HasValue)
+            a.crowdLevel = Mathf.Clamp01(industrial ? a.Mix.factoryCrowd : a.Mix.museumCrowd * 1.4f);
+        if (murmurA.HasValue) StartLoop(a.crowdA, a.crowdClip, murmurA.Value);
+        if (murmurB.HasValue) StartLoop(a.crowdB, a.crowdClip, murmurB.Value, .47f);
+    }
+
     public static void PlayMenuClick()
     {
         if (Instance == null || Instance.clickClip == null)

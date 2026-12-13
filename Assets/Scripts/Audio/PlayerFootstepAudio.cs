@@ -31,6 +31,16 @@ public sealed class PlayerFootstepAudio : MonoBehaviour
             clips[i] = GameAudio.LoadClip(prefix + (i + 1).ToString("00"));
     }
 
+    /// <summary>Troca o piso dos passos ("ConcreteStep" no museu, "MetalStep" na fábrica). Usado pelos Atos 2 e 3,
+    /// cujas cenas não têm "Museu"/"Fabrica" no nome.</summary>
+    public void UseSurface(string prefix)
+    {
+        Halt();
+        clips = new AudioClip[4];
+        for (int i = 0; i < clips.Length; i++)
+            clips[i] = GameAudio.LoadClip(prefix + (i + 1).ToString("00"));
+    }
+
     public void TickMovement(float actualSpeed, bool grounded, bool crouching, float deltaTime)
     {
         if (clips.Length == 0 || !grounded || actualSpeed < .15f || deltaTime <= 0f)

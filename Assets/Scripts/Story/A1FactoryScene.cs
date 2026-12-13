@@ -107,6 +107,43 @@ public class A1FactoryScene : MonoBehaviour
                 hull.AddComponent<BoxCollider>().size = Vector3.Max(bounds.size, Vector3.one * .07f);
             }
         }
+        AddFloorPropColliders(layout);
+    }
+
+    /// <summary>
+    /// Peças "Vis_" do modelo (máquinas de fiar, cadeiras, pias, caixotes) não tinham colisão e a Elisa
+    /// atravessava tudo o que estava no chão. Cada peça apoiada no piso ganha uma caixa um pouco menor que
+    /// ela (para não fechar corredores), longe dos pontos da missão (P_) e sem portas, janelas e luminárias.
+    /// </summary>
+    private void AddFloorPropColliders(GameObject layout)
+    {
+        float floor = points.TryGetValue("Entrada", out var entrance) ? entrance.y : layout.transform.position.y;
+        var parent = new GameObject("Colisao_Objetos_Do_Chao").transform;
+        parent.SetParent(layout.transform, false);
+        foreach (var renderer in layout.GetComponentsInChildren<MeshRenderer>())
+        {
+            string name = renderer.name;
+            if (!name.StartsWith("Vis_") || name.StartsWith("Vis_Door") || name.StartsWith("Vis_WIN") ||
+                name.StartsWith("Vis_okno") || name.StartsWith("Vis_lp") || name.StartsWith("Vis_Null") || name.StartsWith("Vis_f_"))
+                continue;
+            if (renderer.GetComponent<Collider>() != null) continue;
+            var bounds = renderer.bounds;
+            float footprint = Mathf.Max(bounds.size.x, bounds.size.z);
+            // Só o que está no chão, tem altura de obstáculo e não é piso/parede inteira nem um fio solto.
+            if (bounds.min.y > floor + .35f || bounds.size.y < .2f || bounds.size.y > 2.6f || footprint > 3f || bounds.size.magnitude < .25f)
+                continue;
+            bool nearMission = false;
+            foreach (var point in points.Values)
+            {
+                Vector3 flat = new Vector3(point.x, bounds.center.y, point.z);
+                if (bounds.SqrDistance(flat) < .9f * .9f) { nearMission = true; break; }
+            }
+            if (nearMission) continue;
+            var hull = new GameObject("Colisao_" + name);
+            hull.transform.SetParent(parent, false);
+            hull.transform.position = bounds.center;
+            hull.AddComponent<BoxCollider>().size = new Vector3(bounds.size.x * .85f, bounds.size.y, bounds.size.z * .85f);
+        }
     }
 
     private Vector3 At(string name) => points[name];

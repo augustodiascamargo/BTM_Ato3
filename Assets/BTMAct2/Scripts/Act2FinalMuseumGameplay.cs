@@ -86,10 +86,10 @@ public static class Act2FinalMuseumGameplay
             "ouvir_faxineira", "faxineira_final", "FALAR COM A FAXINEIRA", "FAXINEIRA",
             "A faxineira cobra a ajuda que deu a Ethan e ameaça falar com os superiores. Ela pede um objeto pessoal de um guarda.");
 
-        AddBox(root, "Objeto_Pessoal_Guarda_Final", new Vector3(23.67f, 0.37f, 1.09f),
-            new Vector3(0.28f, 0.18f, 0.22f), new Color(0.55f, 0.28f, 0.10f));
+        // O pertence era um bloco marrom solto no chão: agora é o quepe do guarda sobre uma mesinha de apoio.
+        float capHeight = AddGuardBelonging(root, new Vector3(23.67f, 0f, 1.09f));
 
-        Act2MissionInteractable item = AddMissionNode(root, "Interacao_Objeto_Guarda_Final", new Vector3(23.67f, 0.45f, 1.09f),
+        Act2MissionInteractable item = AddMissionNode(root, "Interacao_Objeto_Guarda_Final", new Vector3(23.67f, capHeight, 1.09f),
             "conseguir_objeto_guarda", "pertence_guarda_final", "PEGAR OBJETO PESSOAL", "OBJETO DO GUARDA",
             "Ethan recolhe o pertence na Sala das Revoltas sem chamar a atenção dos guardas.", Act2MissionFlow.GuardBelonging);
 
@@ -149,6 +149,9 @@ public static class Act2FinalMuseumGameplay
     {
         PlayerController player = Object.FindFirstObjectByType<PlayerController>();
         if (player == null) return;
+        // O museu do Ato 2 é furtividade: sem socos (o clique esquerdo dava golpes no meio do salão).
+        // A fábrica (Segunda Parte) já fazia o mesmo em Act2FactoryGameplay.
+        player.combatEnabled = false;
         Act2Inventory inventory = player.GetComponent<Act2Inventory>();
         if (inventory == null) inventory = player.gameObject.AddComponent<Act2Inventory>();
         inventory.AddStartingItem("Colar de Elisa");
@@ -241,14 +244,49 @@ public static class Act2FinalMuseumGameplay
         Object.Destroy(mop.GetComponent<Collider>());
     }
 
-    private static void AddBox(Transform root, string name, Vector3 position, Vector3 scale, Color color)
+    /// <summary>
+    /// Mesinha de apoio com o quepe de um guarda em cima (o "objeto pessoal" da faxineira). O quepe se chama
+    /// "Objeto_Pessoal_Guarda_Final" porque é ele que some ao ser pego (collectedVisual). Retorna a altura do quepe.
+    /// </summary>
+    private static float AddGuardBelonging(Transform root, Vector3 at)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        // Chão de verdade embaixo do ponto (o piso dessa sala não fica em y = 0).
+        float floor = 0.28f;
+        if (Physics.Raycast(new Vector3(at.x, 1.4f, at.z), Vector3.down, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore) &&
+            hit.point.y > -0.6f && hit.point.y < 0.9f)
+            floor = hit.point.y;
+
+        GameObject table = new GameObject("Mesinha_Pertence_Guarda");
+        table.transform.SetParent(root, false);
+        table.transform.position = new Vector3(at.x, floor, at.z);
+        Material wood = NewMaterial(new Color(0.33f, 0.20f, 0.11f));
+        const float top = 0.62f;
+        Piece(PrimitiveType.Cube, "Tampo", table.transform, new Vector3(0f, top, 0f), new Vector3(0.55f, 0.04f, 0.42f), wood, true);
+        foreach (Vector2 leg in new[] { new Vector2(-0.23f, -0.17f), new Vector2(0.23f, -0.17f), new Vector2(-0.23f, 0.17f), new Vector2(0.23f, 0.17f) })
+            Piece(PrimitiveType.Cube, "Perna", table.transform, new Vector3(leg.x, top * 0.5f, leg.y), new Vector3(0.04f, top, 0.04f), wood, false);
+
+        GameObject cap = new GameObject("Objeto_Pessoal_Guarda_Final");
+        cap.transform.SetParent(table.transform, false);
+        cap.transform.localPosition = new Vector3(0.04f, top + 0.02f, -0.02f);
+        cap.transform.localRotation = Quaternion.Euler(0f, 28f, 0f);
+        Material navy = NewMaterial(new Color(0.08f, 0.11f, 0.2f));
+        Piece(PrimitiveType.Cylinder, "Copa", cap.transform, new Vector3(0f, 0.05f, 0f), new Vector3(0.2f, 0.05f, 0.2f), navy, false);
+        Piece(PrimitiveType.Cylinder, "Faixa", cap.transform, new Vector3(0f, 0.025f, 0f), new Vector3(0.205f, 0.02f, 0.205f), NewMaterial(new Color(0.03f, 0.03f, 0.04f)), false);
+        Piece(PrimitiveType.Cube, "Aba", cap.transform, new Vector3(0f, 0.012f, 0.11f), new Vector3(0.16f, 0.012f, 0.08f), NewMaterial(new Color(0.02f, 0.02f, 0.02f)), false);
+        Piece(PrimitiveType.Cube, "Distintivo", cap.transform, new Vector3(0f, 0.045f, 0.101f), new Vector3(0.035f, 0.035f, 0.006f), NewMaterial(new Color(0.78f, 0.6f, 0.22f)), false);
+        return floor + top + 0.08f;
+    }
+
+    private static GameObject Piece(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 scale, Material material, bool keepCollider)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
         go.name = name;
-        go.transform.SetParent(root, false);
-        go.transform.position = position;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPosition;
         go.transform.localScale = scale;
-        go.GetComponent<Renderer>().sharedMaterial = NewMaterial(color);
+        go.GetComponent<Renderer>().sharedMaterial = material;
+        if (!keepCollider) Object.Destroy(go.GetComponent<Collider>());
+        return go;
     }
 
     private static void AddThrowable(Transform root, string name, Vector3 position)
@@ -313,7 +351,7 @@ public static class Act2FinalMuseumGameplay
         Vector3 center = Vector3.zero;
         Quaternion rotation = Quaternion.identity;
         bool found = false;
-        foreach (float distance in new[] { 1.0f, 1.25f })
+        foreach (float distance in new[] { 1.0f, 1.25f, 1.6f, 2.0f })
         {
             foreach (Vector3 offset in offsets)
             {
@@ -330,7 +368,13 @@ public static class Act2FinalMuseumGameplay
             }
             if (found) break;
         }
-        if (!found) return;
+        if (!found)
+        {
+            // O objetivo manda ler a lista "sobre a mesa": a mesa precisa existir mesmo sem um encaixe perfeito.
+            Debug.LogWarning("Act2: sem espaço livre ao lado do posto; a mesa foi colocada à frente do ponto inicial.");
+            center = new Vector3(spawn.x, floor, spawn.z) + Vector3.back * 1.1f;
+            rotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
+        }
 
         Transform desk = new GameObject("Mesa_Posto_Ethan").transform;
         desk.SetParent(root, false);
