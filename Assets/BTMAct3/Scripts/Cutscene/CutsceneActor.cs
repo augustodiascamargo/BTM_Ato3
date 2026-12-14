@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
+[DefaultExecutionOrder(10000)]
 public sealed class CutsceneActor : MonoBehaviour
 {
     [SerializeField] Animator animator;
@@ -53,6 +54,15 @@ public sealed class CutsceneActor : MonoBehaviour
     bool cameraFocus, cameraCut, hasCameraPosition;
     Vector3 cameraPoint, lastCameraPosition, lastLookPoint;
     const float MaxCameraBodyYaw = 60f;
+    string focusReason = "";
+    float lookYaw;
+    float reportAt = -1f;
+    bool checkOverwrite, overwriteLogged, reportArmed;
+    Quaternion lastRootRotation, lastHeadLocal;
+    static int reports;
+    static int cameraFrame = -1;
+    static Camera frameCamera;
+    static UnityEngine.Playables.PlayableDirector sceneDirector;
 
     Transform grabObject;
     float grabPhase = -1f;
@@ -93,7 +103,7 @@ public sealed class CutsceneActor : MonoBehaviour
         homeRotation = rotation;
         placeRotation = Quaternion.AngleAxis(bodyYaw, Vector3.up) * rotation;
         hasPlace = true;
-        transform.SetPositionAndRotation(position, placeRotation);
+        transform.SetPositionAndRotation(position, Quaternion.AngleAxis(-facingApplied, Vector3.up) * placeRotation);
     }
 
     public void SetWalkSpeed(float speed)
@@ -150,6 +160,70 @@ public sealed class CutsceneActor : MonoBehaviour
         if (Application.isPlaying)
             UpdateGrab(a);
         UpdateLook(a, dt);
+        if (Application.isPlaying)
+            Report(a);
+    }
+
+    void Update()
+    {
+        if (!checkOverwrite || overwriteLogged || !Application.isPlaying)
+            return;
+        Animator a = Animator;
+        Transform head = a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head) : null;
+        float root = Quaternion.Angle(transform.rotation, lastRootRotation);
+        float headAngle = head != null ? Quaternion.Angle(head.localRotation, lastHeadLocal) : 0f;
+        if (root > 1f || headAngle > 1f)
+        {
+            overwriteLogged = true;
+            Debug.Log("[Cutscene] " + name + ": algo mudou a raiz (" + root.ToString("0") + "°) ou a cabeça (" + headAngle.ToString("0") + "°) depois do LateUpdate.");
+        }
+    }
+
+    void Report(Animator a)
+    {
+        Transform head = a.GetBoneTransform(HumanBodyBones.Head);
+        lastRootRotation = transform.rotation;
+        lastHeadLocal = head != null ? head.localRotation : Quaternion.identity;
+        checkOverwrite = true;
+        if (cameraCut || !reportArmed)
+        {
+            reportArmed = true;
+            reportAt = Time.time + 0.5f;
+        }
+        if (reportAt < 0f || Time.time < reportAt || reports >= 160)
+            return;
+        reportAt = -1f;
+        reports++;
+        if (sceneDirector == null)
+            sceneDirector = FindAnyObjectByType<UnityEngine.Playables.PlayableDirector>();
+        Camera cam = ViewCamera();
+        Vector3 body = RawBodyForward(a);
+        Vector3 toCamera = cam != null ? cam.transform.position - transform.position : Vector3.zero;
+        Debug.Log("[Cutscene] t=" + (sceneDirector != null ? sceneDirector.time : 0).ToString("0.0") + " " + name +
+            ": marca " + Yaw(homeRotation * Vector3.forward).ToString("0") + "°, raiz " + Yaw(transform.forward).ToString("0") +
+            "°, corpo " + Yaw(body).ToString("0") + "°, giro " + bodyYaw.ToString("0") + "°, correção " + facingApplied.ToString("0") +
+            "°, olhar " + lookYaw.ToString("0") + "°, câmera " + (cam != null ? cam.name : "nenhuma") + " em " + Yaw(toCamera).ToString("0") +
+            "°, foco " + (cameraFocus ? "sim" : "não (" + focusReason + ")") + ", animator " + a.name + ".");
+    }
+
+    static float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+
+    Camera ViewCamera()
+    {
+        if (cameraFrame == Time.frameCount && frameCamera != null)
+            return frameCamera;
+        cameraFrame = Time.frameCount;
+        Camera main = Camera.main;
+        frameCamera = null;
+        if (main != null && main.isActiveAndEnabled && main.targetTexture == null && main.gameObject.scene == gameObject.scene)
+            frameCamera = main;
+        else
+            foreach (Camera c in Camera.allCameras)
+                if (c.targetTexture == null && c.gameObject.scene == gameObject.scene && (frameCamera == null || c.depth > frameCamera.depth))
+                    frameCamera = c;
+        if (frameCamera == null)
+            frameCamera = main;
+        return frameCamera;
     }
 
     float walkSpeed;
@@ -159,9 +233,10 @@ public sealed class CutsceneActor : MonoBehaviour
     {
         cameraFocus = false;
         cameraCut = false;
-        Camera cam = Application.isPlaying ? Camera.main : null;
+        Camera cam = Application.isPlaying ? ViewCamera() : null;
         if (cam == null || !cam.isActiveAndEnabled)
         {
+            focusReason = "sem câmera";
             hasCameraPosition = false;
             return;
         }
@@ -170,15 +245,30 @@ public sealed class CutsceneActor : MonoBehaviour
         lastCameraPosition = position;
         hasCameraPosition = true;
         if (walkSpeed > 0.05f || grabPhase >= 0f || attached)
+        {
+            focusReason = walkSpeed > 0.05f ? "andando" : "segurando objeto";
             return;
+        }
         Animator a = Animator;
         Transform hips = a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Hips) : null;
         Transform head = a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head) : null;
         if (hips == null || head == null || Vector3.Dot(head.position - hips.position, Vector3.up) < 0.35f)
+        {
+            focusReason = "não está de pé";
             return;
+        }
         Vector3 view = cam.WorldToViewportPoint(HeadPosition);
-        if (view.z < 1.8f || view.x < -0.05f || view.x > 1.05f || view.y < -0.1f || view.y > 1.15f)
+        if (view.z < 1.8f)
+        {
+            focusReason = "perto da câmera";
             return;
+        }
+        if (view.x < -0.05f || view.x > 1.05f || view.y < -0.1f || view.y > 1.15f)
+        {
+            focusReason = "fora do quadro";
+            return;
+        }
+        focusReason = "";
         cameraFocus = true;
         cameraPoint = position;
     }
@@ -704,6 +794,7 @@ public sealed class CutsceneActor : MonoBehaviour
         Quaternion body = Quaternion.LookRotation(BodyForward(a), Vector3.up);
         Vector3 local = Quaternion.Inverse(body) * direction.normalized;
         float yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -maxYaw, maxYaw);
+        lookYaw = yaw * appliedWeight;
         float pitch = Mathf.Clamp(Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg, -maxPitch, maxPitch);
         Quaternion turn = body * Quaternion.Euler(-pitch, yaw, 0f) * Quaternion.Inverse(body);
 
