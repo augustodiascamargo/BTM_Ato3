@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 public sealed class BTMTypography : MonoBehaviour
 {
     static BTMTypography instance;
-    readonly Dictionary<int, Object> applied = new Dictionary<int, Object>();
+    readonly Dictionary<TMP_Text, Object> applied = new Dictionary<TMP_Text, Object>();
     TMP_FontAsset title, body, handwriting;
     Font legacyBody;
     float nextScan;
@@ -53,7 +53,7 @@ public sealed class BTMTypography : MonoBehaviour
         {
             if (text == null) continue;
             TMP_FontAsset current = text.font;
-            if (applied.TryGetValue(text.GetInstanceID(), out Object last) && last == current) continue;
+            if (applied.TryGetValue(text, out Object last) && last == current) continue;
             TMP_FontAsset wanted = Pick(current);
             if (wanted != null && wanted != current)
             {
@@ -66,7 +66,7 @@ public sealed class BTMTypography : MonoBehaviour
                     text.enableAutoSizing = true;
                 }
             }
-            applied[text.GetInstanceID()] = text.font;
+            applied[text] = text.font;
         }
 
         if (legacyBody == null) return;
