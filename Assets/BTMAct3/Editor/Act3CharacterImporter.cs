@@ -9,16 +9,6 @@ using UnityEditor.Animations;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-/// <summary>
-/// Importa os personagens rigados no Mixamo (ModelosParaRig/Rigados/*.fbx) para o Ato 3:
-/// - copia cada FBX para Assets/BTMAct3/Modelos/Personagens/&lt;Nome&gt;/;
-/// - importa como Humanoid (Avatar do próprio modelo), sem câmeras, luzes e animações;
-/// - extrai as texturas embutidas e cria materiais URP Lit ligados por remap (como Act3MapMaterials),
-///   com alpha clip e dupla face em cabelo, franja, cílios e sobrancelhas;
-/// - cria um prefab por personagem em Assets/BTMAct3/Prefabs/Personagens/ (Animator + Act3CharacterFit)
-///   com um controller simples de parado/andar (Kevin Iglesias), para testes e para a cutscene.
-/// Pode rodar de novo quando o time atualizar um modelo: tudo é refeito a partir dos FBX.
-/// </summary>
 public static class Act3CharacterImporter
 {
     public const string SourceFolder = "ModelosParaRig/Rigados";
@@ -32,14 +22,9 @@ public static class Act3CharacterImporter
         public string Name;
         public bool Female;
         public string Role;
-        /// <summary>
-        /// Quanto o braço pode descer (graus, padrão do Unity −60). Corpos largos usam menos (ex.: −18) para
-        /// as animações de corpo magro não enfiarem os braços dentro do corpo. 0 = padrão.
-        /// </summary>
         public float ArmDownMin;
     }
 
-    /// <summary>Personagens do Ato 3. Female escolhe as animações de teste (HumanF ou HumanM).</summary>
     public static readonly Spec[] Characters =
     {
         new Spec { Name = "Elisa", Female = true, Role = "Jogadora na fábrica" },
@@ -48,7 +33,6 @@ public static class Act3CharacterImporter
         new Spec { Name = "GuardaMuseu2", Female = false, Role = "Guarda do museu 2 (guarda-museu-2-refeito de 03/12, rig automático)" },
         new Spec { Name = "GuardaMuseu3", Female = false, Role = "Guarda do museu 3 (corpo largo, rig feito no Blender)", ArmDownMin = -42f },
         new Spec { Name = "Faxineira", Female = true, Role = "Funcionária (faxineira de 01/12, rig automático)" },
-        // Fábrica (rig automático: ModelosParaRig/Ferramentas/rig_auto.py).
         new Spec { Name = "GuardaFabrica1", Female = false, Role = "Guarda da metalurgia 1" },
         new Spec { Name = "GuardaFabrica2", Female = false, Role = "Guarda da metalurgia 2" },
         new Spec { Name = "GuardaFabrica3", Female = false, Role = "Guarda da metalurgia 3" },
@@ -95,7 +79,6 @@ public static class Act3CharacterImporter
             }
         }
         AssetDatabase.SaveAssets();
-        // Os prefabs dependem das malhas com a forma "Falar" criadas no mesmo passo: reimporta para ligar.
         foreach (Spec spec in Characters)
             if (File.Exists(PrefabPath(spec.Name)))
                 AssetDatabase.ImportAsset(PrefabPath(spec.Name), ImportAssetOptions.ForceUpdate);
@@ -113,7 +96,6 @@ public static class Act3CharacterImporter
 
     public const string LibraryPath = "Assets/BTMAct3/Resources/TeamCharacterLibrary.asset";
 
-    /// <summary>Lista os prefabs em Resources para os outros atos trocarem os bonecos de teste pelos modelos do time.</summary>
     [MenuItem("Beyond The Mirror/Ato 3/5b. Atualizar biblioteca de personagens", priority = 7)]
     public static void BuildLibrary()
     {
@@ -137,7 +119,6 @@ public static class Act3CharacterImporter
 
     public const string TestScene = "Assets/BTMAct3/Scenes/Act3_Teste_Personagens.unity";
 
-    /// <summary>Cena de teste (fora do Build): os personagens em fila, de frente para a câmera, com chão e luz.</summary>
     [MenuItem("Beyond The Mirror/Ato 3/5c. Montar cena de teste dos personagens", priority = 8)]
     public static void BuildTestScene()
     {
@@ -173,7 +154,6 @@ public static class Act3CharacterImporter
         Debug.Log("ACT3_CHARACTERS: cena de teste montada em " + TestScene + " (dê Play para ver as animações).");
     }
 
-    // ------------------------------------------------------------------
     static string Import(Spec spec, RuntimeAnimatorController controller, List<string> missing)
     {
         string folder = ModelRoot + "/" + spec.Name;
@@ -181,11 +161,6 @@ public static class Act3CharacterImporter
         string materials = folder + "/Materiais";
         string model = ModelPath(spec.Name);
 
-        // 1) Copia o FBX rigado (só se mudou).
-        // Modelo trocado (ex.: guarda substituto → Guarda 3 rigado no Blender): apaga as texturas/materiais
-        // antigos e, mais abaixo, zera o mapeamento de ossos. Sem isso o Unity reaproveitava o mapeamento do
-        // modelo antigo ("Avatar creation failed") e não extraía as texturas novas. O FBX não é apagado,
-        // para o prefab do personagem não ficar apontando para um modelo inexistente.
         string source = Path.Combine(SourceFolder, spec.Name + ".fbx");
         bool replaced = File.Exists(model) && (new FileInfo(model).Length != new FileInfo(source).Length ||
                         File.GetLastWriteTimeUtc(source) > File.GetLastWriteTimeUtc(model));
@@ -202,7 +177,6 @@ public static class Act3CharacterImporter
         AssetDatabase.Refresh();
         AssetDatabase.ImportAsset(model, ImportAssetOptions.ForceUpdate);
 
-        // 2) Humanoid, sem câmeras/luzes/animações, materiais pela descrição do FBX.
         var importer = (ModelImporter)AssetImporter.GetAtPath(model);
         importer.animationType = ModelImporterAnimationType.Human;
         importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -213,7 +187,6 @@ public static class Act3CharacterImporter
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
         if (replaced)
         {
-            // Mapeamento de ossos do zero (o Unity acha os ossos do novo esqueleto sozinho).
             importer.humanDescription = new HumanDescription();
             importer.autoGenerateAvatarMappingIfUnspecified = true;
             foreach (var remap in importer.GetExternalObjectMap().Keys.ToArray())
@@ -221,15 +194,11 @@ public static class Act3CharacterImporter
         }
         importer.SaveAndReimport();
 
-        // 3) Texturas embutidas → pasta Texturas.
         if (Directory.GetFiles(textures).All(f => f.EndsWith(".meta")))
         {
             importer.ExtractTextures(textures);
             AssetDatabase.Refresh();
         }
-        // Reimporta para o Act3CharacterMaterialProbe anotar material → textura.
-        // Materiais já trocados por remap não passam pela descrição do FBX; sem desfazer os remaps,
-        // rodar o menu de novo deixava olhos e alguns cabelos sem textura.
         importer = (ModelImporter)AssetImporter.GetAtPath(model);
         foreach (var remap in importer.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).ToArray())
             importer.RemoveRemap(remap);
@@ -240,7 +209,6 @@ public static class Act3CharacterImporter
         string[] textureFiles = Directory.GetFiles(textures).Where(f => !f.EndsWith(".meta"))
             .Select(f => f.Replace('\\', '/')).ToArray();
 
-        // 4) Um URP Lit por material do FBX, ligado por remap.
         importer = (ModelImporter)AssetImporter.GetAtPath(model);
         string[] embedded = AssetDatabase.LoadAllAssetsAtPath(model).OfType<Material>().Select(m => m.name)
             .Concat(importer.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).Select(k => k.name))
@@ -256,8 +224,6 @@ public static class Act3CharacterImporter
             importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), matName), material);
         }
         importer.SaveAndReimport();
-        // Às vezes o Windows segura o .meta por um instante ("Failed to write meta file") e os remaps se
-        // perdem: o personagem fica com os materiais internos do FBX, todo branco. Confere e tenta de novo.
         var wanted = importer.GetExternalObjectMap().Where(k => k.Key.type == typeof(Material)).ToArray();
         for (int attempt = 0; attempt < 3; attempt++)
         {
@@ -273,7 +239,6 @@ public static class Act3CharacterImporter
                 missing.Add(spec.Name + " (materiais não gravados no .meta)");
         }
 
-        // 4b) Limite dos braços para corpos largos (no Avatar humanoide).
         if (spec.ArmDownMin < 0f)
         {
             importer = (ModelImporter)AssetImporter.GetAtPath(model);
@@ -289,7 +254,6 @@ public static class Act3CharacterImporter
                 Transform upper = FindBone(asset.transform, bones[i].boneName.Split(':').Last());
                 Transform lower = forearmName != null ? FindBone(asset.transform, forearmName.Split(':').Last()) : null;
                 float length = upper != null && lower != null ? Vector3.Distance(upper.position, lower.position) : 0.3f;
-                // Eixos do braço: x = torção, y = frente-trás, z = descer-subir (HumanTrait).
                 bones[i].limit = new HumanLimit
                 {
                     useDefaultValues = false,
@@ -304,13 +268,11 @@ public static class Act3CharacterImporter
             importer.SaveAndReimport();
         }
 
-        // 5) Avatar válido?
         Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(model).OfType<Avatar>().FirstOrDefault();
         bool avatarOk = avatar != null && avatar.isValid && avatar.isHuman;
         if (!avatarOk)
             throw new Exception("Avatar inválido (confira o rig no Mixamo).");
 
-        // 6) Prefab.
         float height = BuildPrefab(spec, model, avatar, controller);
         return spec.Name + ": Avatar ok, " + embedded.Length + " materiais (" + string.Join(", ", notes) + "), altura " +
                height.ToString("0.00") + " m";
@@ -327,7 +289,6 @@ public static class Act3CharacterImporter
         return files.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f).Equals(stem, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Sem conexão no FBX: tenta pelo nome (ex.: "Ethan_clothes" → "Ethan-clothes.png").</summary>
     static string GuessTexture(string[] files, string material)
     {
         string key = Key(material);
@@ -382,7 +343,6 @@ public static class Act3CharacterImporter
         material.SetTexture("_BaseMap", baseMap);
         material.SetTexture("_MainTex", baseMap);
         Color color = baseMap != null ? Color.white : info != null && info.HasBaseColor ? info.BaseColor : new Color(0.8f, 0.8f, 0.8f);
-        // Sapato sem textura vem branco do Maya; no modelo do time ele é preto.
         if (baseMap == null && (name.ToLowerInvariant().Contains("shoe") || name.ToLowerInvariant().Contains("sapato")))
             color = new Color(0.06f, 0.05f, 0.05f);
         material.SetColor("_BaseColor", color);
@@ -391,12 +351,9 @@ public static class Act3CharacterImporter
         material.SetFloat("_Metallic", 0f);
         material.SetFloat("_Smoothness", eye ? 0.75f : lower.Contains("skin") ? 0.35f : 0.2f);
 
-        // Cabelo, franja, cílios: recorte pelo alfa e as duas faces visíveis.
         bool clip = IsCutout(name, texturePath);
         material.SetFloat("_AlphaClip", clip ? 1f : 0f);
         material.SetFloat("_Cutoff", 0.45f);
-        // Tudo nas duas faces: os modelos do time têm roupa de face única (avental, saia, gola) e olhos
-        // espelhados com as normais viradas; com o recorte normal, partes sumiam ao andar.
         material.SetFloat("_Cull", 0f);
         material.SetFloat("_Surface", 0f);
         if (clip)
@@ -414,7 +371,6 @@ public static class Act3CharacterImporter
         }
         if (baseMap == null)
             notes.Add(name + " sem textura");
-        // Olho sem textura: a íris e a pupila são pintadas depois, no prefab (Act3EyeBuilder).
         EditorUtility.SetDirty(material);
         return material;
     }
@@ -425,13 +381,8 @@ public static class Act3CharacterImporter
         GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
         try
         {
-            // Prefab independente (não variante do FBX): se o FBX for trocado por outro com outra estrutura,
-            // uma variante perderia o pai e o Unity acusaria erro antes do menu recriar o prefab.
             PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             instance.name = spec.Name;
-            // Sem boca animada: a forma "Falar" deformava o rosto dos modelos do time (decisão de 09/12).
-            // Act3MouthBuilder continua no projeto, mas não é mais chamado.
-            // Olhos sem textura (todo brancos nos FBX novos) ganham íris e pupila pintadas pela geometria.
             Act3EyeBuilder.Apply(instance, ModelRoot + "/" + spec.Name);
             Animator animator = instance.GetComponent<Animator>() ?? instance.AddComponent<Animator>();
             animator.avatar = avatar;
@@ -439,7 +390,6 @@ public static class Act3CharacterImporter
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
-            // Tamanho real do modelo (o Mixamo exporta em cm com escala de arquivo): não iguala ao jogador.
             Act3CharacterFit fit = instance.GetComponent<Act3CharacterFit>() ?? instance.AddComponent<Act3CharacterFit>();
             SerializedObject so = new SerializedObject(fit);
             so.FindProperty("matchPlayerHeight").boolValue = false;
@@ -448,7 +398,7 @@ public static class Act3CharacterImporter
 
             foreach (SkinnedMeshRenderer r in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                r.updateWhenOffscreen = true; // pose da animação sai dos limites da pose em T
+                r.updateWhenOffscreen = true;
                 r.skinnedMotionVectors = true;
             }
 
@@ -474,7 +424,6 @@ public static class Act3CharacterImporter
         return null;
     }
 
-    /// <summary>Controller simples: parado e andar (parâmetro Speed), com as animações da Kevin Iglesias.</summary>
     static RuntimeAnimatorController BuildController(string name, string gender, string prefix)
     {
         string path = ControllerFolder + "/" + name + ".controller";

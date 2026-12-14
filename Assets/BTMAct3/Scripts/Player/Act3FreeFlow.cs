@@ -2,19 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Combate em fluxo (Ato 3), feito para lutar contra vários guardas ao mesmo tempo:
-/// - COMBO é da Elisa, não de um guarda: cada soco que acerta, contra-ataque ou especial soma.
-///   O combo continua trocando de alvo; zera se ela apanhar ou ficar sem acertar por "comboWindow" segundos.
-/// - SALTO: o clique escolhe o guarda mais próximo na direção das setas (ou da câmera) e, se ele estiver
-///   longe do alcance do soco, a Elisa avança rápido até ele antes de bater.
-/// - CONTRA-ATAQUE: botão direito na hora em que um guarda pisca (amarelo ou laranja) anula o golpe,
-///   derruba quem estava atacando (todos os que piscavam perto) e soma ao combo.
-///   Segurar o botão continua sendo a defesa normal.
-/// - ESPECIAL (F): com combo ×5, nocaute em um guarda; com ×8, onda de choque em todos em volta.
-///   O especial gasta o combo.
-/// </summary>
-[DefaultExecutionOrder(-45)] // antes do Act3Combat (-40) e do PlayerController
+[DefaultExecutionOrder(-45)]
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3FreeFlow : MonoBehaviour
 {
@@ -41,7 +29,6 @@ public sealed class Act3FreeFlow : MonoBehaviour
     public static Act3FreeFlow Instance { get; private set; }
     public int Combo { get; private set; }
     public bool IsDashing { get; private set; }
-    /// <summary>A Elisa não leva dano logo depois de um contra-ataque ou especial.</summary>
     public bool IsInvulnerable => Time.time < invulnerableUntil;
 
     PlayerController controller;
@@ -95,7 +82,6 @@ public sealed class Act3FreeFlow : MonoBehaviour
 
     void Update()
     {
-        // Apanhou: o combo cai.
         if (health != null)
         {
             if (health.CurrentHealth < lastHealth)
@@ -119,17 +105,14 @@ public sealed class Act3FreeFlow : MonoBehaviour
         ShowCombo();
     }
 
-    // ------------------------------------------------------------------ soco e salto
     void OnPunch(EnemyHealth target)
     {
         if (target != null)
             Add(1);
     }
 
-    /// <summary>Guarda mais perto na direção das setas (ou da câmera), até jumpRange.</summary>
     FactoryGuardAI PickTarget(float range, float maxAngle)
     {
-        // Sem seta apertada: o guarda mais perto, em qualquer direção. Com seta: o mais perto naquela direção.
         bool aiming = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).sqrMagnitude > 0.01f;
         if (!aiming) maxAngle = 180f;
         Vector3 wanted = InputDirection();
@@ -172,11 +155,10 @@ public sealed class Act3FreeFlow : MonoBehaviour
             return;
         float reach = controller.attackForwardOffset + controller.attackRadius;
         if (Gap(target) <= reach * 0.85f)
-            return; // já está no alcance: o soco normal resolve
+            return;
         StartCoroutine(Jump(target));
     }
 
-    /// <summary>Distância até a borda do corpo do guarda.</summary>
     float Gap(FactoryGuardAI g)
     {
         Vector3 to = g.transform.position - transform.position;
@@ -189,7 +171,7 @@ public sealed class Act3FreeFlow : MonoBehaviour
     IEnumerator Jump(FactoryGuardAI target)
     {
         IsDashing = true;
-        controller.attackSuppressed = true; // o clique fica guardado e o soco sai na chegada
+        controller.attackSuppressed = true;
         float limit = 0.45f;
         while (limit > 0f && target != null && !target.IsDead)
         {
@@ -207,10 +189,9 @@ public sealed class Act3FreeFlow : MonoBehaviour
         }
         IsDashing = false;
         controller.attackSuppressed = false;
-        controller.QueueAttack(); // o clique foi engolido durante o salto: o soco sai agora
+        controller.QueueAttack();
     }
 
-    // ------------------------------------------------------------------ contra-ataque
     void TryCounter()
     {
         var hits = new List<FactoryGuardAI>();
@@ -218,7 +199,7 @@ public sealed class Act3FreeFlow : MonoBehaviour
             if (g != null && !g.IsDead && g.IsTelegraphing && Gap(g) <= counterRange)
                 hits.Add(g);
         if (hits.Count == 0)
-            return; // ninguém atacando: o botão vira defesa normal (Act3Defense)
+            return;
 
         hits.Sort((a, b) => Gap(a).CompareTo(Gap(b)));
         FaceTowards(hits[0].transform.position);
@@ -234,7 +215,6 @@ public sealed class Act3FreeFlow : MonoBehaviour
         Act3Hud.Flash(hits.Count > 1 ? "CONTRA-ATAQUE ×" + hits.Count + "!" : "CONTRA-ATAQUE!", 0.9f);
     }
 
-    // ------------------------------------------------------------------ especial
     void TrySpecial()
     {
         if (Combo >= shockwaveAt)
@@ -275,7 +255,6 @@ public sealed class Act3FreeFlow : MonoBehaviour
         }
     }
 
-    // ------------------------------------------------------------------ utilidades
     void Add(int amount)
     {
         Combo += amount;

@@ -4,12 +4,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Roteiro jogável do Ato 3, parte 1 (metalurgia):
-/// abertura → sabotagem (Elisa, 4 máquinas) → alarme e troca para Ethan →
-/// 2 ondas de guardas (3 e 4) → escolta de 3 trabalhadores → espelho → cena do museu.
-/// As falas ficam no Inspector para o time editar.
-/// </summary>
 public sealed class Act3Mission : MonoBehaviour
 {
     enum Stage { Intro, Sabotage, Alarm, Wave1, Wave2, Escort, Mirror, Done }
@@ -77,7 +71,7 @@ public sealed class Act3Mission : MonoBehaviour
     readonly List<Act3Brawl> brawls = new List<Act3Brawl>();
     readonly List<FactoryGuardAI> wave = new List<FactoryGuardAI>();
     PlayerHealth playerHealth;
-    bool waveSpawning; // entre o aviso e o nascimento da onda: não conta como "onda vencida"
+    bool waveSpawning;
     int rescued;
     bool restartHintShown;
 
@@ -107,8 +101,6 @@ public sealed class Act3Mission : MonoBehaviour
         foreach (Light l in alarmLights) if (l != null) l.enabled = false;
         if (mirror != null)
         {
-            // O espelho é cenário desde o começo, encostado na parede ao lado da porta dos fundos
-            // (antes surgia do nada no meio do caminho dos trabalhadores).
             mirror.gameObject.SetActive(true);
             Vector3 door = exitGate != null ? exitGate.transform.position : (exitBeyond != null ? exitBeyond.position : mirror.transform.position);
             Vector3 outward = exitPoint != null && exitBeyond != null ? exitBeyond.position - exitPoint.position
@@ -132,8 +124,6 @@ public sealed class Act3Mission : MonoBehaviour
             if (!restartHintShown)
             {
                 restartHintShown = true;
-                // A tela de derrota comum (BTMDefeatScreen, aberta pelo PlayerHealth) já tem "Tentar novamente";
-                // R continua funcionando como atalho, sem repetir o aviso no objetivo.
                 Act3Hud.SetObjective("");
             }
             if (Input.GetKeyDown(KeyCode.R))
@@ -155,7 +145,6 @@ public sealed class Act3Mission : MonoBehaviour
             foreach (FactoryGuardAI guard in wave)
                 if (guard != null && !guard.IsDead)
                     alive++;
-            // Só reescreve o objetivo quando o número muda (antes criava o texto todo quadro).
             if (alive != shownAlive || stage != shownWaveStage)
             {
                 shownAlive = alive;
@@ -172,7 +161,6 @@ public sealed class Act3Mission : MonoBehaviour
         }
     }
 
-    // ---------- Etapas ----------
     void BeginSabotage()
     {
         stage = Stage.Sabotage;
@@ -224,7 +212,6 @@ public sealed class Act3Mission : MonoBehaviour
         }
         Spawn(Mathf.Max(0, wave1Count - wave.Count), wave);
         yield return Present("Guardas da Metalurgia", "Onda 1 de 2");
-        // Primeiro combate do Ato 3: mesmo cartão de comandos do Ato 1 (antes não havia instrução nenhuma).
         BTMCombatControls.ShowFor(7f, "Comandos de combate", BTMCombatControls.Act3);
         waveSpawning = false;
     }
@@ -241,12 +228,10 @@ public sealed class Act3Mission : MonoBehaviour
         waveSpawning = false;
     }
 
-    /// <summary>Apresentação de entrada em combate (inimigos → herói → "LUTE!"). Espera terminar.</summary>
     IEnumerator Present(string enemyName, string waveLabel)
     {
         if (!presentCombat || playerHealth == null)
             yield break;
-        // Um quadro para os guardas recém-criados se posicionarem no NavMesh.
         yield return null;
         int alive = 0;
         foreach (FactoryGuardAI g in wave) if (g != null && !g.IsDead) alive++;
@@ -327,17 +312,11 @@ public sealed class Act3Mission : MonoBehaviour
                     brawls.Add(Act3Brawl.Spawn(workerTemplate, GuardModel(brawls.Count + 1), spot.position, spot.eulerAngles.y));
             return;
         }
-        // Posições padrão da metalurgia: perto dos fornos, da bancada e do armazenamento de peças.
         brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, new Vector3(-1.5f, 0f, 8.4f), 90f));
         brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, new Vector3(9f, 0f, -8.6f), 0f));
         brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, new Vector3(-12.6f, 0f, -6.4f), 90f));
     }
 
-    // ---------- Marcador de objetivo ----------
-    /// <summary>
-    /// Escolta: aponta o trabalhador mais perto que ainda não está seguindo; quando todos seguem, aponta a saída.
-    /// Espelho: aponta o espelho.
-    /// </summary>
     void UpdateWaypoint()
     {
         if (stage == Stage.Escort && !Act3Cards.IsPlaying && exitPoint != null)
@@ -360,8 +339,6 @@ public sealed class Act3Mission : MonoBehaviour
             Act3Waypoint.Hide();
     }
 
-    // ---------- Utilidades ----------
-    /// <summary>Alterna os modelos de guarda (guardPrefab e guardVariants) para a turma não ser igual.</summary>
     GameObject GuardModel(int index)
     {
         int count = 1 + (guardVariants != null ? guardVariants.Length : 0);

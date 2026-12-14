@@ -172,8 +172,7 @@ public static class Act2MuseumGuards
         const string folder = "Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Models";
         Bounds openingBounds = GetOpeningBounds(openingCenter, direction, tangent, openingBottom, openingTop, openingHalfWidth, openingHalfDepth);
 
-        // Recomeça das malhas importadas para cada execução; assim o recorte é determinístico.
-        MeshCollider[] allMeshColliders = Object.FindObjectsByType<MeshCollider>(FindObjectsSortMode.None)
+        MeshCollider[] allMeshColliders = Object.FindObjectsByType<MeshCollider>()
             .Where(c => c.gameObject.scene == scene)
             .ToArray();
         foreach (MeshCollider candidate in allMeshColliders)
@@ -228,7 +227,7 @@ public static class Act2MuseumGuards
         EditorSceneManager.MarkSceneDirty(scene);
         if (!EditorSceneManager.SaveScene(scene))
             throw new System.Exception("Não consegui salvar o acesso à área circular.");
-        Collider[] remainingOverlaps = Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)
+        Collider[] remainingOverlaps = Object.FindObjectsByType<Collider>()
             .Where(c => c.enabled && !c.isTrigger && c.gameObject.scene == scene &&
                 c is not MeshCollider && openingBounds.Intersects(c.bounds))
             .ToArray();
@@ -508,7 +507,7 @@ public static class Act2MuseumGuards
         AddGuard(scene, group, template, "Guarda_Area_de_Seguranca", new Vector3(-6f, 0.5f, 8f), 0f,
             "A área de segurança é restrita. Funcionários devem aguardar autorização.");
         EditorSceneManager.CloseScene(source, true);
-        NavMeshSurface surface = Object.FindObjectOfType<NavMeshSurface>();
+        NavMeshSurface surface = Object.FindAnyObjectByType<NavMeshSurface>();
         if (surface == null) surface = new GameObject("NavMesh_Museu").AddComponent<NavMeshSurface>();
         surface.collectObjects = CollectObjects.All;
         surface.BuildNavMesh();

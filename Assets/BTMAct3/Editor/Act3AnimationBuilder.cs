@@ -6,12 +6,6 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// <summary>
-/// Monta os Animator Controllers do combate do Ato 3 a partir dos controllers que o projeto já usa
-/// e das animações da Kevin Iglesias que já estão no projeto.
-/// Jogador: combo esquerdo → direito → empurrão, guarda alta (defesa) e reação a dano no tronco.
-/// Guarda: soco, reação a dano e morte.
-/// </summary>
 public static class Act3AnimationBuilder
 {
     const string Folder = "Assets/BTMAct3/Animation";
@@ -24,7 +18,7 @@ public static class Act3AnimationBuilder
     const string Clips = "Assets/Kevin Iglesias/Human Animations/Animations/Male/Combat/";
     const string FactoryScene = "Assets/BTMAct3/Scenes/Act3_Fabrica_Metalurgia.unity";
     const string PlayerRig = "Assets/BTMAct2/Prefabs/Act2_PlayerRig.prefab";
-    const string GuardLocomotionGuid = "e84a2a7a6eb2ad1418fd44f775c55dd5"; // controller de locomoção original dos guardas
+    const string GuardLocomotionGuid = "e84a2a7a6eb2ad1418fd44f775c55dd5";
 
     [MenuItem("Beyond The Mirror/Ato 3/4. Criar animações de combate", priority = 4)]
     public static void Run()
@@ -43,7 +37,6 @@ public static class Act3AnimationBuilder
         Debug.Log("ACT3_ANIM_OK: animações de combate aplicadas no jogador e nos guardas.");
     }
 
-    /// <summary>Cria (ou recria) os controllers e a máscara do tronco.</summary>
     public static void Build()
     {
         Directory.CreateDirectory(Folder);
@@ -54,7 +47,6 @@ public static class Act3AnimationBuilder
         AssetDatabase.SaveAssets();
     }
 
-    /// <summary>Liga os controllers no jogador da cena aberta e no prefab do guarda.</summary>
     public static void ApplyToOpenScene()
     {
         RuntimeAnimatorController player = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerController);
@@ -88,7 +80,6 @@ public static class Act3AnimationBuilder
         }
     }
 
-    // ------------------------------------------------------------------
     static AvatarMask BuildMask()
     {
         AssetDatabase.DeleteAsset(UpperBodyMask);
@@ -118,7 +109,6 @@ public static class Act3AnimationBuilder
         AddParameter(c, "Block", AnimatorControllerParameterType.Bool);
         AddParameter(c, "Hit", AnimatorControllerParameterType.Trigger);
 
-        // Combo na camada base: o soco que já existia vira o 1º golpe.
         AnimatorStateMachine sm = c.layers[0].stateMachine;
         AnimatorState first = sm.states.Select(s => s.state)
             .FirstOrDefault(s => s.motion != null && s.motion.name.Contains("Attack1H01_L"));
@@ -130,7 +120,6 @@ public static class Act3AnimationBuilder
         foreach (AnimatorStateTransition t in IncomingTransitions(sm, first))
             t.AddCondition(AnimatorConditionMode.Equals, 0, "AttackIndex");
 
-        // Camada do tronco: guarda alta e reação a dano por cima da locomoção.
         c.AddLayer("Combate_Tronco");
         AnimatorControllerLayer[] layers = c.layers;
         AnimatorControllerLayer upper = layers[layers.Length - 1];
@@ -166,9 +155,6 @@ public static class Act3AnimationBuilder
         EditorUtility.SetDirty(c);
     }
 
-    /// <summary>
-    /// Atualiza só a camada das mãos no controller do jogador que já existe (sem recriar o resto).
-    /// </summary>
     [MenuItem("Beyond The Mirror/Ato 3/4b. Atualizar controller do jogador (mãos e golpes)", priority = 5)]
     public static void UpdateHandLayer()
     {
@@ -183,10 +169,6 @@ public static class Act3AnimationBuilder
         Debug.Log("ACT3_ANIM_OK: golpes no tronco e camada das mãos (punho / segurar) atualizados.");
     }
 
-    /// <summary>
-    /// Camada só dos dedos, por cima de tudo: HandPose 0 = mão da animação, 1 = punho fechado (defesa e socos),
-    /// 2 = agarrando um objeto. Usa as poses mascaradas da Kevin Iglesias.
-    /// </summary>
     static void AddHandLayer(AnimatorController c)
     {
         AddParameter(c, "HandPose", AnimatorControllerParameterType.Int);
@@ -222,12 +204,6 @@ public static class Act3AnimationBuilder
         EditorUtility.SetDirty(c);
     }
 
-    /// <summary>
-    /// Os golpes (combo esquerdo, direito, empurrão) tocam só no tronco e nos braços (camada "Combate_Tronco"):
-    /// as pernas seguem parado/andar. As animações de espada da Kevin Iglesias abrem uma base larga, que
-    /// esticava a saia longa da Elisa feito uma lona; e assim também dá para socar andando.
-    /// Pode rodar de novo: recria os estados de golpe da camada do tronco.
-    /// </summary>
     static void MoveAttacksToUpperBody(AnimatorController c)
     {
         AnimatorControllerLayer[] layers = c.layers;
@@ -235,7 +211,6 @@ public static class Act3AnimationBuilder
         if (upperIndex < 0)
             throw new Exception("O controller do jogador não tem a camada Combate_Tronco.");
 
-        // Golpes da camada base: guarda o clipe de cada índice do combo e tira as entradas/estados.
         AnimatorStateMachine baseSm = layers[0].stateMachine;
         var clips = new Motion[3];
         foreach (AnimatorStateTransition t in baseSm.anyStateTransitions.ToArray())
@@ -251,7 +226,6 @@ public static class Act3AnimationBuilder
         }
 
         AnimatorStateMachine upper = layers[upperIndex].stateMachine;
-        // Já movidos antes: reaproveita os clipes que estão no tronco.
         string[] names = { "Golpe_Esquerdo", "Golpe_Direito", "Empurrao" };
         for (int i = 0; i < names.Length; i++)
         {
@@ -343,7 +317,6 @@ public static class Act3AnimationBuilder
         EditorUtility.SetDirty(c);
     }
 
-    // ------------------------------------------------------------------
     static AnimatorController CopyController(string from, string to)
     {
         AssetDatabase.DeleteAsset(to);
@@ -390,7 +363,6 @@ public static class Act3AnimationBuilder
             .ToArray();
     }
 
-    /// <summary>Novo golpe do combo com as mesmas entradas e saídas do golpe original, escolhido por AttackIndex.</summary>
     static void AddComboState(AnimatorStateMachine sm, AnimatorState original, string name, AnimationClip clip, int index, Vector3 offset)
     {
         ChildAnimatorState child = sm.states.First(s => s.state == original);

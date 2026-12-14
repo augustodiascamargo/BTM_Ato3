@@ -18,7 +18,6 @@ public sealed class MuseumDeliveryImporter : AssetPostprocessor
         importer.importAnimation = false;
         importer.importCameras = false;
         importer.importLights = false;
-        // The museum builds its navigation from these mesh colliders in the player.
         importer.isReadable = true;
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
     }
@@ -189,8 +188,6 @@ public static class MuseumDeliveryAssembly
 
     static void RestoreAuthoredNurbs(Transform model)
     {
-        // Unity imports the transform but skips the NURBS surface. Maya only
-        // tessellates this planar surface, retaining the original hierarchy.
         var surface = model.Find(NurbsNode);
         if (surface == null) throw new InvalidDataException("Superfície do Maya ausente na hierarquia do FBX.");
         if (surface.GetComponent<MeshFilter>() != null) return;
@@ -218,8 +215,6 @@ public static class MuseumDeliveryAssembly
                     string path = Folder + "/Materials/" + part.id + "_" + safe + ".mat";
                     material = AssetDatabase.LoadAssetAtPath<Material>(path);
                     if (material == null) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, path); }
-                    // Reset reused assets too: an earlier assembly incorrectly made the
-                    // opaque 'Glass Trim' frames transparent and left stale shader keywords.
                     var defaults = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                     material.CopyPropertiesFromMaterial(defaults);
                     UnityEngine.Object.DestroyImmediate(defaults);

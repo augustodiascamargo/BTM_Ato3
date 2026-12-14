@@ -1,14 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Animação do combate do jogador no Ato 3:
-/// - combo de 3 golpes (esquerdo, direito, empurrão) dentro de uma janela curta;
-/// - pose de defesa: braços sobem e cobrem o rosto (IK) enquanto o botão direito está segurado;
-/// - reação a dano (animação, tremor e flash vermelho).
-/// Os estados novos vêm do controller criado em "Beyond The Mirror/Ato 3/4. Criar animações de combate".
-/// Sem esse controller, o combo e a reação a dano ficam desligados, mas a pose de defesa funciona.
-/// </summary>
-[DefaultExecutionOrder(-40)] // decide se pode socar antes do PlayerController ler o clique
+[DefaultExecutionOrder(-40)]
 [RequireComponent(typeof(PlayerController), typeof(Animator))]
 public sealed class Act3Combat : MonoBehaviour
 {
@@ -30,7 +22,6 @@ public sealed class Act3Combat : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float gripAmount = 0.55f;
 
     public static Act3Combat Instance { get; private set; }
-    /// <summary>Último golpe foi o 3º do combo (empurrão): guardas recuam mais.</summary>
     public bool LastWasFinisher => comboIndex == 2 && Time.time - lastSwing < 0.6f;
 
     Animator animator;
@@ -89,11 +80,6 @@ public sealed class Act3Combat : MonoBehaviour
             Instance = null;
     }
 
-    /// <summary>
-    /// O combo só avança quando o soco sai de verdade (o PlayerController respeita o intervalo entre socos).
-    /// Antes ele avançava a cada clique, e os cliques no intervalo trocavam o golpe sem dar dano.
-    /// O PlayerController já disparou o gatilho "Attack" neste quadro; o índice entra antes de o Animator avaliar.
-    /// </summary>
     void OnAttacked(EnemyHealth target)
     {
         comboIndex = Time.time - lastSwing <= comboWindow ? (comboIndex + 1) % 3 : 0;
@@ -113,7 +99,6 @@ public sealed class Act3Combat : MonoBehaviour
         if (defense == null)
             defense = GetComponent<Act3Defense>();
 
-        // Sem soco durante cartas, defendendo ou segurando objeto (antes o dano saía mesmo assim, sem animação).
         controller.attackSuppressed = Act3Cards.IsPlaying || (pickup != null && pickup.IsHolding) ||
                                       (defense != null && defense.IsBlocking) ||
                                       (Act3FreeFlow.Instance != null && Act3FreeFlow.Instance.IsDashing);
@@ -121,7 +106,6 @@ public sealed class Act3Combat : MonoBehaviour
         if (hasBlock && defense != null)
             animator.SetBool(BlockHash, defense.IsBlocking);
 
-        // Dedos (camada "Maos"): 2 = segurando objeto, 1 = punho (defesa e logo depois de socar), 0 = livre.
         if (hasHandPose)
         {
             bool holding = pickup != null && pickup.IsHolding;
@@ -146,12 +130,6 @@ public sealed class Act3Combat : MonoBehaviour
         guardWeight = Mathf.MoveTowards(guardWeight, target, guardBlendSpeed * Time.deltaTime);
     }
 
-    /// <summary>
-    /// Guarda de boxe: punhos fechados na altura do queixo, à frente do rosto, cotovelos para baixo e
-    /// perto do corpo, pulsos retos. Aplicada direto nos ossos depois da animação e do IK.
-    /// As medidas são frações do comprimento do braço, então servem para qualquer escala de personagem
-    /// (antes eram frações da altura e, na Elisa, os braços ficavam quase esticados com as mãos abertas).
-    /// </summary>
     void LateUpdate()
     {
         if (!animator.isHuman || guardWeight <= 0.001f)
@@ -168,7 +146,6 @@ public sealed class Act3Combat : MonoBehaviour
         Vector3 chin = neck != null ? Vector3.Lerp(neck.position, head.position, 0.7f) : head.position;
         Vector3 fists = chin + forward * (arm * guardForward) - Vector3.up * (arm * guardDrop);
 
-        // Cotovelos para baixo e um pouco para fora; nós dos dedos com a palma virada para o rosto.
         ArmPose.Solve(animator, ArmPose.Side.Left, fists - right * (arm * guardSpread),
             -right * 0.3f - Vector3.up, -right, guardWeight, guardMaxReach);
         ArmPose.Solve(animator, ArmPose.Side.Right, fists + right * (arm * guardSpread),

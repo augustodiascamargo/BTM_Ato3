@@ -1,12 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Ajusta guardas e trabalhadores ao jogador quando a cena começa:
-/// 1) mesma altura do jogador (vezes heightRatio), medida pelos ossos do esqueleto;
-/// 2) pés apoiados no chão (base da cápsula do personagem).
-/// Roda depois do alinhamento do EnemyModelAnimator, que usa caixas de contorno e afundava o corpo.
-/// </summary>
 public sealed class Act3CharacterFit : MonoBehaviour
 {
     [SerializeField] float heightRatio = 1f;
@@ -20,7 +14,6 @@ public sealed class Act3CharacterFit : MonoBehaviour
 
     IEnumerator Start()
     {
-        // Espera o Animator posar o esqueleto e o EnemyModelAnimator fazer o alinhamento dele.
         yield return null;
         yield return null;
 
@@ -51,10 +44,8 @@ public sealed class Act3CharacterFit : MonoBehaviour
         own.transform.position += Vector3.up * (groundY - soleY);
     }
 
-    // Altura do jogador medida no começo da cena (de pé). Quem nasce depois (brigas do alarme, reforços)
-    // usa esse valor: medir na hora pegava a Elisa agachada e os personagens nasciam pequenos demais.
     static float standingHeight;
-    static UnityEngine.SceneManagement.Scene standingScene; // compara a cena inteira (o handle virou SceneHandle no Unity 6.5)
+    static UnityEngine.SceneManagement.Scene standingScene;
 
     static float PlayerHeight()
     {
@@ -82,7 +73,6 @@ public sealed class Act3CharacterFit : MonoBehaviour
         return controller != null && controller.IsCrouching;
     }
 
-    /// <summary>Altura aproximada: do solado até o topo da cabeça, pelos ossos humanoides.</summary>
     static float Height(Animator animator)
     {
         if (!animator.isHuman)
@@ -91,7 +81,6 @@ public sealed class Act3CharacterFit : MonoBehaviour
         float sole = SoleY(animator);
         if (head == null || float.IsNaN(sole))
             return RendererHeight(animator.gameObject);
-        // Osso da cabeça fica perto do queixo/nuca; o topo fica ~12% acima.
         return (head.position.y - sole) * 1.12f;
     }
 
@@ -105,7 +94,6 @@ public sealed class Act3CharacterFit : MonoBehaviour
         if (left == null || right == null || head == null)
             return float.NaN;
         float ankle = Mathf.Min(left.position.y, right.position.y);
-        // Tornozelo fica ~5% da altura acima do solado.
         float approxHeight = (head.position.y - ankle) * 1.17f;
         return ankle - approxHeight * 0.05f;
     }

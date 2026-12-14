@@ -4,7 +4,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Introdução independente de Elisa: cartas, diário e preparação da entrega.</summary>
 public sealed class Act2ElisaIntroduction : MonoBehaviour
 {
     [SerializeField] private GameObject playerRigPrefab;
@@ -62,8 +61,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
         Transform canvas = canvasObject.transform;
 
-        // Mesa, diário, envelopes, folha e lápis com texturas geradas aqui (madeira, couro, papel envelhecido,
-        // lacre), no lugar dos retângulos de cor chapada. Nenhum arquivo de arte novo é necessário.
         Art(canvas, "Mesa", Vector2.zero, new Vector2(2400, 1500), WoodTexture(), Color.white);
         Art(canvas, "Sombra_Diario", new Vector2(281, 32), new Vector2(560, 610), SoftShadowTexture(), new Color(0, 0, 0, 0.55f));
         Art(canvas, "Capa_Diario", new Vector2(265, 110), new Vector2(530, 590), LeatherTexture(), Color.white);
@@ -83,7 +80,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         pageText.enableAutoSizing = true;
         pageText.fontSizeMin = 24f;
         pageText.fontSizeMax = 36f;
-        // Lápis com a ponta (pivô) no fim do texto que está sendo escrito; "hand" é a sombra dele na mesa.
         Sprite pencil = PencilSprite();
         hand = Art(canvas, "Sombra_Lapis", Vector2.zero, new Vector2(16, 210), pencil, new Color(0, 0, 0, 0.32f));
         hand.pivot = new Vector2(0.5f, 0f);
@@ -93,7 +89,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         pen.localEulerAngles = new Vector3(0, 0, -35);
         Art(canvas, "Vinheta", Vector2.zero, new Vector2(2400, 1500), VignetteTexture(), Color.white);
 
-        // Título no estilo das telas do Ato 3 (fonte IM Fell, fio de bronze) e legenda na caixa de diálogo da HUD.
         Art(canvas, "Faixa_Superior", new Vector2(0, 450), new Vector2(2400, 260), GradientTexture(true), Color.white);
         heading = Label(canvas, "Titulo", new Vector2(0, 470), new Vector2(1550, 80), 46, new Color(0.91f, 0.79f, 0.55f));
         heading.font = ProjectFonts.Title != null ? ProjectFonts.Title : heading.font;
@@ -117,7 +112,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
 #if UNITY_EDITOR
         instruction.text += "   •   F5: jogar   •   F6: prévia do encerramento";
 #endif
-        // Texto descritivo baseado no roteiro; destinatários e conteúdo exato das cartas ficam por definir.
         pageText.text = page < 2 ? "Aos trabalhadores\n\nPor mudança.\nPor um futuro melhor." : page < 4
             ? "Diário\n\nPlanos e desejos.\nQue nossa luta seja reconhecida.\nQue tudo isso traga resultados."
             : "Entregas\n\nSala das máquinas\nSala das linhas\nOutras fábricas\n\nPortão de carga: não ser vista.";
@@ -149,7 +143,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         int characters = Mathf.Min(pageText.text.Length, Mathf.FloorToInt(elapsed * 19f));
         pageText.maxVisibleCharacters = characters;
         bool writing = characters < pageText.text.Length;
-        // A ponta do lápis segue o último caractere visível (posição real do TextMeshPro na folha).
         Vector3 tip = paper.TransformPoint(new Vector3(-150f, 200f, 0f));
         TMP_TextInfo info = pageText.textInfo;
         if (characters > 0 && info != null && info.characterCount >= characters)
@@ -186,7 +179,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
     {
         foreach (Texture2D texture in generated)
             if (texture != null) Destroy(texture);
-        // Após a passagem à gameplay, o controlador do jogador é dono do cursor.
         if (!finished) { Cursor.lockState = oldLock; Cursor.visible = oldCursor; }
     }
 
@@ -213,8 +205,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         text.raycastTarget = false;
         return text;
     }
-
-    // ---------- Texturas geradas para a mesa de Elisa ----------
 
     private RectTransform Art(Transform parent, string name, Vector2 position, Vector2 size, Sprite sprite, Color color)
     {
@@ -278,7 +268,7 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         {
             float n = Noise(u, v, 22f, 4f) * 0.6f + Noise(u, v, 70f, 9f) * 0.4f;
             Color c = Color.Lerp(new Color(0.2f, 0.06f, 0.035f), new Color(0.33f, 0.11f, 0.06f), n);
-            if (u < 0.07f) c *= 0.62f;                                   // lombada
+            if (u < 0.07f) c *= 0.62f;
             float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
             if (edge < 0.012f) c *= 0.55f;
             bool stitch = Mathf.Abs(edge - 0.045f) < 0.004f && u > 0.07f && ((x + y) / 4) % 2 == 0;
@@ -310,7 +300,6 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
         {
             Color c = Color.Lerp(new Color(0.78f + tone, 0.7f + tone, 0.54f + tone), new Color(0.86f + tone, 0.79f + tone, 0.63f + tone),
                 Noise(u, v, 60f, index * 5f));
-            // Aba em "V": do canto de cima até o centro, onde fica o lacre.
             float flapY = 1f - Mathf.Abs(u - 0.5f) * 1.1f;
             if (v > flapY) c *= 0.93f;
             if (Mathf.Abs(v - flapY) < 0.012f) c *= 0.72f;
@@ -360,16 +349,16 @@ public sealed class Act2ElisaIntroduction : MonoBehaviour
     {
         Texture2D texture = Paint(16, 224, (u, v, x, y) =>
         {
-            float py = y;                                   // 0 = ponta
+            float py = y;
             float half = py < 34f ? Mathf.Lerp(0.5f, 7.5f, py / 34f) : 7.5f;
             float dx = Mathf.Abs(x + 0.5f - 8f);
             if (dx > half) return new Color(0, 0, 0, 0);
             Color c;
-            if (py < 10f) c = new Color(0.16f, 0.16f, 0.17f);                       // grafite
-            else if (py < 34f) c = new Color(0.82f, 0.66f, 0.45f);                  // madeira apontada
+            if (py < 10f) c = new Color(0.16f, 0.16f, 0.17f);
+            else if (py < 34f) c = new Color(0.82f, 0.66f, 0.45f);
             else if (py < 192f) c = dx < 2.5f ? new Color(0.86f, 0.62f, 0.15f) : new Color(0.7f, 0.47f, 0.1f);
             else if (py < 208f) c = ((int)py % 4 < 2) ? new Color(0.72f, 0.72f, 0.7f) : new Color(0.52f, 0.52f, 0.5f);
-            else c = new Color(0.78f, 0.45f, 0.45f);                                // borracha
+            else c = new Color(0.78f, 0.45f, 0.45f);
             c.a = 1f;
             return c;
         });

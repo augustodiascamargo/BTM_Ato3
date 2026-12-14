@@ -4,21 +4,14 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// Janela de leitura modal usada quando o jogador encontra um item.
-/// Falas de personagem (ShowSpeech e ShowLiveConversation) aparecem no balão de diálogo da interface
-/// (Act3DialogBox, a mesma caixa com a aba do nome dos Atos 1 e 3), em vez do painel de leitura.
-/// </summary>
 public class PickupToastUI : MonoBehaviour
 {
     private static PickupToastUI instance;
     public static bool IsOpen { get; private set; }
     public static bool IsLiveConversation { get; private set; }
 
-    // Texto maior que isso não cabe no balão: volta para o painel de leitura.
     private const int SpeechMaxLength = 320;
 
-    /// <summary>Fala de um personagem no balão de diálogo (E fecha). Texto muito longo usa o painel de leitura.</summary>
     public static void ShowSpeech(string speaker, string line)
     {
         if (instance == null) CreateInstance();
@@ -96,7 +89,6 @@ public class PickupToastUI : MonoBehaviour
         backdropGroup.alpha = 0f;
         backdropGroup.blocksRaycasts = true;
 
-        // Cartão de leitura na folha oficial do inventário do Ato 1 (antes: painel creme com faixa roxa).
         panelRect = BTMPaperUI.Sheet(transform, "PainelLeitura");
         GameObject panel = panelRect.gameObject;
         panelRect.sizeDelta *= 1.08f;
@@ -127,8 +119,6 @@ public class PickupToastUI : MonoBehaviour
         closeText.alignment = TextAlignmentOptions.Center;
         closeText.characterSpacing = 2f;
 
-        // Balão de fala (mesma arte das conversas dos Atos 1 e 3), preso à base da tela.
-        // Mesma caixa, fontes, cores, escrita letra a letra e dica dos Atos 1 e 3 (Act3DialogBox).
         speechBox = Act3DialogBox.Create(transform, 1300f, 40f, 34f, Act3DialogBox.StyleSpeaker, Act3DialogBox.StyleLine);
         speechHint = speechBox.Hint;
         speechBox.Root.gameObject.SetActive(false);
@@ -156,7 +146,6 @@ public class PickupToastUI : MonoBehaviour
 
         var keyboard = Keyboard.current;
         if (!IsOpen || isClosing || keyboard == null) return;
-        // Falas avançam com E, Espaço ou Enter, como no Ato 1; a primeira tecla mostra a fala inteira.
         bool advance = keyboard.eKey.wasPressedThisFrame ||
             (speechMode && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame));
         if (!advance) return;
@@ -186,7 +175,6 @@ public class PickupToastUI : MonoBehaviour
         Transform panel = transform.Find("PainelLeitura");
         if (speechMode)
         {
-            // Fala: só o balão embaixo, sem escurecer a tela toda.
             speechBox.Show(title, message, false, true);
             speechBox.RefreshHint();
             speechBox.Group.alpha = 0f;

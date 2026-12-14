@@ -2,10 +2,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Animações extras da cutscene feitas a partir das da Kevin Iglesias.
-/// "Levantar" = Death01 (cair) tocada de trás para frente e mais devagar, com alguns segundos deitado no começo.
-/// </summary>
 public static class CutsceneClips
 {
     const string Folder = "Assets/BTMAct3/Animation/Cutscene";
@@ -27,21 +23,17 @@ public static class CutsceneClips
         {
             AnimationCurve curve = AnimationUtility.GetEditorCurve(source, binding);
             var keys = new Keyframe[curve.length + 1];
-            // Deitado: o último quadro do Death01 parado durante lyingSeconds.
             Keyframe last = curve.keys[curve.length - 1];
             keys[0] = new Keyframe(0f, last.value, 0f, 0f);
             for (int i = 0; i < curve.length; i++)
             {
                 Keyframe k = curve.keys[curve.length - 1 - i];
-                // Tempo invertido; as tangentes trocam de lado e de sinal.
-                // Tempo invertido e esticado ("slow" vezes mais lento): tangentes trocam de sinal e encolhem.
                 keys[i + 1] = new Keyframe(lyingSeconds + (length - k.time * slow), k.value, -k.outTangent / slow, -k.inTangent / slow);
             }
             AnimationUtility.SetEditorCurve(clip, binding, new AnimationCurve(keys));
         }
         AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
         settings.loopTime = false;
-        // Tudo "Bake Into Pose": o personagem levanta no lugar; quem posiciona é a trilha "Mover ator".
         settings.loopBlendOrientation = true;
         settings.loopBlendPositionY = true;
         settings.loopBlendPositionXZ = true;

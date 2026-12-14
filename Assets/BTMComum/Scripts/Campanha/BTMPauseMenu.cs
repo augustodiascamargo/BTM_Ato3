@@ -2,12 +2,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Menu de pausa dos três atos (Esc). Mesma moldura do inventário do Ato 1: Continuar, Recomeçar a fase,
-/// Menu inicial e Sair do jogo. Ele se instala sozinho nas cenas jogáveis e só abre quando o jogo está
-/// rodando (não abre por cima de diálogo, inventário, tela de derrota, apresentação de combate ou carregamento).
-/// Fica em DontDestroyOnLoad: o Ato 1 apaga, ao montar o museu, os objetos-raiz que ele não conhece.
-/// </summary>
 public sealed class BTMPauseMenu : MonoBehaviour
 {
     static readonly string[] Scenes =
@@ -25,7 +19,6 @@ public sealed class BTMPauseMenu : MonoBehaviour
     float previousTimeScale = 1f;
     bool previousCursorVisible;
     CursorLockMode previousCursorLock;
-    // O jogo precisa estar rodando no quadro anterior: o mesmo Esc que fecha o inventário não abre a pausa.
     bool runningLastFrame;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -54,7 +47,6 @@ public sealed class BTMPauseMenu : MonoBehaviour
 
     void Awake() => instance = this;
 
-    /// <summary>Troca de cena com a pausa aberta: só esconde (quem trocou de cena já cuidou do tempo).</summary>
     void ForceClose()
     {
         open = false;
@@ -74,7 +66,6 @@ public sealed class BTMPauseMenu : MonoBehaviour
     void Update()
     {
         if (!inGameplayScene) return;
-        // Lê o Esc pelos dois sistemas de entrada: se o projeto ficar só com o Input System novo, a pausa continua.
         bool escape = UnityEngine.InputSystem.Keyboard.current != null
             ? UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame
             : Input.GetKeyDown(KeyCode.Escape);
@@ -88,7 +79,6 @@ public sealed class BTMPauseMenu : MonoBehaviour
         }
         else if (escape && !open)
         {
-            // Diagnóstico: diz no Console o que impediu a pausa (ajuda a achar painéis que ficam "abertos").
             string reason = BlockReason();
             if (reason != null) Debug.Log("[Pausa] Esc ignorado: " + reason);
         }
@@ -116,7 +106,6 @@ public sealed class BTMPauseMenu : MonoBehaviour
         if (BTMLoadingScreen.IsLoading || Act3CombatIntro.IsPlaying) return false;
         if (GameObject.Find("TelaGameOver") != null || GameObject.Find("Tela_Derrota") != null) return false;
         if (MuseumDialogueUI.IsOpen || PlayerInventory.IsOpen || A1PickupToastUI.IsOpen || MuseumExhibitUI.IsOpen) return false;
-        // Conversa "ao vivo" do Ato 2 (o jogo continua rodando) não impede a pausa.
         if ((PickupToastUI.IsOpen && !PickupToastUI.IsLiveConversation) || Act2Inventory.IsOpen) return false;
         if (A1JournalUI.Instance != null && A1JournalUI.Instance.IsReading) return false;
         if (JournalUI.Instance != null && JournalUI.Instance.IsReading) return false;

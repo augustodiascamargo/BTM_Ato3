@@ -31,7 +31,6 @@ public class A1MenuTitleAnimator : MonoBehaviour
             return;
         float elapsed = Time.unscaledTime - startTime;
         float reveal = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / revealDuration));
-        // All three lines move together, with complete words visible throughout.
         float breathe = Mathf.Sin(elapsed * 1.15f) * breathingAmount * reveal;
         float floatOffset = Mathf.Sin(elapsed * 0.8f) * floatAmount * reveal;
         rect.localScale = baseScale * (1f + breathe);

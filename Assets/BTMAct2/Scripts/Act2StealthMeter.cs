@@ -2,7 +2,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Mostra o risco de ser notado durante a busca de Elisa no museu.</summary>
 public sealed class Act2StealthMeter : MonoBehaviour
 {
     public static Act2StealthMeter Instance { get; private set; }
@@ -19,7 +18,6 @@ public sealed class Act2StealthMeter : MonoBehaviour
     private float strongestCameraExposure;
     public bool IsActive => isActive;
     public float Suspicion => suspicion;
-    // Depois de ser notado, virar uma esquina não apaga a suspeita imediatamente.
     public bool HasActiveAlert => Time.time < alertUntil;
     public bool BlocksInvestigation => isActive && (HasActiveAlert || suspicion > 0.35f);
 
@@ -31,7 +29,6 @@ public sealed class Act2StealthMeter : MonoBehaviour
             return;
         }
         Instance = this;
-        // O medidor visual agora pertence ao HUD oficial.
     }
 
     private void OnDestroy()
@@ -76,7 +73,6 @@ public sealed class Act2StealthMeter : MonoBehaviour
 
     public void ReportCameraExposure(float amount)
     {
-        // Em áreas sobrepostas, vale a câmera com a visão mais forte.
         if (cameraExposureFrame != Time.frameCount)
         {
             cameraExposureFrame = Time.frameCount;
@@ -84,7 +80,6 @@ public sealed class Act2StealthMeter : MonoBehaviour
         }
         if (amount <= strongestCameraExposure) return;
 
-        // O espelho pode ser vigiado mesmo fora das etapas de investigação.
         float extraExposure = amount - strongestCameraExposure;
         strongestCameraExposure = amount;
         AccumulateExposure(extraExposure, null, "security_camera");
@@ -103,8 +98,6 @@ public sealed class Act2StealthMeter : MonoBehaviour
             Act2MissionFlow.Instance?.RegisterDetection(observer, incident);
         }
 
-        // Os guardas são observadores, não violentos. A consequência nesta fase
-        // é um alerta e uma pausa para o jogador procurar cobertura.
         if (status != null) status.text = "VOCÊ FOI FLAGRADO — PROCURE COBERTURA";
     }
 

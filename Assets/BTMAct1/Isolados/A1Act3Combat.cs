@@ -9,7 +9,6 @@ public sealed class A1Act3Combat : MonoBehaviour
     [SerializeField]
     float guardBlendSpeed = 10f;
     public static A1Act3Combat Instance { get; private set; }
-    /// <summary>O terceiro golpe usa a animação de duas mãos já disponível no projeto.</summary>
     public bool LastWasFinisher => comboIndex == 2 && Time.time - lastSwing < 0.6f;
     public int ComboIndex => comboIndex;
     public bool HasGuardPose => isActiveAndEnabled && guardWeight > 0.001f;
@@ -37,7 +36,6 @@ public sealed class A1Act3Combat : MonoBehaviour
             Instance = null;
     }
 
-    // Chamado somente após o A1PlayerController aceitar o ataque (cooldown, defesa e menus).
     public void PlayAcceptedAttack(CombatAnimationDriver driver)
     {
         comboIndex = comboIndex >= 0 && Time.time - lastSwing <= comboWindow ? (comboIndex + 1) % 3 : 0;
@@ -54,7 +52,6 @@ public sealed class A1Act3Combat : MonoBehaviour
         guardWeight = Mathf.MoveTowards(guardWeight, guarding ? 1f : 0f, guardBlendSpeed * Time.deltaTime);
     }
 
-    /// <summary>Pose de defesa: mãos fechadas na frente do rosto, cotovelos para baixo.</summary>
     void OnAnimatorIK(int layerIndex)
     {
         if (animator == null || !animator.isHuman || layerIndex != 0 || (pickup != null && pickup.HasCarryPose))
@@ -77,8 +74,6 @@ public sealed class A1Act3Combat : MonoBehaviour
         Transform foot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
         if (head == null || chest == null || foot == null)
             return;
-        // Medidas pela altura do corpo (a versão anterior usava a distância cabeça–peito,
-        // pequena demais, e as mãos entravam no rosto).
         float h = Mathf.Max(0.5f, head.position.y - foot.position.y);
         Vector3 forward = transform.forward;
         Vector3 right = transform.right;
@@ -97,7 +92,6 @@ public sealed class A1Act3Combat : MonoBehaviour
 
     void Place(AvatarIKGoal hand, AvatarIKHint elbow, Vector3 handPosition, Vector3 elbowPosition)
     {
-        // Só posição: girar o pulso por IK deixava a mão torcida.
         animator.SetIKPositionWeight(hand, guardWeight * 0.85f);
         animator.SetIKRotationWeight(hand, 0f);
         animator.SetIKPosition(hand, handPosition);

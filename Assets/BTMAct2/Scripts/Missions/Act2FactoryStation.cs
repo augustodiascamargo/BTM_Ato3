@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Consulta do diário e saída da missão, usando o alcance de interação existente.</summary>
 [RequireComponent(typeof(Interactable))]
 public sealed class Act2FactoryStation : MonoBehaviour
 {

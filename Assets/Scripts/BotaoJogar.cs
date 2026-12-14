@@ -5,7 +5,6 @@ using TMPro;
 public class BotaoJogar : MonoBehaviour
 {
     public const string SaveKey = "BM.HasSave";
-    // Primeira cena do jogo. Hoje é o Ato 2 (Primeira Parte); quando o Ato 1 entrar, troque aqui.
     public const string FirstScene = "Primeira Parte";
     private TMP_Text resolutionLabel;
     private int resolutionIndex;

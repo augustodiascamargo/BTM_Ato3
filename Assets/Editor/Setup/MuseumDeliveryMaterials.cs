@@ -4,8 +4,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// Convert the delivered PBR channels to URP's metallic (R) / smoothness (A).
-// Artistic textures and UVs remain the supplied originals.
 public static class MuseumDeliveryMaterials
 {
     public static void ApplyFinish(Material material, MuseumDeliveryAssembly.MaterialSpec spec, string outputFolder = MuseumDeliveryAssembly.Folder)
@@ -20,8 +18,6 @@ public static class MuseumDeliveryMaterials
             material.SetFloat("_Smoothness", .4f);
         }
 
-        // Wood051 was not delivered. Reuse the museum's own wood set, rather
-        // than leaving white frames or inventing an unrelated decorative style.
         if (spec != null && spec.maps.Any(m => m.file == "Wood051_2K_Color.jpg" && string.IsNullOrEmpty(m.path)))
         {
             string folder = MuseumDeliveryAssembly.Folder + "/Textures";

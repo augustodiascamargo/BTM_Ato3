@@ -11,7 +11,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-/// <summary>Checks the factory map and mission without playing or saving the user's scene.</summary>
 public static class Act2FactoryValidation
 {
     private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -74,7 +73,6 @@ public static class Act2FactoryValidation
             check(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == Act2ElisaIntroduction.ScenePath),
                 "Segunda Parte está habilitada no Build Settings para reiniciar.");
 
-            // A temporary additive scene is never saved. The current scene remains loaded and untouched.
             temporaryScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(temporaryScene);
             var root = new GameObject("VALIDACAO_TEMPORARIA_FABRICA");
@@ -83,7 +81,6 @@ public static class Act2FactoryValidation
             check(build != null, "Gerador da fábrica disponível.");
             if (build != null) build.Invoke(mission, null);
             var surface = root.GetComponent<NavMeshSurface>();
-            // Keep generated NavMesh queries away from any data in the user's loaded scene.
             root.transform.position = ValidationOffset;
             if (surface != null) surface.BuildNavMesh();
             check(surface != null && surface.navMeshData != null, "NavMesh do cenário foi gerado.");
@@ -136,7 +133,7 @@ public static class Act2FactoryValidation
                 if (materials != null)
                 {
                     foreach (var material in materials) if (material != null) UnityEngine.Object.DestroyImmediate(material);
-                    materials.Clear(); // Runtime OnDestroy uses Destroy; avoid invoking it on editor materials.
+                    materials.Clear();
                 }
             }
             if (previousScene.IsValid() && previousScene.isLoaded) SceneManager.SetActiveScene(previousScene);

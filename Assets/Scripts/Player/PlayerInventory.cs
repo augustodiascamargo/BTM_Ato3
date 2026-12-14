@@ -96,8 +96,6 @@ public class PlayerInventory : MonoBehaviour
 
     private void SetOpen(bool open)
     {
-        // Pause ownership must survive destruction of the generated UI, and
-        // duplicate components must never release another inventory's pause.
         if (instance != this || open == isOpen)
             return;
         if (open && (panel == null || !isActiveAndEnabled || A1PlayerController.IsGameplayBlocked))

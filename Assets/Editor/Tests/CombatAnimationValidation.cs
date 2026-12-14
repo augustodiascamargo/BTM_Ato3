@@ -65,7 +65,6 @@ public sealed class CombatAnimationProbe : MonoBehaviour
 
     private void OnLog(string message, string stack, LogType type)
     {
-        // Unity's editor search index in a reused validation project is unrelated to gameplay.
         if (stack != null && stack.Contains("UnityEditor.Search.SearchDatabase"))
         {
             File.AppendAllText(CombatAnimationValidation.Report, "NOTE: Editor search-index error: " + message + "\n");

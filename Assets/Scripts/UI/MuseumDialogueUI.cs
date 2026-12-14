@@ -4,11 +4,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// Conversas e narração do Ato 1. Toda fala aparece dentro do balão oficial (OfficialInterface):
-/// com nome, a moldura com a aba (DialogoComNome); narração ou pensamento, a moldura sem aba (DialogoNarracao),
-/// em itálico. Antes só as falas "ao vivo" com nome tinham moldura; o resto virava legenda solta na tela.
-/// </summary>
 public class MuseumDialogueUI : MonoBehaviour
 {
     public enum SceneArt { None, FirstMirror, FactoryMirror, MuseumSwap, FactorySwap, Bathroom }
@@ -163,7 +158,6 @@ public class MuseumDialogueUI : MonoBehaviour
         string line = lines[lineIndex];
         int separator = line.IndexOf(" — ", StringComparison.Ordinal);
         bool hasSpeaker = separator > 0;
-        // Nome em maiúsculas na aba, como nos Atos 2 e 3.
         speakerText.text = (hasSpeaker ? line.Substring(0, separator) : conversationTitle ?? "").ToUpperInvariant();
         speakerText.gameObject.SetActive(hasSpeaker);
         lineText.text = hasSpeaker ? line.Substring(separator + 3) : line;
@@ -185,7 +179,6 @@ public class MuseumDialogueUI : MonoBehaviour
         RectTransform parent = framed ? conversationFrame.rectTransform : subtitleStack;
         if (framed)
         {
-            // Narração usa a moldura sem aba e o texto ocupa um pouco mais de altura.
             Sprite frame = hasSpeaker || narrationFrame == null ? namedFrame : narrationFrame;
             if (conversationFrame.sprite != frame)
                 conversationFrame.sprite = frame;
@@ -206,7 +199,6 @@ public class MuseumDialogueUI : MonoBehaviour
         speakerText.transform.SetParent(parent, false);
         lineText.transform.SetParent(parent, false);
         speakerText.enableAutoSizing = lineText.enableAutoSizing = framed;
-        // Texto centralizado na moldura, como nas conversas dos Atos 2 e 3 (Act3DialogBox).
         lineText.alignment = TextAlignmentOptions.Center;
         speakerText.alignment = TextAlignmentOptions.Center;
         if (framed)
@@ -305,7 +297,6 @@ public class MuseumDialogueUI : MonoBehaviour
         speakerText.fontSizeMax = 29f;
         lineText.fontSizeMin = 21f;
         lineText.fontSizeMax = 34f;
-        // Mesmas fontes e cores das conversas dos Atos 2 e 3: nome em IM Fell na aba, fala em Source Serif.
         speakerText.font = Act3Fonts.Title;
         speakerText.fontStyle = FontStyles.Normal;
         speakerText.characterSpacing = 4f;
@@ -316,7 +307,6 @@ public class MuseumDialogueUI : MonoBehaviour
         Place(hintText.rectTransform, new Vector2(.23f, .022f), new Vector2(.77f, .069f));
         if (namedFrame != null)
         {
-            // A dica fica no canto de baixo da moldura, no mesmo lugar dos Atos 2 e 3.
             hintText.transform.SetParent(conversationFrame.transform, false);
             hintText.rectTransform.anchorMin = new Vector2(.5f, .02f);
             hintText.rectTransform.anchorMax = new Vector2(.92f, .15f);

@@ -4,13 +4,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Tela de carregamento entre atos e partes grandes (jogo completo).
-/// Escurece, mostra o título do próximo trecho, uma barra de progresso e um aviso animado, carrega a cena
-/// em segundo plano (LoadSceneAsync) e só então troca, para o jogo não parecer travado.
-/// Uso: BTMLoadingScreen.Load("Primeira Parte", "Ato 2", "O dia seguinte").
-/// A cena pode ser o nome ou o caminho (Assets/.../Cena.unity).
-/// </summary>
 public sealed class BTMLoadingScreen : MonoBehaviour
 {
     public static bool IsLoading => instance != null;
@@ -18,7 +11,7 @@ public sealed class BTMLoadingScreen : MonoBehaviour
     static BTMLoadingScreen instance;
 
     const float FadeSeconds = 0.45f;
-    const float MinimumSeconds = 1.2f; // tempo mínimo na tela, para o título dar para ler
+    const float MinimumSeconds = 1.2f;
 
     static readonly Color Parchment = new Color(0.93f, 0.9f, 0.82f);
     static readonly Color Bronze = new Color(0.72f, 0.55f, 0.36f);
@@ -28,7 +21,6 @@ public sealed class BTMLoadingScreen : MonoBehaviour
     RectTransform barFill;
     TMP_Text title, subtitle, status;
 
-    /// <summary>Carrega a cena com a tela de carregamento. Ignora pedidos enquanto outro carregamento está em curso.</summary>
     public static void Load(string sceneNameOrPath, string titleText, string subtitleText = "")
     {
         if (instance != null || string.IsNullOrEmpty(sceneNameOrPath))
@@ -54,7 +46,6 @@ public sealed class BTMLoadingScreen : MonoBehaviour
 
     IEnumerator Run()
     {
-        // 1) Escurece por cima de tudo (tempo real: funciona mesmo com o jogo pausado).
         for (float t = 0f; t < FadeSeconds; t += Time.unscaledDeltaTime)
         {
             group.alpha = t / FadeSeconds;
@@ -64,7 +55,6 @@ public sealed class BTMLoadingScreen : MonoBehaviour
         group.alpha = 1f;
         Time.timeScale = 1f;
 
-        // 2) Carrega em segundo plano; a cena só entra quando estiver pronta.
         ThreadPriority previousPriority = Application.backgroundLoadingPriority;
         Application.backgroundLoadingPriority = ThreadPriority.High;
         float started = Time.unscaledTime;
@@ -79,14 +69,13 @@ public sealed class BTMLoadingScreen : MonoBehaviour
         float shown = 0f;
         while (load.progress < 0.9f || Time.unscaledTime - started < MinimumSeconds)
         {
-            // O Unity para em 0,9 até a cena ser ativada: a barra vai até 90% e completa na ativação.
             shown = Mathf.MoveTowards(shown, Mathf.Clamp01(load.progress / 0.9f) * 0.9f, Time.unscaledDeltaTime * 1.5f);
             Animate(shown);
             yield return null;
         }
         status.text = "Preparando a cena…";
         Animate(0.95f);
-        yield return null; // deixa o texto novo aparecer antes da ativação (que pode levar alguns quadros)
+        yield return null;
         load.allowSceneActivation = true;
         while (!load.isDone)
         {
@@ -95,12 +84,10 @@ public sealed class BTMLoadingScreen : MonoBehaviour
         }
         Application.backgroundLoadingPriority = previousPriority;
 
-        // 3) Espera a cena nova montar os objetos (vários atos criam coisas no Start) e clareia.
         Animate(1f);
         for (int i = 0; i < 3; i++)
             yield return null;
 #if UNITY_EDITOR
-        // No Editor, os shaders da cena nova compilam na primeira vez e tudo aparece em ciano: espera.
         for (float wait = 0f; wait < 20f && UnityEditor.ShaderUtil.anythingCompiling; wait += Time.unscaledDeltaTime)
         {
             Animate(1f);
@@ -135,7 +122,7 @@ public sealed class BTMLoadingScreen : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
-        gameObject.AddComponent<GraphicRaycaster>(); // bloqueia cliques durante o carregamento
+        gameObject.AddComponent<GraphicRaycaster>();
         group = gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
 

@@ -149,11 +149,8 @@ public class A1PlayerPickup : MonoBehaviour
     {
         if (holdPosition == null || playerHead == null || playerRoot == null)
             return;
-        // Elisa's anchor is updated before IK, so the object and hands use the
-        // same pose in this frame (including while crouching).
         if (UsesElisaCarryPose)
             return;
-        // Usa a cabeça real do modelo como referência, inclusive durante o agachamento.
         holdPosition.position = playerHead.position + playerRoot.up * (0.25f + carryClearance) + playerRoot.forward * carryForwardOffset;
     }
 
@@ -229,20 +226,16 @@ public class A1PlayerPickup : MonoBehaviour
         }
     }
 
-    // A camada base do Animator precisa estar com IK Pass habilitado.
     private void OnAnimatorIK(int layerIndex)
     {
         if (playerAnimator == null || !playerAnimator.isHuman || layerIndex != 0)
             return;
-        // A guarda e a pose de carregar compartilham as mãos: somente uma escreve o IK.
         var combat = GetComponent<A1Act3Combat>();
         if (!HasCarryPose && combat != null && combat.HasGuardPose)
             return;
         float weight = Mathf.Clamp01(armPoseWeight);
         playerAnimator.SetIKPositionWeight(AvatarIKGoal.LeftHand, weight);
         playerAnimator.SetIKPositionWeight(AvatarIKGoal.RightHand, weight);
-        // Keep the animated wrist orientation. Enabling rotation IK without
-        // supplying a rotation was twisting the wrists toward a stale target.
         playerAnimator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0f);
         playerAnimator.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f);
         playerAnimator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, weight);
@@ -268,8 +261,6 @@ public class A1PlayerPickup : MonoBehaviour
             lastRightTarget = playerRoot.InverseTransformPoint(right);
             hasHandTargets = true;
         }
-        // Retain targets during the release blend instead of applying nonzero
-        // weights to unspecified hand positions after dropping or throwing.
         if (!hasHandTargets)
             return;
         playerAnimator.SetIKPosition(AvatarIKGoal.LeftHand, playerRoot.TransformPoint(lastLeftTarget));
@@ -280,7 +271,6 @@ public class A1PlayerPickup : MonoBehaviour
             SetCarryElbow(AvatarIKHint.RightElbow, rightUpperArm, 1, rightArmReach);
             return;
         }
-        // Cada mão segura uma lateral da caixa, acima da cabeça do personagem.
         if (leftUpperArm != null)
             playerAnimator.SetIKHintPosition(AvatarIKHint.LeftElbow, leftUpperArm.position - playerRoot.right * 0.34f + playerRoot.up * 0.22f + playerRoot.forward * 0.18f);
         if (rightUpperArm != null)
@@ -310,8 +300,6 @@ public class A1PlayerPickup : MonoBehaviour
 
     private void CacheGripPoints()
     {
-        // Measure in the item's local space; preserve both its scale and any
-        // offset geometry. The hands go on its sides, not inside a scaled cube.
         var bounds = new Bounds();
         bool found = false;
         foreach (var renderer in heldBody.GetComponentsInChildren<Renderer>())
@@ -371,7 +359,6 @@ public class A1PlayerPickup : MonoBehaviour
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
         body.position = GetDropPosition(flatDirection) + Vector3.up * 0.9f;
-        // Sincroniza o novo ponto de saída antes de reativar colisões com o jogador.
         Physics.SyncTransforms();
         RestoreCollisions();
         body.AddForce(direction * throwForce, ForceMode.Impulse);
@@ -538,7 +525,6 @@ public class A1PlayerPickup : MonoBehaviour
         if (hudRoot == null)
             return;
         bool hasTarget = heldBody == null && targetBody != null;
-        // Jogo completo: em vez do aviso no centro da tela, o selo do Ato 3 em cima do objeto.
         if (hasTarget)
         {
             Vector3 top = targetBody.position;

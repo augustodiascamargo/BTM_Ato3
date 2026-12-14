@@ -1,13 +1,11 @@
 using UnityEngine;
 
-/// <summary>Marca o inimigo que carrega a chave e a deixa no chão ao ser derrotado.</summary>
 public class EnemyKeyCarrier : MonoBehaviour
 {
     private bool dropped;
 
     private void Start()
     {
-        // Distingue o portador da chave pela cor do uniforme, sem acessórios flutuantes.
         Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
         Color uniformTint = new Color(0.8f, 0.48f, 0.2f, 1f);
         foreach (Renderer modelRenderer in renderers)

@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>Trilha de Fade: ligue ao CutsceneUI. Os clips escurecem/clareiam a tela no meio da cutscene.</summary>
 [Serializable]
 [TrackColor(0.2f, 0.2f, 0.2f)]
 [TrackClipType(typeof(FadeClip))]

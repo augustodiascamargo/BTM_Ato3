@@ -62,7 +62,6 @@ public static class MirrorMenuFadeValidation
         deadline = EditorApplication.timeSinceStartup + 20;
         Directory.CreateDirectory(Output);
         File.WriteAllText(Output + "/report.txt", "Menu fade: rendered-frame review\n");
-        // End-of-frame capture needs an active Game view in the Editor.
         EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")).Focus();
         EditorApplication.EnterPlaymode();
     }
@@ -138,7 +137,6 @@ public sealed class MirrorMenuFadeProbe : MonoBehaviour
             bool savePreserved = ValidateContinueSave(menu.GetComponentInChildren<A1BotaoJogar>());
             bool blocksSubmit = !newGame.IsInteractable();
 
-            // The new canvas needs a rendered frame before its graphics have raycast depth.
             yield return new WaitForEndOfFrame();
             EventSystem events = EventSystem.current;
             var pointer = new PointerEventData(events)

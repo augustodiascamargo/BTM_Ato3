@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Luminárias e som ambiente da fábrica têxtil. Não altera a planta nem cria colisões.
-/// Instalar no controlador da missão e chamar Build(transform) após construir a fábrica.
-/// </summary>
 public sealed class Act2FactoryAtmosphere : MonoBehaviour
 {
     private readonly List<Material> materials = new List<Material>();
@@ -25,8 +21,6 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
         var lamp = MakeMaterial(new Color(0.9f, 0.7f, 0.37f), 0f, new Color(0.9f, 0.55f, 0.18f));
         var glass = MakeMaterial(new Color(0.34f, 0.42f, 0.45f), 0.1f, new Color(0.12f, 0.17f, 0.20f));
 
-        // O mapa atual do time já traz máquinas, teares, tubos e janelas: aqui só entram as luminárias
-        // (a luz em si vem do prefab do mapa) e o som das máquinas.
         if (lamps)
             foreach (var p in Act2FactoryLamps.Points)
                 Lamp(p + Vector3.up * 0.25f, iron, lamp, false);
@@ -89,7 +83,6 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
         go.transform.SetParent(parent != null ? parent : decor, false);
         go.transform.localPosition = position; go.transform.localScale = scale;
         var collider = go.GetComponent<Collider>();
-        // Desativar imediatamente também evita interferência no bake feito no mesmo frame.
         collider.enabled = false; Release(collider);
         go.GetComponent<Renderer>().sharedMaterial = material;
         return go.transform;
@@ -103,7 +96,6 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
         for (int i = 0; i < samples.Length; i++)
         {
             float t = (float)i / rate;
-            // Frequências inteiras no período geram um loop contínuo, sem estalo na emenda.
             samples[i] = 0.22f * Mathf.Sin(2 * Mathf.PI * 55 * t) +
                 0.08f * Mathf.Sin(2 * Mathf.PI * 110 * t) +
                 0.035f * Mathf.Sin(2 * Mathf.PI * 165 * t) * (0.7f + 0.3f * Mathf.Cos(2 * Mathf.PI * 2 * t));
@@ -139,7 +131,6 @@ public sealed class Act2FactoryAtmosphere : MonoBehaviour
     }
 }
 
-/// <summary>Pontos de luz da fábrica têxtil (mesmos do construtor do mapa; piso em y = 0).</summary>
 public static class Act2FactoryLamps
 {
     public static readonly Vector3[] Points =

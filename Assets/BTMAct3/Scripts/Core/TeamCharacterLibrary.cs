@@ -1,10 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Lista dos personagens do time (prefabs gerados por "5. Importar personagens") acessível em tempo de jogo,
-/// para os outros atos usarem os mesmos modelos do Ato 3. Fica em Resources/TeamCharacterLibrary.
-/// </summary>
 [CreateAssetMenu(menuName = "Beyond The Mirror/Biblioteca de personagens")]
 public sealed class TeamCharacterLibrary : ScriptableObject
 {

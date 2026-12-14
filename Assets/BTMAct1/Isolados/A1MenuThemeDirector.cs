@@ -58,7 +58,6 @@ public static class A1MenuThemeDirector
         menuFont = A1ProjectFonts.Title;
         RectTransform viewport = CreateRect(ArtworkName, canvas, Vector2.zero, Vector2.zero);
         Stretch(viewport);
-        // Fundo noturno da cidade cobrindo a tela inteira (antes era um papel bege com molduras).
         Image matte = viewport.gameObject.AddComponent<Image>();
         matte.color = new Color(0.035f, 0.035f, 0.045f);
         matte.raycastTarget = false;
@@ -69,7 +68,6 @@ public static class A1MenuThemeDirector
         artwork.pivot = new Vector2(0.5f, 1f);
         artwork.gameObject.AddComponent<MirrorMenuLayout>().Refresh();
         BuildBackdrop(artwork);
-        // O vidro do espelho ornamentado (HUD/Indicador_Espelho) fica no centro da composição.
         RectTransform glass = CreateRect("InterfaceEspelho", artwork, Vector2.zero, new Vector2(400f, 700f));
         A1BotaoJogar actions = new GameObject("AcoesMenu").AddComponent<A1BotaoJogar>();
         actions.transform.SetParent(glass, false);
@@ -91,7 +89,6 @@ public static class A1MenuThemeDirector
             ApplySavedDisplaySettings();
     }
 
-    // Medidas do vidro em HUD/Indicador_Espelho (1366 × 1488): centro (698, 760), raios 338 × 444 px.
     private static readonly Vector2 MirrorSize = new Vector2(1248f, 1359f);
     private static readonly Vector2 GlassOffsetInMirror = new Vector2(0.011f, -0.011f);
     private static readonly Vector2 GlassRadius = new Vector2(309f, 405f);
@@ -109,7 +106,6 @@ public static class A1MenuThemeDirector
         AspectRatioFitter fitter = photo.gameObject.AddComponent<AspectRatioFitter>();
         fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
         fitter.aspectRatio = (float)city.width / city.height;
-        // Escurece as bordas para o espelho ser o centro da tela.
         Image vignette = CreateImage("Vinheta", viewport, new Color(0f, 0f, 0f, 0.78f), Vector2.zero, Vector2.zero);
         vignette.sprite = SoftEllipse(true);
         Stretch(vignette.rectTransform);
@@ -124,12 +120,10 @@ public static class A1MenuThemeDirector
         shadow.sprite = mirrorSprite;
         Image mirror = CreateImage("Espelho", parent, Color.white, offset, MirrorSize);
         mirror.sprite = mirrorSprite;
-        // Vidro escurecido: o texto marfim fica legível e o espelho parece refletir a noite.
         Image shade = CreateImage("VidroEscuro", parent, new Color(0.02f, 0.03f, 0.04f, 0.72f), Vector2.zero, GlassRadius * 2f - new Vector2(6f, 6f));
         shade.sprite = SoftEllipse(false);
     }
 
-    /// <summary>Elipse suave gerada em código: cheia no centro (vidro) ou vazia no centro (vinheta).</summary>
     private static Sprite SoftEllipse(bool inverted)
     {
         if (!inverted && glassShadeSprite != null) return glassShadeSprite;
@@ -160,7 +154,6 @@ public static class A1MenuThemeDirector
     private static void BuildMainPanel(Transform root, A1BotaoJogar actions)
     {
         RectTransform panel = CreateRect("MenuPrincipal", root, Vector2.zero, new Vector2(400f, 700f));
-        // Three intentional title lines, each an independent non-wrapping text field.
         TMP_Text beyond = CreateText("TituloBeyond", panel, "Beyond", new Vector2(0, 235), new Vector2(360, 100), 88);
         TMP_Text the = CreateText("TituloThe", panel, "the", new Vector2(0, 145), new Vector2(230, 68), 57);
         TMP_Text mirror = CreateText("TituloMirror", panel, "Mirror", new Vector2(0, 55), new Vector2(410, 100), 88);
@@ -219,11 +212,9 @@ public static class A1MenuThemeDirector
             value => value.ToString("0.0") + "x");
         BuildToggle(panel, PlayerPrefs.GetInt("BM.Fullscreen", Screen.fullScreen ? 1 : 0) == 1);
         CreateText("ResolucaoRotulo", panel, "Resolução", new Vector2(0, -135), new Vector2(320, 40), 28);
-        // Lista com as resoluções que o monitor aceita (Screen.resolutions): clica e escolhe, em vez de ir trocando uma a uma.
         RectTransform list = BuildResolutionList(panel.parent, actions);
         Button resolution = CreateButton(panel, "Resolucao", Screen.width + " × " + Screen.height + "  ▾", -179f, () => OpenResolutionList(list, actions), 300, 28);
         actions.SetResolutionLabel(resolution.GetComponentInChildren<TMP_Text>());
-        // Qualidade gráfica (BTMGraphicsQuality): Baixa para computadores mais fracos.
         TMP_Text qualityLabel = null;
         Button quality = CreateButton(panel, "QualidadeGrafica", "Gráficos: " + BTMGraphicsQuality.LevelName, -232f, () =>
         {
@@ -235,10 +226,6 @@ public static class A1MenuThemeDirector
         panel.gameObject.SetActive(false);
     }
 
-    /// <summary>
-    /// Painel com a lista rolável das resoluções do monitor (da maior para a menor). Escolher uma aplica na hora,
-    /// grava em BM.Width/BM.Height e volta para as configurações.
-    /// </summary>
     private static RectTransform BuildResolutionList(Transform root, A1BotaoJogar actions)
     {
         RectTransform panel = CreateRect("ListaResolucoes", root, Vector2.zero, new Vector2(400, 700));
@@ -289,7 +276,6 @@ public static class A1MenuThemeDirector
     {
         if (list == null) return;
         actions.MostrarPainel("ListaResolucoes");
-        // Leva a lista até a resolução atual.
         ScrollRect scroll = list.GetComponentInChildren<ScrollRect>();
         if (scroll == null) return;
         var resolutions = A1BotaoJogar.AvailableResolutions();
@@ -304,7 +290,6 @@ public static class A1MenuThemeDirector
         RectTransform panel = CreateRect("Creditos", root, Vector2.zero, new Vector2(400, 700));
         CreateText("TituloCreditos", panel, "Créditos", new Vector2(0, 242), new Vector2(340, 66), 46);
         CreateRule(panel, 190f);
-        // Equipe do Beyond the Mirror. Cada nome numa linha (o validador do menu exige linha única dentro do vidro).
         TMP_Text devs = CreateText("DesenvolvedoresRotulo", panel, "Desenvolvedores", new Vector2(0, 178), new Vector2(300, 34), 26);
         devs.color = Gold;
         string[] developers = { "Augusto Dias", "Enrique Ferreira", "Igor Justino" };
@@ -326,7 +311,6 @@ public static class A1MenuThemeDirector
         Image plate = rect.gameObject.AddComponent<Image>();
         TMP_Text text = CreateText("Rotulo", rect, label, Vector2.zero, new Vector2(width - 40, 44), fontSize);
         Button button = rect.gameObject.AddComponent<Button>();
-        // Placa de madeira com moldura de cobre (BTMButtonSkin), a mesma da pausa e das telas de derrota.
         BTMButtonSkin.Apply(button, plate, text, 50f);
         button.onClick.AddListener(GameAudio.PlayMenuClick);
         button.onClick.AddListener(action);
@@ -379,7 +363,6 @@ public static class A1MenuThemeDirector
         toggle.onValueChanged.AddListener(value =>
         {
             GameAudio.PlayMenuClick();
-            // Janela sem borda em tela cheia ou janela comum, mantendo a resolução escolhida.
             Screen.fullScreenMode = value ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             PlayerPrefs.SetInt("BM.Fullscreen", value ? 1 : 0);
             PlayerPrefs.Save();
@@ -439,7 +422,6 @@ public static class A1MenuThemeDirector
     {
         bool fullscreen = PlayerPrefs.GetInt("BM.Fullscreen", Screen.fullScreen ? 1 : 0) == 1;
         int width = PlayerPrefs.GetInt("BM.Width", Screen.width), height = PlayerPrefs.GetInt("BM.Height", Screen.height);
-        // Resolução gravada que o monitor atual não aceita (trocou de monitor): fica na atual.
         if (!A1BotaoJogar.AvailableResolutions().Exists(r => r.width == width && r.height == height))
         {
             width = Screen.width;

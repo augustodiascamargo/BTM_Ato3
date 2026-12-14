@@ -55,9 +55,6 @@ public class EnemyVision : MonoBehaviour
 
         Vector3 eyePosition = EyePosition();
 
-        // Peito e cabeça de verdade (ossos do modelo). A cápsula da Elisa é bem mais alta que o modelo
-        // (1,8 m contra ~1,2 m), e mirar nela fazia o guarda "ver" por cima dos caixotes.
-        // Os ossos também abaixam quando ela se agacha.
         Vector3 chest, head;
         if (playerHead != null && playerChest != null)
         {
@@ -78,11 +75,9 @@ public class EnemyVision : MonoBehaviour
 
         Vector3 directionToPlayer = chest - eyePosition;
 
-        // Player longe demais.
         if (directionToPlayer.magnitude > viewDistance)
             return false;
 
-        // Verifica se está dentro do ângulo horizontal.
         Vector3 horizontalDirection = Vector3.ProjectOnPlane(
             directionToPlayer,
             Vector3.up
@@ -99,14 +94,9 @@ public class EnemyVision : MonoBehaviour
         if (angleToPlayer > viewAngle * 0.5f)
             return false;
 
-        // Basta enxergar o peito ou a cabeça. Atrás de um caixote alto (ou agachado atrás de um baixo) some dos dois.
         return HasLineOfSight(eyePosition, chest) || HasLineOfSight(eyePosition, head);
     }
 
-    /// <summary>
-    /// Olho do guarda: osso da cabeça quando o modelo é humanoide (acompanha o ajuste de tamanho e a animação);
-    /// sem esqueleto, usa a altura fixa eyeHeight.
-    /// </summary>
     private Vector3 EyePosition()
     {
         if (!ownHeadSearched)
@@ -117,7 +107,7 @@ public class EnemyVision : MonoBehaviour
                 ownHead = own.GetBoneTransform(HumanBodyBones.Head);
         }
         if (ownHead != null && ownHead.gameObject.activeInHierarchy)
-            return ownHead.position + Vector3.up * 0.06f; // olhos um pouco acima da base do crânio
+            return ownHead.position + Vector3.up * 0.06f;
         return transform.position + Vector3.up * eyeHeight;
     }
 
@@ -141,12 +131,6 @@ public class EnemyVision : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Nada entre o olho e o ponto, testando nos DOIS sentidos.
-    /// Lonas e panos costumam ser malhas de um lado só e o raio da física ignora a face de trás;
-    /// testar de volta (do jogador até o olho) pega essas malhas pelo outro lado.
-    /// Colisores do próprio guarda, do jogador e de outros personagens não bloqueiam.
-    /// </summary>
     private bool HasLineOfSight(Vector3 from, Vector3 to)
     {
         Vector3 delta = to - from;
@@ -166,7 +150,7 @@ public class EnemyVision : MonoBehaviour
             if (hit == player || hit.IsChildOf(player) || hit == transform || hit.IsChildOf(transform))
                 continue;
             if (hit.GetComponentInParent<EnemyVision>() != null || hit.GetComponentInParent<EnemyHealth>() != null)
-                continue; // outro guarda na frente não esconde o jogador
+                continue;
             return true;
         }
         return false;
@@ -185,10 +169,8 @@ public class EnemyVision : MonoBehaviour
 
         Gizmos.color = CanSeePlayer ? Color.red : Color.yellow;
 
-        // A esfera mostra a distância máxima.
         Gizmos.DrawWireSphere(eyePosition, viewDistance);
 
-        // As linhas mostram os limites esquerdo e direito da visão.
         Gizmos.DrawLine(
             eyePosition,
             eyePosition + leftDirection * viewDistance

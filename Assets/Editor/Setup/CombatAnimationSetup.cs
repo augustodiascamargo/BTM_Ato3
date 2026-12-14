@@ -102,7 +102,6 @@ public static class CombatAnimationSetup
         var peaceful = idle.AddTransition(movement);
         Settings(peaceful);
         peaceful.AddCondition(AnimatorConditionMode.IfNot, 0, "InCombat");
-        // Existing jump/legacy attack transitions must never pull a corpse back up.
         foreach (var transition in machine.anyStateTransitions)
             if (!transition.conditions.Any(c => c.parameter == "IsDead"))
                 transition.AddCondition(AnimatorConditionMode.IfNot, 0, "IsDead");

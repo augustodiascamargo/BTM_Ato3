@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Os passos seguem a distância percorrida, já descontadas as colisões.
 [DisallowMultipleComponent]
 public sealed class PlayerFootstepAudio : MonoBehaviour
 {
@@ -31,8 +30,6 @@ public sealed class PlayerFootstepAudio : MonoBehaviour
             clips[i] = GameAudio.LoadClip(prefix + (i + 1).ToString("00"));
     }
 
-    /// <summary>Troca o piso dos passos ("ConcreteStep" no museu, "MetalStep" na fábrica). Usado pelos Atos 2 e 3,
-    /// cujas cenas não têm "Museu"/"Fabrica" no nome.</summary>
     public void UseSurface(string prefix)
     {
         Halt();
@@ -60,7 +57,6 @@ public sealed class PlayerFootstepAudio : MonoBehaviour
         if (distance < stride)
             return;
         distance %= stride;
-        // Avoid consecutive repeats, with only a small pitch variation.
         int index = (previous + 1 + Random.Range(0, clips.Length - 1)) % clips.Length;
         previous = index;
         if (clips[index] == null)

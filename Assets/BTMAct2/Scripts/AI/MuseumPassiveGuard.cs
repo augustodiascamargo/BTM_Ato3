@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>Ronda não violenta com pausas, observação breve e locomoção animada.</summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public sealed class MuseumPassiveGuard : MonoBehaviour
 {
@@ -121,7 +120,6 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
         if (agent == null || route == null || route.Length == 0) return;
         if (!agent.isOnNavMesh)
         {
-            // Fora da malha o guarda só girava no lugar: tenta encaixá-lo na malha mais próxima.
             if (Time.time >= routeRetry && agent.enabled)
             {
                 routeRetry = Time.time + 1f;
@@ -171,8 +169,6 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
             Act2StealthMeter.Instance != null && Act2StealthMeter.Instance.IsActive;
         if (!Act2BodySwapTransition.IsPlaying && watching && reactionCooldown <= 0 && reactionTimer <= 0)
         {
-            // Atitude suspeita: para e observa. Só de passagem: uma olhada rápida e segue a ronda
-            // (antes parava 2,2 s a cada 8 s encarando o jogador, o que travava a investigação).
             bool suspicious = MuseumGuard.IsActingSuspicious(player.gameObject, out _, out _, out _);
             reactionTimer = suspicious ? 2.2f : 0.9f;
             reactionCooldown = suspicious ? 8f : 14f;
@@ -188,7 +184,6 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
                 if (direction.sqrMagnitude > 0.01f)
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), 110f * Time.deltaTime);
             }
-            // Não guarda o jogador como "direção de descanso": depois da olhada, volta a vigiar o posto.
             AnimateSpeed();
             return;
         }
@@ -238,7 +233,6 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
             else stuckTime = 0;
             if (stuckTime > 4f)
             {
-                // Recalcula pelo NavMesh; nunca atravessa uma parede para chegar ao ponto.
                 agent.ResetPath(); travelling = false; waitTimer = 1f; stuckTime = 0;
             }
         }
@@ -261,7 +255,6 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
             travelling = true;
             return;
         }
-        // Nenhuma parada da rota é alcançável (mapa mudou): faz uma ronda curta pela sala em vez de ficar parado.
         for (int attempt = 0; attempt < 8; attempt++)
         {
             Vector2 offset = Random.insideUnitCircle.normalized * Random.Range(2.5f, 6f);

@@ -45,7 +45,6 @@ public static class A1MuseumStorySet
         }
         if (infiltration)
         {
-            // Put both interaction volumes on the aisle side of the glass so the case remains solid.
             Vector3 face = P(-15.9f, 1.575f, 9.3f);
             if (necklaceCase != null)
                 face = new Vector3(necklaceCase.bounds.max.x + .12f, face.y, necklaceCase.bounds.center.z);
@@ -74,7 +73,6 @@ public static class A1MuseumStorySet
         if (ending)
         {
             layout.OriginalNecklace?.gameObject.SetActive(false);
-            // Ponto de troca de ato: a entrada do museu (onde Ethan chega de manhã). Usar com E encerra o Ato 1.
             Vector3 exit = Arrival;
             exit.y = 1.0f;
             p.Point("Saida_Museu_Fim_Do_Ato", A1MuseumEnding.LeaveId, "SAIR DO MUSEU", exit, new Vector3(1.6f, 2f, 1.6f));
@@ -95,7 +93,6 @@ public static class A1MuseumStorySet
             var cushion = new Bounds(displayCase.TransformPoint(vertices[triangles[0]]), Vector3.zero);
             foreach (int vertex in triangles) cushion.Encapsulate(displayCase.TransformPoint(vertices[vertex]));
 
-            // Follow the front slope of the cushion, with the handle lower than the glass.
             Vector3 support = new Vector3(cushion.center.x, cushion.max.y, cushion.center.z);
             if (reformulated)
             {
@@ -119,7 +116,7 @@ public static class A1MuseumStorySet
         var guard = MuseumActor(p, name, GuardModel, route[0], GuardHeight, GuardRadius);
         guard.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
         var patrol = guard.AddComponent<MuseumGuardPatrol>();
-        patrol.SetWalkBlend(.5f); // Full walk in the shared locomotion blend tree.
+        patrol.SetWalkBlend(.5f);
         patrol.SetRoute(route);
         if (watchesPlayer) guard.AddComponent<A1MuseumWatcher>();
         return guard;

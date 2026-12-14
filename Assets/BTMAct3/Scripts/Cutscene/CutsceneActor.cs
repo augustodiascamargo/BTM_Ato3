@@ -1,16 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Personagem que atua em cutscene. Coloque no objeto raiz do personagem (o mesmo do Animator).
-/// - Olhar: vira cabeça e pescoço para um alvo (trilha "Olhar"), com limites para não quebrar o pescoço.
-/// - Falar: a boca mexe enquanto a legenda dele está na tela (campo "Quem fala" do clip de legenda).
-///   Usa a forma "Falar" (blend shape) criada no menu "5. Importar personagens".
-/// - Pegar objeto: estende o braço, pega e leva o objeto às duas mãos na altura de leitura (trilha
-///   "Pegar objeto"). Um CutsceneProp (ex.: diário) abre quando o ator começa a ler.
-/// - Andar: a trilha "Mover ator" move o personagem e liga a animação de andar pelo parâmetro "Speed".
-/// Olhar e braços são feitos direto nos ossos depois da animação: o IK do Animator não roda quando a
-/// Timeline controla o personagem.
-/// </summary>
 [DisallowMultipleComponent]
 public sealed class CutsceneActor : MonoBehaviour
 {
@@ -44,13 +33,11 @@ public sealed class CutsceneActor : MonoBehaviour
     float lookWeight, appliedWeight;
     Vector3 headForwardLocal, headUpLocal;
     bool headForwardReady;
-    // Mãos dos modelos sem ossos de dedo (rig automático): giro de descanso (pulso reto) e a palma no espaço da mão.
     readonly Quaternion[] handRest = new Quaternion[2];
     readonly Vector3[] palmLocal = new Vector3[2];
     bool handsReady, noFingers;
     bool hasSpeed;
 
-    // Fala
     SkinnedMeshRenderer mouthRenderer;
     int mouthIndex = -1;
     bool mouthSearched;
@@ -58,13 +45,10 @@ public sealed class CutsceneActor : MonoBehaviour
     float talkSeed;
     MouthOpening opening;
 
-    // Lugar no cenário (trilha "Mover ator"). A trilha de Animation da Timeline prende a raiz do Animator
-    // no ponto inicial a cada quadro; por isso o lugar é reaplicado aqui, depois da animação.
     Vector3 placePosition;
     Quaternion placeRotation;
     bool hasPlace;
 
-    // Pegar objeto
     Transform grabObject;
     float grabPhase = -1f;
     bool attached;
@@ -91,8 +75,6 @@ public sealed class CutsceneActor : MonoBehaviour
         CaptureHands(a);
     }
 
-    // ------------------------------------------------------------------ API das trilhas
-    /// <summary>Alvo para olhar (null = parar de olhar) e o quanto olhar (0 a 1).</summary>
     public void SetLook(Transform target, float weight)
     {
         if (target != null)
@@ -100,7 +82,6 @@ public sealed class CutsceneActor : MonoBehaviour
         lookWeight = target != null ? Mathf.Clamp01(weight) : 0f;
     }
 
-    /// <summary>Põe o ator neste lugar (e mantém, mesmo com trilhas de Animation tocando nele).</summary>
     public void Place(Vector3 position, Quaternion rotation)
     {
         placePosition = position;
@@ -109,7 +90,6 @@ public sealed class CutsceneActor : MonoBehaviour
         transform.SetPositionAndRotation(position, rotation);
     }
 
-    /// <summary>Parâmetro "Speed" do Animator (0 = parado; ~1 = andando).</summary>
     public void SetWalkSpeed(float speed)
     {
         walkSpeed = speed;
@@ -117,13 +97,8 @@ public sealed class CutsceneActor : MonoBehaviour
             Animator.SetFloat(SpeedHash, speed);
     }
 
-    /// <summary>O quanto o ator está falando agora (0 = calado, 1 = falando).</summary>
     public void SetTalking(float level) => talkLevel = Mathf.Clamp01(level);
 
-    /// <summary>
-    /// Pegar objeto: fase 0 a 1 do gesto (0–0,4 alcança, 0,4 pega, 0,4–0,7 traz para ler, 0,7–1 lendo).
-    /// Fase negativa = solta o gesto (o objeto continua na mão se já foi pego).
-    /// </summary>
     public void SetGrab(Transform target, float phase)
     {
         if (target != null && target != grabObject)
@@ -135,7 +110,6 @@ public sealed class CutsceneActor : MonoBehaviour
         }
         else if (attached && grabPhase < 0f && phase >= 0f)
         {
-            // O objeto já está na mão (soltou o gesto antes): só traz de novo para a frente, sem alcançar.
             regrab = true;
             grabFrom = grabObject.position;
             grabFromRotation = grabObject.rotation;
@@ -143,7 +117,6 @@ public sealed class CutsceneActor : MonoBehaviour
         grabPhase = phase;
     }
 
-    /// <summary>Ponto para onde os outros olham: a cabeça, se for humanoide.</summary>
     public Vector3 HeadPosition
     {
         get
@@ -154,7 +127,6 @@ public sealed class CutsceneActor : MonoBehaviour
         }
     }
 
-    // ------------------------------------------------------------------ por quadro
     void LateUpdate()
     {
         Animator a = Animator;
@@ -175,10 +147,6 @@ public sealed class CutsceneActor : MonoBehaviour
     float walkSpeed;
     bool turningToLook;
 
-    /// <summary>
-    /// Parado e olhando para alguém muito de lado (mais de 45°), o ator vira o corpo aos poucos para ele.
-    /// Antes só a cabeça girava, até o limite de 70°, e os personagens conversavam olhando para o lado.
-    /// </summary>
     void TurnTowardLook(float dt)
     {
         if (lookTarget == null || lookWeight < 0.5f || walkSpeed > 0.05f || (grabPhase >= 0f && !attached))
@@ -217,7 +185,6 @@ public sealed class CutsceneActor : MonoBehaviour
             return;
         talkApplied = Mathf.MoveTowards(talkApplied, talkLevel, 6f * dt);
         float t = (Application.isPlaying ? Time.time : (float)UnityEditor_Time()) + talkSeed;
-        // Sílabas: abre e fecha num ritmo irregular, com pausas curtas.
         float syl = Mathf.Abs(Mathf.Sin(t * syllables * 0.5f * Mathf.PI)) * (0.55f + 0.45f * Mathf.Sin(t * 2.3f + 1.7f));
         float open01 = talkApplied * Mathf.Clamp01(syl) * (mouthOpen / 100f);
         if (mouthRenderer != null)
@@ -234,9 +201,6 @@ public sealed class CutsceneActor : MonoBehaviour
             return;
         if (grabPhase < 0f)
         {
-            // Soltou o gesto: se já tinha pego, carrega o objeto na mão (refeito a cada quadro, depois da
-            // animação). Antes ele era preso ao osso com a distância da pose de leitura e ficava "voando"
-            // na frente do corpo quando o braço balançava ao andar.
             if (attached)
                 Carry(a);
             return;
@@ -272,24 +236,19 @@ public sealed class CutsceneActor : MonoBehaviour
                 reachLean = 0f;
             }
         }
-        // Pegando de novo: pula o alcance (a fase 0–1 vira 0,4–1).
         float phase = regrab ? Mathf.Lerp(0.4f, 1f, grabPhase) : grabPhase;
 
         if (phase < 0.4f)
         {
-            // Estende o braço: a palma desce sobre a borda mais próxima do objeto (ou sobre o cabo).
             float w = Mathf.SmoothStep(0f, 1f, phase / 0.4f);
             Bounds local = LocalBounds(grabObject);
             Vector3 grip = handle != null ? RendererCenter(handle) : ClosestTopEdge(grabObject, local, hand.position);
             Vector3 reach = Vector3.ProjectOnPlane(grip - hand.position, Vector3.up);
             reach = reach.sqrMagnitude > 1e-6f ? reach.normalized : forward;
             Vector3 wrist = grip + Vector3.up * (0.035f * h / 1.6f) - reach * PalmLength(a, rightHand) * 0.8f;
-            // O objeto ficava fora do alcance do braço (marca longe da mesa): a mão parava no ar e o objeto
-            // "voava" até ela. Agora o ator dá um passo curto até o objeto e inclina o tronco para baixo.
             if (!regrab && w > 0f)
                 StepAndLean(a, side, wrist, w);
             Curl(a, rightHand, 0.7f * w);
-            // Palma para baixo: a linha indicador → mínimo aponta para o lado de fora da mão.
             ArmPose.Solve(a, side, wrist, sideDir * 0.3f - Vector3.up, sideDir, w);
             OrientHand(a, rightHand, Vector3.down, w);
             return;
@@ -299,7 +258,6 @@ public sealed class CutsceneActor : MonoBehaviour
         attached = true;
         reachStarted = false;
         float bring = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((phase - 0.4f) / 0.3f));
-        // O tronco volta a ficar reto enquanto traz o objeto.
         if (reachLean > 0.01f)
             Lean(a, reachLean * (1f - bring));
         Vector3 toFace = head.position - readPoint;
@@ -307,7 +265,6 @@ public sealed class CutsceneActor : MonoBehaviour
 
         if (handle != null)
         {
-            // Objeto com cabo (o espelho): uma mão só, cabo na palma, o vidro virado para o rosto.
             Vector3 wrist = Vector3.Lerp(grabFrom, readPoint + sideDir * (0.05f * h) - Vector3.up * (0.08f * h), bring);
             Curl(a, rightHand, 0.85f);
             ArmPose.Solve(a, side, wrist, sideDir * 0.4f - Vector3.up, Vector3.zero, 1f);
@@ -316,14 +273,12 @@ public sealed class CutsceneActor : MonoBehaviour
             Vector3 palm = Palm(a, rightHand);
             Vector3 before = grabObject.position;
             grabObject.position += palm - RendererCenter(handle);
-            // Se a mão não chegou a tocar o cabo, o objeto não salta até ela: a diferença some em ~0,25 s.
             if (justAttached) { attachOffset = before - grabObject.position; attachTime = Time.time; }
             float fade = 1f - Mathf.Clamp01((Time.time - attachTime) / 0.25f);
             if (fade > 0f) grabObject.position += attachOffset * Mathf.SmoothStep(0f, 1f, fade);
         }
         else
         {
-            // Livro/caderno: o objeto vai para a frente do peito e as duas mãos seguram as laterais.
             grabObject.SetPositionAndRotation(Vector3.Lerp(grabFrom, readPoint, bring),
                 Quaternion.Slerp(grabFromRotation, readRotation, bring));
             Bounds local = LocalBounds(grabObject);
@@ -332,16 +287,13 @@ public sealed class CutsceneActor : MonoBehaviour
             float half = local.extents.x * grabObject.lossyScale.x;
             Vector3 outward = Vector3.Dot(axis, sideDir) >= 0f ? axis : -axis;
             float palm = PalmLength(a, rightHand);
-            // Pulso um pouco para fora e para baixo da borda: os dedos dobram por trás da capa.
             Vector3 mainWrist = center + outward * (half + palm * 0.12f) - Vector3.up * (0.03f * h) + forward * 0.015f;
             Vector3 otherWrist = center - outward * (half + palm * 0.12f) - Vector3.up * (0.03f * h) + forward * 0.015f;
             Curl(a, rightHand, 0.7f);
             Curl(a, !rightHand, 0.7f * bring);
-            // Linha indicador → mínimo para baixo: polegar em cima, palmas viradas para as bordas do livro.
-            // (Com Vector3.up a mão girava 180° no antebraço e ficava invertida, com o dorso no livro.)
             ArmPose.Solve(a, side, mainWrist, sideDir * 0.5f - Vector3.up, Vector3.down, 1f);
             ArmPose.Solve(a, other, otherWrist, -sideDir * 0.5f - Vector3.up, Vector3.down, bring);
-            OrientHand(a, rightHand, -outward, 1f);   // palmas viradas para as bordas do livro
+            OrientHand(a, rightHand, -outward, 1f);
             OrientHand(a, !rightHand, outward, bring);
         }
 
@@ -352,20 +304,17 @@ public sealed class CutsceneActor : MonoBehaviour
             SetLook(grabObject, 1f);
     }
 
-    // ------------------------------------------------------------------ mãos
-    /// <summary>Objeto pendurado na mão, ao lado do corpo: cabo na palma (espelho) ou borda na mão (livro).</summary>
     void Carry(Animator a)
     {
         Transform hand = a.GetBoneTransform(rightHand ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
         Transform lower = a.GetBoneTransform(rightHand ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
         if (hand == null || lower == null)
             return;
-        Vector3 along = hand.position - lower.position;               // antebraço, do cotovelo para a mão
+        Vector3 along = hand.position - lower.position;
         along = along.sqrMagnitude > 1e-6f ? along.normalized : Vector3.down;
         Vector3 sideDir = rightHand ? transform.right : -transform.right;
         Vector3 outward = Vector3.ProjectOnPlane(sideDir, along);
         outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : sideDir;
-        // Palma: um pouco além do pulso, na linha do antebraço (os modelos sem ossos de dedo não têm outra referência).
         Vector3 palm = Palm(a, rightHand);
         if ((palm - hand.position).sqrMagnitude < 1e-6f)
             palm = hand.position + along * (0.35f * PalmLength(a, rightHand));
@@ -381,7 +330,6 @@ public sealed class CutsceneActor : MonoBehaviour
         Transform handle = cachedHandle;
         if (handle != null)
         {
-            // Espelho: cabo na palma, vidro seguindo o antebraço para baixo, a face virada para a perna.
             Transform glass = null;
             foreach (Transform t in grabObject.GetComponentsInChildren<Transform>())
                 if (t.name.EndsWith("pDisc2")) { glass = t; break; }
@@ -397,7 +345,6 @@ public sealed class CutsceneActor : MonoBehaviour
         }
         else
         {
-            // Livro/caderno: em pé ao lado da perna, a mão segurando a borda de cima, a capa para fora.
             Bounds local = LocalBounds(grabObject);
             grabObject.rotation = Quaternion.LookRotation(along, outward);
             Vector3 top = grabObject.TransformPoint(new Vector3(local.center.x, local.center.y, local.min.z));
@@ -413,10 +360,6 @@ public sealed class CutsceneActor : MonoBehaviour
     float attachTime;
     Transform handleOf, cachedHandle;
 
-    /// <summary>
-    /// Passo curto na direção do objeto (no máximo 45 cm) e tronco inclinado quando ele está baixo,
-    /// para o pulso chegar ao ponto de pegar. Proporcional a <paramref name="w"/> (o gesto de alcançar).
-    /// </summary>
     void StepAndLean(Animator a, ArmPose.Side side, Vector3 wrist, float w)
     {
         bool left = side == ArmPose.Side.Left;
@@ -427,7 +370,6 @@ public sealed class CutsceneActor : MonoBehaviour
             return;
         float arm = Vector3.Distance(upper.position, lower.position) + Vector3.Distance(lower.position, hand.position);
 
-        // Passo: o ombro fica a ~55% do braço (na horizontal) do ponto de pegar.
         Vector3 flat = Vector3.ProjectOnPlane(wrist - upper.position, Vector3.up);
         float extra = flat.magnitude - arm * 0.55f;
         if (extra > 0.01f && flat.sqrMagnitude > 1e-6f)
@@ -435,7 +377,6 @@ public sealed class CutsceneActor : MonoBehaviour
         placePosition = reachBase + reachStep * w;
         transform.position = placePosition;
 
-        // Tronco: inclina até 25° quando o objeto está mais baixo que o braço alcança de pé.
         float drop = upper.position.y - wrist.y;
         reachLean = Mathf.Max(reachLean, 25f * Mathf.Clamp01((drop - arm * 0.75f) / (arm * 0.5f)));
         Lean(a, reachLean * w);
@@ -462,7 +403,6 @@ public sealed class CutsceneActor : MonoBehaviour
         return null;
     }
 
-    /// <summary>Giro do objeto com cabo: cabo para baixo, vidro (pDisc2, eixo Y) virado para o rosto.</summary>
     static Quaternion HandleRotation(Transform obj, Transform handle, Vector3 toFace)
     {
         Transform glass = null;
@@ -479,12 +419,10 @@ public sealed class CutsceneActor : MonoBehaviour
 
     static Vector3 RendererCenter(Transform t)
     {
-        // Centro da malha pela transformação (Renderer.bounds pode estar atrasado dentro do mesmo quadro).
         MeshFilter mf = t.GetComponent<MeshFilter>();
         return mf != null && mf.sharedMesh != null ? t.TransformPoint(mf.sharedMesh.bounds.center) : t.position;
     }
 
-    /// <summary>Caixa do objeto no espaço dele (só as partes visíveis: livro aberto ou fechado).</summary>
     static Bounds LocalBounds(Transform obj)
     {
         bool any = false;
@@ -503,7 +441,6 @@ public sealed class CutsceneActor : MonoBehaviour
         return any ? b : new Bounds(Vector3.zero, Vector3.one * 0.1f);
     }
 
-    /// <summary>Ponto no meio da borda de cima mais perto da mão (onde a palma pousa para pegar).</summary>
     static Vector3 ClosestTopEdge(Transform obj, Bounds local, Vector3 from)
     {
         Vector3 f = obj.InverseTransformPoint(from);
@@ -516,7 +453,6 @@ public sealed class CutsceneActor : MonoBehaviour
         Vector3 best = edges[0];
         foreach (Vector3 p in edges)
             if ((p - f).sqrMagnitude < (best - f).sqrMagnitude) best = p;
-        // Um pouco para dentro da borda, para os dedos ficarem em cima do objeto.
         return obj.TransformPoint(Vector3.Lerp(best, new Vector3(c.x, c.y + e.y, c.z), 0.2f));
     }
 
@@ -526,7 +462,6 @@ public sealed class CutsceneActor : MonoBehaviour
         Transform middle = a.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
         if (middle != null)
             return Vector3.Lerp(hand.position, middle.position, 0.6f);
-        // Sem ossos de dedo: a palma fica um pouco além do pulso, seguindo o antebraço.
         Transform lower = a.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
         if (lower == null)
             return hand.position;
@@ -534,10 +469,6 @@ public sealed class CutsceneActor : MonoBehaviour
         return hand.position + along.normalized * (0.3f * along.magnitude);
     }
 
-    /// <summary>
-    /// Só para modelos sem ossos de dedo (o ArmPose não consegue endireitar a mão deles): pulso reto como no
-    /// descanso e antebraço girado no próprio eixo para a palma apontar para "palmToward".
-    /// </summary>
     void OrientHand(Animator a, bool right, Vector3 palmToward, float weight)
     {
         if (!handsReady || !noFingers || weight <= 0.001f)
@@ -559,15 +490,11 @@ public sealed class CutsceneActor : MonoBehaviour
         lower.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(from, to, forearm) * weight, forearm) * lower.rotation;
     }
 
-    /// <summary>Guarda o giro de descanso das mãos (o prefab está em pose T, palmas para baixo).</summary>
     void CaptureHands(Animator a)
     {
         if (a == null || !a.isHuman)
             return;
         noFingers = a.GetBoneTransform(HumanBodyBones.RightIndexProximal) == null;
-        // Direção do rosto medida na pose T (o rosto aponta exatamente para a frente do corpo). Antes era
-        // medida na 1ª vez que o ator olhava, já no meio da animação: se a cabeça estivesse inclinada naquele
-        // quadro, o erro ficava para a cutscene inteira (rosto torto).
         Transform head = a.GetBoneTransform(HumanBodyBones.Head);
         if (head != null)
         {
@@ -593,11 +520,6 @@ public sealed class CutsceneActor : MonoBehaviour
         return hand != null && middle != null ? Vector3.Distance(hand.position, middle.position) : 0.09f;
     }
 
-    /// <summary>
-    /// Fecha os dedos (0 = solto, 1 = punho) girando os ossos dos dedos na direção da palma.
-    /// A palma é achada pela geometria da mão (linha dos nós dos dedos × direção dos dedos), então vale para qualquer rig.
-    /// Chame antes do ArmPose.Solve (os dedos são filhos da mão e acompanham o giro do braço).
-    /// </summary>
     static void Curl(Animator a, bool right, float amount)
     {
         amount = Mathf.Clamp01(amount);
@@ -616,7 +538,7 @@ public sealed class CutsceneActor : MonoBehaviour
         palm.Normalize();
 
         HumanBodyBones first = right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal;
-        for (int finger = 0; finger < 4; finger++) // indicador, médio, anelar, mínimo
+        for (int finger = 0; finger < 4; finger++)
         {
             Transform previous = hand;
             for (int joint = 0; joint < 3; joint++)
@@ -631,7 +553,6 @@ public sealed class CutsceneActor : MonoBehaviour
                 previous = bone;
             }
         }
-        // Polegar: só fecha um pouco por cima dos dedos.
         HumanBodyBones thumb = right ? HumanBodyBones.RightThumbProximal : HumanBodyBones.LeftThumbProximal;
         for (int joint = 0; joint < 2; joint++)
         {
@@ -646,7 +567,6 @@ public sealed class CutsceneActor : MonoBehaviour
 
     static readonly float[] FingerAngles = { 55f, 70f, 45f };
 
-    /// <summary>Giro (no mundo) que leva o rosto a olhar para "wanted" com o topo da cabeça para cima.</summary>
     Quaternion Upright(Transform head, Vector3 wanted)
     {
         Vector3 face = head.rotation * headForwardLocal;
@@ -667,7 +587,6 @@ public sealed class CutsceneActor : MonoBehaviour
             return;
         if (!headForwardReady)
         {
-            // Para onde o rosto aponta, no espaço do osso da cabeça (o corpo está de frente na 1ª vez).
             headForwardLocal = Quaternion.Inverse(head.rotation) * transform.forward;
             headUpLocal = Quaternion.Inverse(head.rotation) * transform.up;
             headForwardReady = true;
@@ -677,14 +596,11 @@ public sealed class CutsceneActor : MonoBehaviour
         Vector3 point = other != null && other != this ? other.HeadPosition : lookTarget.position;
         Vector3 wanted = Clamp(point - head.position);
 
-        // Gira mantendo o rosto em pé (o "para cima" da cabeça fica no plano vertical): o giro mínimo
-        // (FromToRotation) inclinava a cabeça de lado e os personagens ficavam tortos ao olhar para alguém.
         if (neck != null && neckShare > 0f)
             neck.rotation = Quaternion.Slerp(Quaternion.identity, Upright(head, wanted), neckShare * appliedWeight) * neck.rotation;
         head.rotation = Quaternion.Slerp(Quaternion.identity, Upright(head, wanted), appliedWeight) * head.rotation;
     }
 
-    /// <summary>Limita o olhar em relação ao corpo (giro para os lados e para cima/baixo).</summary>
     Vector3 Clamp(Vector3 direction)
     {
         Vector3 local = transform.InverseTransformDirection(direction.normalized);

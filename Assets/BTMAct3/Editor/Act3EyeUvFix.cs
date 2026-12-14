@@ -2,14 +2,6 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Alguns FBX do time (Ethan, guardas, GuardaMuseu2...) trazem o olho sem UV: todos os vértices em (0,0),
-/// então nenhuma textura aparece nele. Na importação dos personagens do Ato 3, o olho ganha uma projeção
-/// de frente: cada olho vira um disco centrado no quadrado UV (frente do rosto = +Z do modelo).
-/// O Act3EyeBuilder depois pinta íris e pupila nesse UV.
-/// Também vira para fora as normais do olho que vieram invertidas (olho espelhado no Maya): sem isso
-/// a luz bate "por trás" e o olho fica azul-escuro (GuardaFabrica2, TrabalhadoraFabrica).
-/// </summary>
 public sealed class Act3EyeUvFix : AssetPostprocessor
 {
     const string Folder = "Assets/BTMAct3/Modelos/Personagens/";
@@ -48,7 +40,6 @@ public sealed class Act3EyeUvFix : AssetPostprocessor
                     minX = Mathf.Min(minX, q.x); maxX = Mathf.Max(maxX, q.x);
                 }
                 float mid = (minX + maxX) * 0.5f;
-                // Centro e raio (visto de frente) de cada olho.
                 Vector3[] sum = new Vector3[2]; int[] count = new int[2];
                 foreach (var kv in p) { int s = kv.Value.x < mid ? 0 : 1; sum[s] += kv.Value; count[s]++; }
                 Vector3[] center = { count[0] > 0 ? sum[0] / count[0] : Vector3.zero, count[1] > 0 ? sum[1] / count[1] : Vector3.zero };
@@ -59,7 +50,6 @@ public sealed class Act3EyeUvFix : AssetPostprocessor
                     Vector3 d = kv.Value - center[s];
                     radius[s] = Mathf.Max(radius[s], new Vector2(d.x, d.y).magnitude);
                 }
-                // Normais: se boa parte aponta para dentro do olho, refaz todas para fora (e para a frente).
                 if (hasNormals)
                 {
                     int inward = 0;
@@ -85,7 +75,6 @@ public sealed class Act3EyeUvFix : AssetPostprocessor
                 {
                     int s = kv.Value.x < mid ? 0 : 1;
                     Vector3 d = kv.Value - center[s];
-                    // A parte de trás do olho vai para um canto (fica branca).
                     uv[kv.Key] = d.z < -0.25f * radius[s]
                         ? new Vector2(0.03f, 0.03f)
                         : new Vector2(0.5f + 0.48f * d.x / radius[s], 0.5f + 0.48f * d.y / radius[s]);

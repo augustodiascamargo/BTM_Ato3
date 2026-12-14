@@ -79,7 +79,6 @@ public sealed class CameraThrowableProbe : MonoBehaviour
     IEnumerator Start()
     {
         yield return null;
-        // Isolate geometry, while exercising the production camera and pickup code.
         foreach (var dialogue in FindObjectsByType<MuseumDialogueUI>()) dialogue.enabled = false;
         foreach (var sequence in FindObjectsByType<A1Sequence>()) sequence.enabled = false;
         foreach (var camera in FindObjectsByType<A1CameraController>()) camera.enabled = false;
@@ -112,7 +111,6 @@ public sealed class CameraThrowableProbe : MonoBehaviour
         var shape = GameObject.CreatePrimitive(PrimitiveType.Cube);
         shape.transform.SetParent(item.transform, false);
         shape.transform.localScale = Vector3.one * .25f;
-        // The collider is deliberately untagged on a child of the tagged body.
         Invoke(pickup, "PickUp", body);
         item.transform.position = pivot - Vector3.forward * .7f;
         CheckDistance(true, "Held item does not obstruct the camera");

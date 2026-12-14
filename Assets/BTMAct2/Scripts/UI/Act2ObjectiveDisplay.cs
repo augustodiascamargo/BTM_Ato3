@@ -17,7 +17,7 @@ public sealed class Act2ObjectiveDisplay : MonoBehaviour
         if (text == null) return;
         if (text.text != previous) { previous = text.text; remaining = 5; }
         if (Act2Inventory.Instance != null) Act2Inventory.Instance.SetObjective(previous);
-        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        if (player == null) player = FindAnyObjectByType<PlayerController>();
         bool playing = player != null && player.enabled && !PickupToastUI.IsOpen && !Act2Inventory.IsOpen;
         if (playing) remaining -= Time.unscaledDeltaTime;
         group.alpha = playing ? Mathf.Clamp01(remaining / 0.35f) : 0;

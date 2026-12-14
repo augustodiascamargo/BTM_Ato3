@@ -231,7 +231,6 @@ public class A1PlayerController : MonoBehaviour
         Vector3 movement = isDodging ? dodgeDirection : currentMoveSpeed > 0.01f ? desiredMoveDirection : Vector3.zero;
         Vector3 previousPosition = transform.position;
         MoveWithGravity(movement * (isDodging ? dodgeSpeed : currentMoveSpeed));
-        // Use the distance the capsule actually covered after collision and ground settling.
         Vector3 displacement = Vector3.ProjectOnPlane(transform.position - previousPosition, Vector3.up);
         float actualMoveSpeed = Time.deltaTime > 0f ? displacement.magnitude / Time.deltaTime : 0f;
         animator.SetFloat("CrouchSpeed", Mathf.Clamp01(actualMoveSpeed / Mathf.Max(0.1f, crouchSpeed)), 0.12f, Time.deltaTime);
@@ -279,7 +278,6 @@ public class A1PlayerController : MonoBehaviour
         return true;
     }
 
-    /// <summary>O terceiro golpe frontal é bloqueado e quebra a guarda para os golpes seguintes.</summary>
     public bool TryBlockIncomingHit(Vector3 attackerPosition)
     {
         if (!isActiveAndEnabled || !CanFight || IsGameplayBlocked || !IsDefending || IsDefenseBroken || (pickup != null && pickup.IsHolding) || IsDodgeInvulnerable)
@@ -308,7 +306,6 @@ public class A1PlayerController : MonoBehaviour
     {
         if (!CanFight || IsGameplayBlocked || Time.time < nextAttackTime || IsDefending || isDodging || (pickup != null && pickup.IsHolding) || (combatAnimation != null && (combatAnimation.IsReacting || combatAnimation.IsDead)))
             return;
-        // Existing attacks are standing clips; never stand into a low ceiling to attack.
         if (isCrouching && !TrySetCrouching(false))
             return;
         nextAttackTime = Time.time + attackCooldown;

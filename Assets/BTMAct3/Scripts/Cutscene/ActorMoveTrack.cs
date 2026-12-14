@@ -3,10 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>
-/// Trilha "Mover ator": ligue a um CutsceneActor. Cada clip anda de um ponto a outro.
-/// Fora dos clips o ator fica parado onde está (Speed = 0).
-/// </summary>
 [Serializable]
 [TrackColor(0.35f, 0.65f, 0.95f)]
 [TrackClipType(typeof(ActorMoveClip))]
@@ -21,7 +17,6 @@ public sealed class ActorMoveTrack : TrackAsset
         return ScriptPlayable<ActorMoveMixer>.Create(graph, inputCount);
     }
 
-    /// <summary>Na prévia do Editor, a posição volta ao normal quando a prévia acaba.</summary>
     public override void GatherProperties(PlayableDirector director, IPropertyCollector driver)
     {
         var actor = director.GetGenericBinding(this) as CutsceneActor;
@@ -46,7 +41,6 @@ public sealed class ActorMoveMixer : PlayableBehaviour
         Transform t = actor.transform;
 
         int count = playable.GetInputCount();
-        // Se dois clips se sobrepõem, vale o que começou por último (os clips ficam em ordem de início).
         for (int i = count - 1; i >= 0; i--)
         {
             if (playable.GetInputWeight(i) <= 0f)
@@ -83,7 +77,6 @@ public sealed class ActorMoveMixer : PlayableBehaviour
             }
             actor.Place(position, rotation);
 
-            // Andando no meio do clip; para nas pontas (frear) para não "patinar".
             float moving = Mathf.Clamp01(Mathf.Min(n, 1f - n) / Mathf.Max(0.05f, b.suavizar));
             actor.SetWalkSpeed(b.velocidadeAnimacao * moving);
             return;

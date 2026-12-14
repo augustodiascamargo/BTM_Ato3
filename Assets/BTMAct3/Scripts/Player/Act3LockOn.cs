@@ -2,14 +2,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Mira travada no combate: o botão do meio do mouse (como nos Atos 1 e 2) trava/destrava no guarda
-/// mais perto do centro da tela. O Tab ficou para o objetivo, igual ao Ato 1 (veja Act3Hud).
-/// Dá para ligar uma tecla extra no campo "key" (padrão: nenhuma).
-/// Com a mira travada, mexer o mouse para um lado troca para o guarda mais perto daquele lado
-/// (a roda do mouse também troca). Com a mira travada, Elisa/Ethan fica de frente para o guarda
-/// (os socos vão nele) e a câmera mantém os dois no quadro.
-/// </summary>
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3LockOn : MonoBehaviour
 {
@@ -43,8 +35,6 @@ public sealed class Act3LockOn : MonoBehaviour
         if (Act3Cards.IsPlaying)
             return;
 
-        // Botão do meio (igual ao Ato 1). A cena da metalurgia trazia "key = Q", que é a esquiva:
-        // cada esquiva travava/destravava a mira e ela parecia não funcionar. Q e Tab são ignorados aqui.
         bool extraKey = key != KeyCode.None && key != KeyCode.Tab && key != KeyCode.Q;
         bool pressed = Input.GetMouseButtonDown(2) || (extraKey && Input.GetKeyDown(key));
         if (pressed)
@@ -64,8 +54,6 @@ public sealed class Act3LockOn : MonoBehaviour
         }
         else if (Target != null)
         {
-            // Mouse para o lado: soma o movimento (que vai se perdendo aos poucos) e, passando do limite,
-            // trava no guarda mais perto daquele lado.
             flick = Mathf.MoveTowards(flick, 0f, flickAmount * 2f * Time.unscaledDeltaTime) + Input.GetAxis("Mouse X");
             if (Mathf.Abs(flick) >= flickAmount && Time.unscaledTime - lastSwitch >= switchCooldown)
             {
@@ -149,7 +137,6 @@ public sealed class Act3LockOn : MonoBehaviour
         if (Target != null) Unlock();
     }
 
-    /// <summary>Guarda vivo mais perto do centro da tela; com "after", o próximo depois dele.</summary>
     FactoryGuardAI FindBest(FactoryGuardAI after)
     {
         Transform view = Camera.main != null ? Camera.main.transform : transform;
@@ -179,7 +166,6 @@ public sealed class Act3LockOn : MonoBehaviour
         return candidates[((index < 0 ? 0 : index + step) % candidates.Count + candidates.Count) % candidates.Count].guard;
     }
 
-    /// <summary>Guarda vivo mais perto do alvo atual para o lado pedido (+1 direita, -1 esquerda), visto do jogador.</summary>
     FactoryGuardAI FindSide(float side)
     {
         Vector3 toTarget = Target.transform.position - transform.position;
@@ -195,7 +181,6 @@ public sealed class Act3LockOn : MonoBehaviour
             float angle = Vector3.SignedAngle(toTarget, toGuard, Vector3.up);
             if (angle * side <= 2f)
                 continue;
-            // O mais perto em ângulo daquele lado; a distância desempata.
             float score = Mathf.Abs(angle) + FlatDistance(guard.transform) * 2f;
             if (score < bestScore) { bestScore = score; best = guard; }
         }

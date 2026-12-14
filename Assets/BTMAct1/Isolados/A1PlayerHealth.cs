@@ -93,12 +93,10 @@ public class A1PlayerHealth : MonoBehaviour
         if (inventory != null)
             inventory.enabled = false;
         float duration = CombatAnimationDriver.Ensure(gameObject).PlayDeath();
-        // Pausing or drawing the opaque game-over screen here would hide the fall.
         yield return new WaitForSeconds(duration + 0.25f);
         ShowGameOver("Você foi derrotado");
     }
 
-    /// <summary>Elisa pode resistir à detecção; Ethan falha e reinicia a fase.</summary>
     public void HandleSecurityDetection(float damage = 1f)
     {
         if (IsDead || phaseRestarting)
@@ -107,7 +105,6 @@ public class A1PlayerHealth : MonoBehaviour
         if (playerController != null && playerController.CharacterRole == A1PlayerCharacterRole.Ethan)
         {
             phaseRestarting = true;
-            // Registro no Console (com a pilha de chamadas): mostra quem descobriu o Ethan (câmera, guarda ou vigia).
             Debug.Log("[Ato 1] Ethan foi descoberto: a infiltração vai reiniciar.", this);
             currentHealth = 0f;
             Hud?.FlashDamage(hitFlashDuration);
@@ -133,7 +130,6 @@ public class A1PlayerHealth : MonoBehaviour
 
     private IEnumerator ShowCaughtThenRestart()
     {
-        // Show the immediate 100 -> 0 change and red flash before the opaque defeat screen.
         yield return new WaitForSecondsRealtime(Mathf.Max(.4f, hitFlashDuration));
         ShowGameOver("Você foi descoberto");
         yield return RestartStealthPhase();
@@ -186,8 +182,6 @@ public class A1PlayerHealth : MonoBehaviour
         if (gameOverShown)
             return;
         gameOverShown = true;
-        // Tela comum aos três atos (moldura do inventário, botões Tentar novamente / Menu inicial).
-        // Descoberto na furtividade, a fase recomeça sozinha: a tela só avisa.
         string title = phaseRestarting ? "Descoberto" : "Fim de jogo";
         BTMDefeatScreen.Show(title, reason, null, phaseRestarting);
     }
@@ -213,7 +207,7 @@ public class A1PlayerHealth : MonoBehaviour
         text.fontStyle = style;
         text.color = color;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 

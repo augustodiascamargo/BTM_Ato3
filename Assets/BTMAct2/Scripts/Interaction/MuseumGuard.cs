@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Guarda temporário da abertura do Ato 2: conversa e reage ao jogador.</summary>
 public sealed class MuseumGuard : MonoBehaviour
 {
     [SerializeField] private string guardName = "Guarda do museu";
@@ -14,8 +13,6 @@ public sealed class MuseumGuard : MonoBehaviour
     private Quaternion patrolStartRotation;
     private float patrolPhase;
     private float attentionUntil;
-    // Olhar fixo tem limite: antes o guarda virava para o jogador e, como continuava vendo, ficava encarando
-    // para sempre e não sobrava janela para investigar. Agora encara no máximo MaxStare segundos e volta à ronda.
     private const float MaxStare = 2.5f;
     private const float StareRest = 6f;
     private float stareStarted = -1f;
@@ -101,10 +98,6 @@ public sealed class MuseumGuard : MonoBehaviour
         transform.rotation = patrolStartRotation;
     }
 
-    /// <summary>
-    /// O que chama a atenção de um guarda: correr, examinar a Sala das Revoltas ou pegar o pertence enquanto observado.
-    /// Andar ou ficar parado perto dele não é suspeito.
-    /// </summary>
     public static bool IsActingSuspicious(GameObject player, out bool running, out bool investigating, out bool stealing)
     {
         var controller = player.GetComponent<CharacterController>();
@@ -134,13 +127,11 @@ public sealed class MuseumGuard : MonoBehaviour
 
     public bool CanHearMirrorConversation(Transform target)
     {
-        // Voz próxima chama atenção mesmo de costas, mas não através de paredes.
         return CanSee(target, 6f, 360f, false);
     }
 
     public void NoticeBodySwap(Transform target)
     {
-        // Memória individual do comportamento estranho, sem acumular bônus em novas trocas.
         witnessedBodySwap = true;
         Act2MissionFlow.Instance?.RegisterDetection(this, "swap");
         lastSeenPosition = target.position;
@@ -162,7 +153,6 @@ public sealed class MuseumGuard : MonoBehaviour
         if (delta.magnitude > (crouching ? range * 0.85f : range)) return false;
         if (Vector3.Angle(transform.forward, Vector3.ProjectOnPlane(delta, Vector3.up)) > angle * 0.5f) return false;
         if (HasClearSight(origin, targetPoint, target)) return true;
-        // Cobertura parcial do tronco não esconde a cabeça que continua exposta.
         return controller != null && HasClearSight(origin,
             controller.bounds.center + Vector3.up * controller.bounds.extents.y * 0.8f, target);
     }
@@ -170,7 +160,6 @@ public sealed class MuseumGuard : MonoBehaviour
     private bool HasClearSight(Vector3 origin, Vector3 targetPoint, Transform target)
     {
         Vector3 delta = targetPoint - origin;
-        // Ignora o próprio guarda e os volumes de interação; paredes continuam bloqueando a visão.
         foreach (var hit in Physics.RaycastAll(origin, delta.normalized, delta.magnitude, ~0, QueryTriggerInteraction.Ignore))
         {
             if (hit.transform == transform || hit.transform.IsChildOf(transform) ||
@@ -183,7 +172,6 @@ public sealed class MuseumGuard : MonoBehaviour
     private void Update()
     {
         if (Act2BodySwapTransition.IsPlaying || PickupToastUI.IsOpen || Act2Inventory.IsOpen) return;
-        // Ronda visual no posto: abre janelas para investigar sem depender de NavMesh do mapa definitivo.
         bool stealthActive = Act2StealthMeter.Instance != null && Act2StealthMeter.Instance.IsActive;
         if (patrol == null) patrol = GetComponent<MuseumPassiveGuard>();
         bool patrolOwnsRotation = patrol != null && patrol.enabled && patrol.ControlsFacing;
@@ -191,7 +179,6 @@ public sealed class MuseumGuard : MonoBehaviour
         if (staring && stareStarted < 0f) stareStarted = Time.time;
         if (staring && Time.time - stareStarted > MaxStare)
         {
-            // Já encarou o bastante: volta a varrer o salão por alguns segundos (janela para o jogador agir).
             ignoreAttentionUntil = Time.time + StareRest;
             attentionUntil = 0f;
             staring = false;
@@ -210,8 +197,6 @@ public sealed class MuseumGuard : MonoBehaviour
         if (stealthActive && player != null && CanSee(player.transform))
         {
             var movement = player.GetComponent<PlayerController>();
-            // Na Sala das Revoltas, presença e caminhada normal não são infrações (nem motivo para encarar).
-            // Só correr ou examinar enquanto está sendo observado chama a atenção e aumenta a suspeita.
             if (!IsActingSuspicious(player, out bool running, out bool investigating, out bool stealing)) return;
             lastSeenPosition = player.transform.position;
             if (Time.time >= ignoreAttentionUntil) attentionUntil = Time.time + 2.5f;

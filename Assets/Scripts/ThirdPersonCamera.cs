@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Controla uma câmera em terceira pessoa independente da rotação do personagem.
-/// </summary>
 public class ThirdPersonCamera : MonoBehaviour
 {
     [Header("Configurações do Mouse")]

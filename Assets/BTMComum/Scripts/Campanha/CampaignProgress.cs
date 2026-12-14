@@ -1,10 +1,6 @@
 using UnityEngine.SceneManagement;
 using UnityEngine;
 
-/// <summary>
-/// Jogo completo: grava a cena dos Atos 2 e 3 no mesmo save do Ato 1 (StoryProgression), para o
-/// "Continuar" do menu retomar o ato mais adiantado.
-/// </summary>
 public static class CampaignProgress
 {
     static readonly string[] Scenes = { "Primeira Parte", "Segunda Parte", "Act3_Fabrica_Metalurgia" };

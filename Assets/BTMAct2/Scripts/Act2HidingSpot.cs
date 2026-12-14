@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>Esconderijo reutilizável: E entra e E sai; a visão dos NPCs ignora o jogador escondido.</summary>
 public sealed class Act2HidingSpot : MonoBehaviour
 {
     public static bool IsHidden { get; private set; }

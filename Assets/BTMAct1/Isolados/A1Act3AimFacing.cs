@@ -1,10 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Vira a personagem para a mira no soco (e, com a guarda erguida, para a câmera).
-/// Ao andar, quem gira é o A1PlayerController, para a direção do movimento, como no Ato 3:
-/// antes ela ficava sempre de frente para a mira e andava de costas ao recuar (S).
-/// </summary>
 [DisallowMultipleComponent, RequireComponent(typeof(A1PlayerController))]
 public sealed class A1Act3AimFacing : MonoBehaviour
 {
@@ -37,7 +32,6 @@ public sealed class A1Act3AimFacing : MonoBehaviour
 
     public bool FaceMovement()
     {
-        // Na defesa continua de frente para a mira, para a guarda apontar para onde o jogador olha.
         if (!(alwaysFaceAim || controller.IsDefending) || !TryGetFacing(out Vector3 forward))
             return false;
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(forward), turnSpeed * Time.deltaTime);

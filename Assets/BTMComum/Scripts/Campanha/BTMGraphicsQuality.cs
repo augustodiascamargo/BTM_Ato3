@@ -6,13 +6,6 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Qualidade gráfica do jogo (Baixa / Média / Alta), escolhida em Configurações no menu inicial.
-/// Na primeira vez escolhe sozinha pelo hardware (placa de vídeo integrada → Baixa).
-/// Mexe na resolução interna, nas sombras, no SSAO, no antisserrilhado e nas texturas.
-/// No Editor a troca vale numa cópia temporária do asset do URP (o asset do projeto não é gravado) e o original
-/// volta ao sair do Play. Antes a opção não fazia nada no Editor e parecia quebrada.
-/// </summary>
 public static class BTMGraphicsQuality
 {
     public const string PrefKey = "BM.Qualidade";
@@ -45,7 +38,6 @@ public static class BTMGraphicsQuality
         }
     }
 
-    /// <summary>Palpite inicial: pouca memória de vídeo (integrada) ou de sistema → qualidade menor.</summary>
     static int Detect()
     {
         int vram = SystemInfo.graphicsMemorySize, ram = SystemInfo.systemMemorySize;
@@ -72,7 +64,6 @@ public static class BTMGraphicsQuality
     static float editorLodBias;
     static int editorMipLimit;
 
-    /// <summary>Asset em que a qualidade é aplicada: o do jogo na build; no Editor, uma cópia só desta sessão de Play.</summary>
     static RenderPipelineAsset Target()
     {
         var current = GraphicsSettings.currentRenderPipeline;
@@ -154,7 +145,6 @@ public static class BTMGraphicsQuality
                     break;
             }
 
-            // Os dados do renderizador são compartilhados com o asset do projeto: no Editor o SSAO fica como está.
             if (!Application.isEditor) SetAmbientOcclusion(asset, Level >= 2);
             QualitySettings.lodBias = Level == 0 ? 0.7f : Level == 1 ? 1.2f : 2f;
             QualitySettings.globalTextureMipmapLimit = Level == 0 ? 1 : 0;
@@ -165,7 +155,6 @@ public static class BTMGraphicsQuality
         }
     }
 
-    // O SSAO é o efeito mais caro do renderizador: só fica ligado na qualidade Alta.
     static void SetAmbientOcclusion(object asset, bool active)
     {
         if (!(Field(asset, "m_RendererDataList")?.GetValue(asset) is Array renderers)) return;
@@ -218,7 +207,6 @@ public static class BTMGraphicsQuality
             : Convert.ChangeType(value, field.FieldType));
     }
 
-    /// <summary>Reaplica o antisserrilhado depois que cada cena configura a própria câmera.</summary>
     sealed class Runner : MonoBehaviour
     {
         void OnEnable() => SceneManager.sceneLoaded += Loaded;

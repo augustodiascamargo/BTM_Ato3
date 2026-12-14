@@ -113,7 +113,6 @@ public class A1CampaignValidationRunner : MonoBehaviour
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
-        // Folga para PCs/Editor mais lentos: o sonho e a apresentação de combate avançam pelo tempo de jogo.
         deadline = Time.realtimeSinceStartup + 480;
         Application.logMessageReceived += OnLog;
     }
@@ -286,8 +285,6 @@ public class A1CampaignValidationRunner : MonoBehaviour
             !StoryProgression.ActOneComplete && StoryProgression.GetContinueScene() == "A1_Sonho_Ethan",
             "New game resets completion and starts at dream");
         SceneManager.LoadScene("A1_Sonho_Ethan");
-        // As páginas do sonho contam no máximo 0,075 s por quadro: com o Editor lento o espelho demora mais.
-        // Depois de 12 s o validador passa as páginas (como o Espaço do jogador) até chegar ao espelho.
         float dreamStart = Time.realtimeSinceStartup;
         float mirrorDeadline = dreamStart + 60f, nextAdvance = dreamStart + 12f;
         while (GameObject.Find("Espelho_na_Mao") == null && Time.realtimeSinceStartup < mirrorDeadline)
@@ -411,8 +408,6 @@ public class A1CampaignValidationRunner : MonoBehaviour
                         A1CampaignValidation.End();
                         yield break;
                     }
-                    // Jogo completo: antes do aviso de preparação roda a apresentação de combate do Ato 3
-                    // (câmera passa pelos guardas e pelo herói, tempo parado). Espera ela terminar.
                     float introDeadline = Time.realtimeSinceStartup + 3f;
                     while (FindAnyObjectByType<Act3CombatIntro>() == null && GameObject.Find("Aviso_Combate_Fabrica") == null &&
                            Time.realtimeSinceStartup < introDeadline)
@@ -528,8 +523,6 @@ public class A1CampaignValidationRunner : MonoBehaviour
                 }
 
                 yield return new WaitForSecondsRealtime(.4f);
-                // Se a fase reiniciou sozinha (Ethan descoberto) ou a cena trocou, registra a falha no relatório
-                // em vez de estourar uma exceção e deixar o relatório sem resultado.
                 if (player == null)
                 {
                     A1CampaignValidation.Check(false,
@@ -550,13 +543,11 @@ public class A1CampaignValidationRunner : MonoBehaviour
                         Physics.SyncTransforms();
                         yield return null;
                         yield return null;
-                        // Jogo completo: o selo do Ato 3 (Act3InteractMarker) no lugar do "[E]" em 3D.
                         A1CampaignValidation.Check(interaction.CurrentInteractable == point.GetComponent<A1Interactable>() &&
                             Act3InteractMarker.ShownKey == "E",
                             "The mirror offers the E prompt from the " + (side < 0f ? "left" : "right") + " side of the counter");
                     }
                 }
-                // O selo pode levar alguns quadros para aparecer (ex.: logo depois de reiniciar a fase).
                 float sealDeadline = Time.realtimeSinceStartup + 1.5f;
                 while (Act3InteractMarker.ShownKey != "E" && Time.realtimeSinceStartup < sealDeadline)
                     yield return null;
@@ -624,8 +615,6 @@ public class A1CampaignValidationRunner : MonoBehaviour
         Physics.SyncTransforms();
         var meter = player.GetComponent<EthanStealthMeter>();
         var health = player.GetComponent<A1PlayerHealth>();
-        // Conta pelo tempo de jogo (o mesmo que enche a barra): logo depois de reiniciar a fase os primeiros
-        // quadros podem demorar segundos reais e a barra ainda nem começou a encher.
         float firstExposureDeadline = Time.time + 2f;
         float firstExposureRealLimit = Time.realtimeSinceStartup + 15f;
         while (meter.Exposure <= .05f && !health.IsDead && Time.time < firstExposureDeadline &&
@@ -652,14 +641,12 @@ public class A1CampaignValidationRunner : MonoBehaviour
             yield return null;
         A1CampaignValidation.Check(meter.Exposure == 1f && Time.timeScale == 0 && health.IsDead && health.CurrentHealth == 0,
             source + " capture immediately empties Ethan health and pauses gameplay");
-        // A barra zerada aparece antes da tela de derrota, conforme a apresentação do HUD.
         while (GameObject.Find("TelaGameOver") == null && Time.realtimeSinceStartup < deadline)
             yield return null;
         A1CampaignValidation.Check(GameObject.Find("TelaGameOver") != null && Time.timeScale == 0,
             source + " shows defeat after the capture feedback");
         if (Time.timeScale == 0)
             yield return Capture("Stealth_" + source + "_GameOver.png");
-        // Inspect the reset on the first new frame, before fresh surveillance can fill it again.
         deadline = Time.realtimeSinceStartup + 5f;
         while (player != null && Time.realtimeSinceStartup < deadline)
             yield return null;

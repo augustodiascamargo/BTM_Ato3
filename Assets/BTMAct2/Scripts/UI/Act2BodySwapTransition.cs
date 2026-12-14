@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Troca de consciência no mesmo corpo; pose procedural sobre o rig humano existente.</summary>
 [DefaultExecutionOrder(10000)]
 public sealed class Act2BodySwapTransition : MonoBehaviour
 {
@@ -146,7 +145,6 @@ public sealed class Act2BodySwapTransition : MonoBehaviour
         poseApplied = true;
         head.localRotation *= Quaternion.Euler(10f * poseWeight, 0, -5f * poseWeight);
 
-        // Resolve o braço em duas articulações, levando a mão à têmpora sem alterar o avatar.
         Vector3 shoulder = upperArm.position;
         float a = Vector3.Distance(shoulder, forearm.position);
         float b = Vector3.Distance(forearm.position, hand.position);

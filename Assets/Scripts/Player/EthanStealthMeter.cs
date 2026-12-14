@@ -14,7 +14,6 @@ public sealed class EthanStealthMeter : MonoBehaviour
             A1SecurityCamera.GetPlayerExposure(transform),
             A1MuseumWatcher.GetPlayerExposure(transform),
             A1EnemyAI.GetPlayerStealthExposure(transform));
-        // Recupera a furtividade gradualmente fora da vigilância.
         Exposure = detected > 0f ? Mathf.Max(Exposure, detected) : Mathf.MoveTowards(Exposure, 0f, Time.deltaTime * .2f);
         if (Exposure >= 1f)
             GetComponent<A1PlayerHealth>()?.HandleSecurityDetection();

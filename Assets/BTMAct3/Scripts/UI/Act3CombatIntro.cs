@@ -5,15 +5,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Apresentação de entrada em combate, sóbria como o resto do jogo: o tempo para, a câmera passa devagar pelos
-/// guardas e depois pelo herói, com o nome em letras de época (IM Fell, a fonte dos títulos), um fio de bronze e
-/// barras de cinema finas. Cortes por um escurecer rápido; no fim tudo some enquanto a câmera volta para trás do jogador.
-/// Os personagens continuam animando (Animator em tempo não escalado) enquanto o resto fica parado.
-/// Espaço, Enter ou clique pulam. Uso: Act3CombatIntro.Play(...) e espere IsPlaying ficar falso (ou use onDone).
-/// Serve para todos os atos: a versão com Transform é usada no combate da fábrica do Ato 1 (A1FactoryTurnIntro),
-/// para a entrada em combate ter a mesma cara do Ato 3. As outras HUDs (de qualquer ato) somem durante a cena.
-/// </summary>
 public sealed class Act3CombatIntro : MonoBehaviour
 {
     public static bool IsPlaying { get; private set; }
@@ -33,7 +24,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
     readonly List<(Animator animator, AnimatorUpdateMode mode)> animators = new List<(Animator, AnimatorUpdateMode)>();
     bool skip;
 
-    // Tela
     RectTransform topBar, bottomBar, rule;
     Image dip, vignette;
     TMP_Text nameText, captionText;
@@ -45,7 +35,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
     static readonly Color Parchment = new Color(0.93f, 0.9f, 0.82f);
     static readonly Color Bronze = new Color(0.72f, 0.55f, 0.36f);
 
-    /// <summary>Toca a apresentação. Sem câmera ou sem inimigos vivos, chama onDone na hora.</summary>
     public static void Play(Transform hero, IEnumerable<FactoryGuardAI> foes, string heroName, string heroSubtitle,
         string enemyName, string enemySubtitle, Action onDone = null)
     {
@@ -56,7 +45,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
         Play(hero, alive, heroName, heroSubtitle, enemyName, enemySubtitle, onDone);
     }
 
-    /// <summary>Mesma apresentação com os inimigos como Transform (Atos 1 e 2, que não usam FactoryGuardAI).</summary>
     public static void Play(Transform hero, IEnumerable<Transform> foes, string heroName, string heroSubtitle,
         string enemyName, string enemySubtitle, Action onDone = null)
     {
@@ -83,7 +71,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
         IsPlaying = true;
         gameplayPosition = cam.transform.position;
         gameplayRotation = cam.transform.rotation;
-        // Se um "hit stop" estiver no meio (tempo quase parado), volta para o normal no fim.
         previousTimeScale = Time.timeScale >= 0.5f ? Time.timeScale : 1f;
         Time.timeScale = 0f;
         Pause();
@@ -104,10 +91,8 @@ public sealed class Act3CombatIntro : MonoBehaviour
         }
     }
 
-    // ------------------------------------------------------------------ roteiro
     IEnumerator Run()
     {
-        // 1) Os inimigos: o guarda mais perto do herói e quem está junto dele, com a câmera deslizando de lado.
         List<Transform> featured = Featured();
         Vector3 focus = Vector3.zero;
         foreach (Transform e in featured) focus += Chest(e);
@@ -116,7 +101,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
         foreach (Transform e in featured) spread = Mathf.Max(spread, Vector3.Distance(Flat(e.position), Flat(focus)));
         Vector3 toHero = Flat(hero.position - focus);
         if (toHero.sqrMagnitude < 0.01f) toHero = -hero.forward;
-        // De frente para os guardas (do lado do herói), um pouco de lado.
         Vector3 viewDir = BestDirection(focus, Quaternion.Euler(0f, 25f, 0f) * toHero.normalized, 2.4f + spread * 1.3f, out float viewDist);
         Vector3 side = Vector3.Cross(Vector3.up, viewDir).normalized;
         Vector3 a = Clear(focus, focus + viewDir * viewDist + side * 0.9f + Vector3.up * 0.15f);
@@ -128,7 +112,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
             cam.transform.rotation = Quaternion.LookRotation(focus + Vector3.up * 0.1f - cam.transform.position);
         });
 
-        // 2) O herói: plano baixo, de frente, aproximando.
         Vector3 heroFocus = Chest(hero) + Vector3.up * 0.15f;
         Vector3 heroDir = BestDirection(heroFocus, Flat(hero.forward).normalized, 2.3f, out float heroDist);
         Vector3 heroSide = Vector3.Cross(Vector3.up, heroDir).normalized;
@@ -142,7 +125,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
             cam.transform.rotation = Quaternion.LookRotation(heroFocus - cam.transform.position);
         });
 
-        // 3) Tudo some devagar e a câmera volta para trás do jogador.
         Vector3 c0 = cam.transform.position;
         Quaternion r0 = cam.transform.rotation;
         float textAlpha = titleGroup.alpha;
@@ -159,7 +141,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
         Finish();
     }
 
-    /// <summary>Corte: escurece rápido e clareia já no plano seguinte.</summary>
     IEnumerator Dip()
     {
         for (float t = 0f; t < 0.14f; t += Time.unscaledDeltaTime)
@@ -208,15 +189,11 @@ public sealed class Act3CombatIntro : MonoBehaviour
 
     readonly List<Canvas> hiddenCanvases = new List<Canvas>();
 
-    /// <summary>
-    /// Esconde as outras HUDs na tela durante a cena (a do Ato 3, a oficial do Ato 1, o aviso de arremesso do time...)
-    /// e mostra de novo só as que ela mesma escondeu.
-    /// </summary>
     void SetOtherHud(bool visible)
     {
         if (!visible)
         {
-            foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            foreach (Canvas c in FindObjectsByType<Canvas>())
                 if (c != null && c.enabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject != gameObject)
                 {
                     c.enabled = false;
@@ -236,7 +213,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
     static float Ease(float t) => t * t * (3f - 2f * t);
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
-    /// <summary>Guarda mais perto do herói e até mais dois a 5 m dele.</summary>
     List<Transform> Featured()
     {
         Transform nearest = enemies[0];
@@ -250,7 +226,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
         return list;
     }
 
-    /// <summary>Altura do peito pelo osso da cabeça (os modelos têm alturas diferentes).</summary>
     static Vector3 Chest(Transform character)
     {
         Animator an = character.GetComponentInChildren<Animator>();
@@ -258,7 +233,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
         return head != null ? head.position - Vector3.up * 0.3f : character.position + Vector3.up * 1.2f;
     }
 
-    /// <summary>Entre algumas direções perto da preferida, escolhe a que tem mais espaço livre (sem parede na frente).</summary>
     static Vector3 BestDirection(Vector3 focus, Vector3 preferred, float wanted, out float distance)
     {
         Vector3 best = preferred;
@@ -280,7 +254,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
         return best.normalized;
     }
 
-    /// <summary>Puxa a câmera para perto do foco se houver parede no caminho.</summary>
     static Vector3 Clear(Vector3 focus, Vector3 wanted)
     {
         Vector3 d = wanted - focus;
@@ -295,14 +268,12 @@ public sealed class Act3CombatIntro : MonoBehaviour
         c.GetComponentInParent<UnityEngine.AI.NavMeshAgent>() != null ||
         c.GetComponentInParent<CharacterController>() != null || c.attachedRigidbody != null;
 
-    // ------------------------------------------------------------------ pausa
     void Pause()
     {
-        foreach (Behaviour behaviour in FindObjectsByType<Behaviour>(FindObjectsSortMode.None))
+        foreach (Behaviour behaviour in FindObjectsByType<Behaviour>())
         {
             if (behaviour == null || !behaviour.enabled)
                 continue;
-            // Ato 3 / Ato 2 (scripts do time) e as cópias isoladas do Ato 1 (prefixo A1).
             if (behaviour is PlayerController || behaviour is PlayerPickup || behaviour is CameraController ||
                 behaviour is Act3Dodge || behaviour is PlayerInteraction || behaviour is Act3FreeFlow ||
                 behaviour is Act3Defense || behaviour is Act3LockOn ||
@@ -314,7 +285,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
                 paused.Add(behaviour);
             }
         }
-        // Quem aparece na apresentação continua respirando/em guarda mesmo com o tempo parado.
         var actors = new List<Transform>(enemies) { hero };
         foreach (Transform t in actors)
             foreach (Animator an in t.GetComponentsInChildren<Animator>())
@@ -334,14 +304,12 @@ public sealed class Act3CombatIntro : MonoBehaviour
             if (an != null)
                 an.updateMode = mode;
         animators.Clear();
-        // A câmera do time recalcula a órbita a partir de onde ela está (não dá um salto).
         if (cam != null && cam.TryGetComponent(out CameraController follow))
             follow.SyncOrbitToCurrentTransform();
         if (cam != null && cam.TryGetComponent(out A1CameraController followA1))
             followA1.SyncOrbitToCurrentTransform();
     }
 
-    // ------------------------------------------------------------------ tela
     bool fadeIn;
 
     void Show(string title, string caption, bool right)
@@ -373,7 +341,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
             if (d.a <= 0f) fadeIn = false;
         }
 
-        // Nome: aparece devagar, subindo poucos pixels; o fio de bronze se desenha logo depois.
         titleTime += dt;
         float a = Ease(Mathf.Clamp01((titleTime - 0.15f) / 0.6f));
         titleGroup.alpha = a;
@@ -448,7 +415,6 @@ public sealed class Act3CombatIntro : MonoBehaviour
     }
 
     static Sprite vignetteSprite;
-    /// <summary>Escurece as bordas da tela (centro transparente).</summary>
     static Sprite VignetteSprite()
     {
         if (vignetteSprite != null)

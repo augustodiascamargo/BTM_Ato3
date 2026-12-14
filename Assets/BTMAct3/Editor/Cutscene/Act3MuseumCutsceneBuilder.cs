@@ -9,33 +9,17 @@ using UnityEngine.Rendering;
 using UnityEngine.Timeline;
 using Object = UnityEngine.Object;
 
-/// <summary>
-/// Cutscene 3D do museu (fim do Ato 3) no mapa atual do museu do time ("Segundo Ato Reformulado", o mesmo da
-/// Primeira Parte do Ato 2, com as mesmas coordenadas do antigo "Segundo Ato final"):
-/// 1. Despertar (Ethan levanta perto do espelho partido e o pega) → 2. os 3 guardas chegam →
-/// 3. levado para os fundos → 4. interrogatório: a Guarda 1 confere o catálogo ( insertos do espelho e colar) →
-/// 5. liberado → 6. dias depois, no canto da biblioteca, lê o diário de Elisa → reflexo na vitrine.
-/// As falas vêm do Act3Ending (museumLines/finalLines); tudo fica editável na Timeline depois.
-/// Posições no mapa (metros, piso em y = -0,5) medidas na planta de colisão do mapa.
-/// </summary>
 public static class Act3MuseumCutsceneBuilder
 {
     const string ScenePath = "Assets/BTMAct3/Scenes/Act3_Museu_Cutscene.unity";
     const string TimelinePath = "Assets/BTMAct3/Cutscenes/Museu_Cutscene.playable";
     const string PropMaterials = "Assets/BTMAct3/Materials/Cutscene";
-    /// <summary>Mapa do museu: o mesmo FBX (e materiais) que o Ato 2 usa, para o jogo não mostrar dois museus diferentes.</summary>
     public const string MapPath = "Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Models/SegundoAtoReformulado.fbx";
     const float Floor = -0.5f;
 
-    // ------------------------------------------------------------------ pontos do mapa
-    // Salão do espelho: mesa coberta no meio (x 12,75–14,25; z -3,7 a -2,2; tampo em y 0,42) e porta dupla
-    // a oeste (x 10,25; z -2,8 a -1,9). A porta dá direto na galeria (z -4,4 a -0,5), que vai até x -9.
-    // A sala dos fundos é o canto oeste do salão norte (entrada x -9,25 a -6,25 em z -0,5).
-    // A biblioteca fica em x 3,2–7,8, z 9,8–21.
     static readonly Vector3 MirrorOnTable = new Vector3(13.7f, 0.43f, -3.45f);
     static readonly Vector3 HallDoor = new Vector3(10.25f, Floor, -2.35f);
 
-    /// <summary>Chamado pelo menu "Beyond The Mirror/Ato 3/2. Criar cena do museu (cutscene)" (Act3Builder).</summary>
     public static void Build()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -52,7 +36,6 @@ public static class Act3MuseumCutsceneBuilder
         AssetDatabase.DeleteAsset(ScenePath);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        // ---------------------------------------------------------- cenário e luz
         GameObject map = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MapPath));
         map.name = "Museu (Segundo Ato Reformulado)";
         CopyAct2Materials(map);
@@ -61,7 +44,7 @@ public static class Act3MuseumCutsceneBuilder
         Transform props = new GameObject("Objetos_Cutscene").transform;
         if (mirror != null)
         {
-            LayOnTable(mirror, MirrorOnTable); // o espelho partido em cima da mesa coberta, ao lado do Ethan
+            LayOnTable(mirror, MirrorOnTable);
             CrackMirror(mirror);
         }
         SmallTable(props, "Mesinha_Provas", new Vector3(-8.25f, Floor, 3.45f), new Vector3(0.6f, 0.8f, 0.6f));
@@ -70,16 +53,13 @@ public static class Act3MuseumCutsceneBuilder
         BuildLibraryCorner(props);
         Transform diary = Book(props, "Diario_Elisa", new Vector3(5.35f, Floor + 0.77f, 17.2f), -90f, new Color(0.26f, 0.14f, 0.08f), true);
 
-        // ---------------------------------------------------------- atores
         Transform marks = new GameObject("Marcas").transform;
         CutsceneActor ethan = Actor("Ethan", new Vector3(14.7f, Floor, -5.1f), 0f);
         CutsceneActor g1 = Actor("GuardaMuseu1", new Vector3(7.6f, Floor, -1.9f), 90f);
         CutsceneActor g2 = Actor("GuardaMuseu2", new Vector3(6.8f, Floor, -2.6f), 90f);
         CutsceneActor g3 = Actor("GuardaMuseu3", new Vector3(6.0f, Floor, -1.9f), 90f);
-        // Quem confere o catálogo na sala dos fundos é a Guarda 1 (antes era a Funcionária, sem sentido na história).
         CutsceneActor fax = g1;
 
-        // ---------------------------------------------------------- câmeras
         Camera main = new GameObject("Camera_Cutscene", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
         main.tag = "MainCamera";
         main.nearClipPlane = 0.05f;
@@ -88,7 +68,6 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Brain(main);
         Transform cams = new GameObject("Cameras_Cutscene").transform;
 
-        // ---------------------------------------------------------- cutscene
         Act3Ending ending = new GameObject("Act3_Final").AddComponent<Act3Ending>();
         string[] museum = Lines(ending, "museumLines");
         string[] final = Lines(ending, "finalLines");
@@ -120,20 +99,18 @@ public static class Act3MuseumCutsceneBuilder
         AnimationClip talkF = CutsceneClips.Kevin("Female/Social/Conversation/HumanF@Talk01");
 
         double t;
-        // ================================================================== 1. DESPERTAR
-        // Ethan acorda no chão do salão, levanta, vai até a mesa e pega o espelho partido.
         Transform ethanStart = Mark(marks, "Ethan_Chao", ethan.transform.position, 0f);
         Transform ethanMirror = Mark(marks, "Ethan_Mesa_Espelho", new Vector3(13.7f, Floor, -4.15f), 0f);
         CutsceneBuilderKit.Anim(anim[ethan], 0, getUp);
         double upEnd = getUp.length;
         CinemachineCamera camFloor = CutsceneBuilderKit.Camera(cams, "1a_Despertar",
-            new Vector3(14.4f, 0.2f, -7.4f), new Vector3(14.7f, -0.35f, -5.1f), 40f, Head(ethan)); // do sul: a mesa coberta fica ao fundo, não na frente
+            new Vector3(14.4f, 0.2f, -7.4f), new Vector3(14.7f, -0.35f, -5.1f), 40f, Head(ethan));
         CinemachineCamera camUp = CutsceneBuilderKit.Camera(cams, "1b_Levantando",
             new Vector3(16.4f, 0.9f, -6.5f), new Vector3(14.4f, 0.3f, -4.7f), 45f, Head(ethan));
         CinemachineCamera camTable = CutsceneBuilderKit.Camera(cams, "1c_Mesa_Espelho",
             new Vector3(12.3f, 1.0f, -5.0f), new Vector3(13.6f, 0.3f, -3.7f), 40f, null);
         CinemachineCamera camInHand = CutsceneBuilderKit.Camera(cams, "1d_Espelho_Na_Mao",
-            new Vector3(14.55f, 1.15f, -3.55f), new Vector3(13.8f, 0.8f, -4.25f), 34f, mirror); // ao lado do Ethan, longe do pano branco
+            new Vector3(14.55f, 1.15f, -3.55f), new Vector3(13.8f, 0.8f, -4.25f), 34f, mirror);
         CutsceneBuilderKit.Shot(c, camTrack, 0, 4.0, camFloor);
         CutsceneBuilderKit.Shot(c, camTrack, 4.0, upEnd + 0.4 - 4.0, camUp);
         double walkToMirror = upEnd + 0.2;
@@ -152,9 +129,7 @@ public static class Act3MuseumCutsceneBuilder
         t = Math.Max(mirrorLine + 0.4, inHand + 4.0);
         CutsceneBuilderKit.Shot(c, camTrack, inHand, t - inHand, camInHand);
 
-        // ================================================================== 2. OS GUARDAS CHEGAM
         double arrive = t - 1.5;
-        // Ethan para de olhar o espelho quando os guardas chegam (o espelho continua na mão dele).
         if (mirrorGrab != null) mirrorGrab.duration = t + 2.5 - mirrorGrab.start;
         Transform g1End = Mark(marks, "Guarda1_Ethan", new Vector3(12.2f, Floor, -3.95f), 90f);
         Transform g2End = Mark(marks, "Guarda2_Ethan", new Vector3(12.7f, Floor, -5.15f), 60f);
@@ -162,7 +137,6 @@ public static class Act3MuseumCutsceneBuilder
         WalkVia(c, move[g1], g1, arrive, HallDoor, g1End, ethan.transform);
         WalkVia(c, move[g2], g2, arrive + 0.5, HallDoor + new Vector3(0f, 0f, -0.2f), g2End, ethan.transform);
         WalkVia(c, move[g3], g3, arrive + 1.0, HallDoor, g3End, ethan.transform);
-        // Ethan se vira para os guardas.
         Transform ethanTurn = Mark(marks, "Ethan_Vira_Guardas", ethanMirror.position, -82f);
         TimelineClip turn = CutsceneBuilderKit.Move(c, move[ethan], t + 2.6, 1.2, ethanMirror, ethanTurn, g1End);
         turn.displayName = "Virar para os guardas";
@@ -189,8 +163,6 @@ public static class Act3MuseumCutsceneBuilder
         t = l3 + 0.4;
         CutsceneBuilderKit.Shot(c, camTrack, l2 + 0.3, t - (l2 + 0.3), camG2);
 
-        // ================================================================== 3. LEVADO PELA GALERIA
-        // No salão: todos vão para a porta. Corte para a galeria: a fila vem na direção da câmera.
         CutsceneBuilderKit.Move(c, move[g1], t - 0.2, 2.4, g1End, Mark(marks, "G1_Porta", HallDoor + new Vector3(0.3f, 0f, 0.05f), -90f));
         CutsceneBuilderKit.Move(c, move[ethan], t, 2.8, ethanTurn, Mark(marks, "Ethan_Porta", new Vector3(11.6f, Floor, -2.6f), -100f));
         CutsceneBuilderKit.Move(c, move[g2], t + 0.4, 2.8, g2End, Mark(marks, "G2_Porta", new Vector3(12.3f, Floor, -3.9f), -110f));
@@ -199,14 +171,13 @@ public static class Act3MuseumCutsceneBuilder
             new Vector3(14.6f, 1.5f, -0.9f), new Vector3(11.0f, 0.4f, -2.9f), 48f, Head(ethan));
         CutsceneBuilderKit.Shot(c, camTrack, t, 3.6, camLeave);
         double gallery = t + 3.6;
-        // Ordem na fila: Guarda 1 na frente, Ethan, Guarda 2, Guarda 3 (andando para oeste, -x).
         CutsceneActor[] row = { g1, ethan, g2, g3 };
         for (int i = 0; i < row.Length; i++)
         {
             float z = -1.8f + (i % 2 == 0 ? 0.1f : -0.1f);
             Transform a = Mark(marks, Short(row[i]) + "_Galeria_A", new Vector3(8.0f + i * 1.3f, Floor, z), -90f);
             Transform b = Mark(marks, Short(row[i]) + "_Galeria_B", new Vector3(-2.0f + i * 1.3f, Floor, z), -90f);
-            CutsceneBuilderKit.Move(c, move[row[i]], gallery, 6.3, a, b); // termina antes do corte para a sala
+            CutsceneBuilderKit.Move(c, move[row[i]], gallery, 6.3, a, b);
         }
         CinemachineCamera camGallery = CutsceneBuilderKit.Camera(cams, "3b_Galeria",
             new Vector3(-2.8f, 1.6f, -3.4f), new Vector3(4.0f, 0.4f, -1.8f), 44f, Head(ethan));
@@ -214,11 +185,10 @@ public static class Act3MuseumCutsceneBuilder
         Speak(lines, gallery + 0.4, museum[4], null, c);
         t = gallery + 6.6;
 
-        // ================================================================== 4. INTERROGATÓRIO
-        CutsceneBuilderKit.Fade(fade, t - 0.9, 1.8); // tela preta em t
+        CutsceneBuilderKit.Fade(fade, t - 0.9, 1.8);
         double room = t;
         Transform eRoom = Mark(marks, "Ethan_Sala", new Vector3(-7.7f, Floor, 2.15f), 0f);
-        Transform g1Room = Mark(marks, "G1_Sala_Catalogo", new Vector3(-7.75f, Floor, 3.95f), 180f); // na mesa do catálogo
+        Transform g1Room = Mark(marks, "G1_Sala_Catalogo", new Vector3(-7.75f, Floor, 3.95f), 180f);
         Transform g2Room = Mark(marks, "G2_Sala", new Vector3(-8.5f, Floor, 0.7f), 30f);
         Transform g3Room = Mark(marks, "G3_Sala", new Vector3(-7.7f, Floor, -0.3f), 0f);
         Place(c, move[ethan], room - 0.15, eRoom);
@@ -226,7 +196,6 @@ public static class Act3MuseumCutsceneBuilder
         Place(c, move[g2], room - 0.15, g2Room);
         Place(c, move[g3], room - 0.15, g3Room);
         Grab(c, faxGrab, room + 0.3, 16.0, catalog, false);
-        // Câmeras da sala dos fundos: entre as pessoas e de lado (por trás de alguém, o corpo tapa tudo).
         CinemachineCamera camRoom = CutsceneBuilderKit.Camera(cams, "4a_Sala_Fundos",
             new Vector3(-7.9f, 1.95f, 6.2f), new Vector3(-7.6f, 0.25f, 1.3f), 52f, null);
         CinemachineCamera camFax = CutsceneBuilderKit.Camera(cams, "4b_Guarda1_Catalogo",
@@ -239,7 +208,7 @@ public static class Act3MuseumCutsceneBuilder
         CinemachineCamera camMirrorHand = CutsceneBuilderKit.Camera(cams, "4e_Inserto_Espelho_Na_Mao",
             eRoom.position + new Vector3(0.85f, 1.05f, 0.75f), eRoom.position + new Vector3(0.25f, 0.75f, 0f), 32f, mirror);
         CutsceneBuilderKit.Shot(c, camTrack, room, 3.6, camRoom);
-        foreach (CutsceneActor g in new[] { g2, g3 }) // a Guarda 1 olha o catálogo (o gesto de pegar já vira a cabeça)
+        foreach (CutsceneActor g in new[] { g2, g3 })
             CutsceneBuilderKit.Look(c, look[g], room + 0.5, 30.0, ethan.transform);
         CutsceneBuilderKit.Look(c, look[ethan], room + 2.0, 22.0, fax.transform);
         double f1Start = room + 3.6;
@@ -247,7 +216,6 @@ public static class Act3MuseumCutsceneBuilder
         double f1 = Speak(lines, f1Start + 0.2, museum[5], fax, c);
         CutsceneBuilderKit.Shot(c, camTrack, f1Start + 5.5, 2.2, camNecklace);
         CutsceneBuilderKit.Shot(c, camTrack, f1Start + 7.7, 2.2, camMirrorHand);
-        // Para o inserto, Ethan ergue de novo o espelho que está na mão (começa fora de quadro, no inserto do colar).
         if (mirror != null)
             Grab(c, ethanGrab, f1Start + 6.2, 4.3, mirror, false);
         double f2Start = Math.Max(f1 + 0.2, f1Start + 5.6);
@@ -259,7 +227,6 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Anim(anim[fax], f2Start + 1.0, talkF, 4.0);
         t = f2 + 0.3;
 
-        // ================================================================== 5. LIBERADO
         CinemachineCamera camG3 = CutsceneBuilderKit.Camera(cams, "5a_Guarda3_Sem_Provas",
             CutsceneBuilderKit.OverShoulder(eRoom.position, g3Room.position, 0.7f, 1.3f, 1.62f),
             CutsceneBuilderKit.Eyes(g3Room.position, 1.55f), 34f, Head(g3));
@@ -267,7 +234,6 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Look(c, look[ethan], t, 5.0, g3.transform);
         double g3Line = Speak(lines, t + 0.2, museum[7], g3, c);
         CutsceneBuilderKit.Anim(anim[g3], t + 0.2, talkM, g3Line - t);
-        // O Guarda 3 sai da passagem; o Ethan sai pela galeria.
         double leave = g3Line + 0.2;
         CutsceneBuilderKit.Move(c, move[g3], leave - 0.6, 1.6, g3Room, Mark(marks, "G3_Abre_Passagem", new Vector3(-6.4f, Floor, -1.3f), -60f));
         Transform eExit1 = Mark(marks, "Ethan_Saida_1", new Vector3(-7.7f, Floor, -1.2f), 180f);
@@ -283,19 +249,18 @@ public static class Act3MuseumCutsceneBuilder
         {
             TimelineClip shown = mirrorShown.CreateDefaultClip();
             shown.start = 0;
-            shown.duration = leave + 2.0; // "vai para o bolso"
+            shown.duration = leave + 2.0;
         }
         t = Math.Max(freed, leave + 6.0) + 0.2;
 
-        // ================================================================== 6. DIAS DEPOIS: O DIÁRIO
-        CutsceneBuilderKit.Fade(fade, t - 1.0, 2.6); // tela preta em t + 0,3
+        CutsceneBuilderKit.Fade(fade, t - 1.0, 2.6);
         double lib = t + 0.3;
         exitShot.duration = lib - exitShot.start;
         Transform eLibA = Mark(marks, "Ethan_Biblioteca_Entrada", new Vector3(6.2f, Floor, 12.2f), 0f);
         Transform eLibB = Mark(marks, "Ethan_Mesa_Diario", new Vector3(6.05f, Floor, 17.2f), -90f);
-        Place(c, move[ethan], lib - 0.15, eLibA); // muda de lugar no preto
+        Place(c, move[ethan], lib - 0.15, eLibA);
         CutsceneBuilderKit.Move(c, move[ethan], lib + 0.4, 3.6, eLibA, eLibB, diary);
-        foreach (CutsceneActor g in new[] { g1, g2, g3 }) // os outros saem de cena
+        foreach (CutsceneActor g in new[] { g1, g2, g3 })
             Place(c, move[g], lib - 0.15, Mark(marks, Short(g) + "_Fora", new Vector3(-30f, Floor, -30f), 0f));
         CinemachineCamera camLib = CutsceneBuilderKit.Camera(cams, "6a_Biblioteca",
             new Vector3(4.0f, 1.7f, 19.6f), new Vector3(5.8f, 0.3f, 14.5f), 50f, Head(ethan));
@@ -304,7 +269,7 @@ public static class Act3MuseumCutsceneBuilder
         double take = lib + 4.2;
         TimelineClip diaryGrab = Grab(c, ethanGrab, take, 120.0, diary, true);
         CinemachineCamera camRead = CutsceneBuilderKit.Camera(cams, "6b_Lendo_Diario",
-            new Vector3(6.75f, 1.55f, 17.75f), new Vector3(5.65f, 0.72f, 17.1f), 40f, null); // por cima do ombro direito, olhando o diário nas mãos
+            new Vector3(6.75f, 1.55f, 17.75f), new Vector3(5.65f, 0.72f, 17.1f), 40f, null);
         double readStart = Math.Max(n2, take + 2.4);
         CutsceneBuilderKit.Shot(c, camTrack, lib, readStart + 0.2 - lib, camLib);
         double d1 = Speak(lines, readStart + 0.3, final[2], null, c);
@@ -316,10 +281,8 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Shot(c, camTrack, d2 + 0.2, last - d2 + 1.8, camFace);
         double end = last + 2.2;
         diaryGrab.duration = end - take;
-        // Escurece no fim (a Timeline acaba aqui; depois vem "BEYOND THE MIRROR — Fim.").
         CutsceneBuilderKit.Fade(fade, end - 1.2, 1.2, FadeClip.Tipo.Escurecer);
 
-        // Corpo vivo: andar enquanto se desloca e respirar (Idle) quando está parado.
         foreach (CutsceneActor a in move.Keys)
             FillBodyAnimation(c, anim[a], move[a], a == g1, end);
 
@@ -329,12 +292,6 @@ public static class Act3MuseumCutsceneBuilder
         Debug.Log("ACT3_MUSEUM_CUTSCENE_OK: " + ScenePath + " (" + CutsceneBuilderKit.Timeline(c).duration.ToString("0") + " s).");
     }
 
-    // ------------------------------------------------------------------ atores e trilhas
-    /// <summary>
-    /// Preenche a trilha de animação do ator: Walk durante os clips "Mover" (com a velocidade do passo
-    /// ajustada à distância), Idle em todo o resto. Clips já colocados (levantar, falar) têm prioridade.
-    /// Os clips gerados se sobrepõem 0,25 s aos vizinhos e a Timeline mistura um no outro.
-    /// </summary>
     static void FillBodyAnimation(CutsceneDirector c, AnimationTrack track, ActorMoveTrack moves, bool female, double end)
     {
         string g = female ? "Female" : "Male", x = female ? "HumanF" : "HumanM";
@@ -362,12 +319,11 @@ public static class Act3MuseumCutsceneBuilder
             walks.Add((k.start, k.end, dist / k.duration));
         }
 
-        // Fatias da linha do tempo: cada uma é "fixo", "andar" ou "parado".
         var cuts = new SortedSet<double> { 0, end };
         foreach (var f in fixedClips) { cuts.Add(Math.Max(0, f.start)); cuts.Add(Math.Min(end, f.end)); }
         foreach (var w in walks) { cuts.Add(Math.Max(0, w.start)); cuts.Add(Math.Min(end, w.end)); }
         double[] times = cuts.Where(v => v >= 0 && v <= end).ToArray();
-        var spans = new List<(double start, double end, int kind, double speed)>(); // 1 andar, 2 parado
+        var spans = new List<(double start, double end, int kind, double speed)>();
         for (int i = 0; i + 1 < times.Length; i++)
         {
             double a = times[i], b = times[i + 1], mid = (a + b) * 0.5;
@@ -395,7 +351,6 @@ public static class Act3MuseumCutsceneBuilder
             }
             else
             {
-                // Cada ator começa o Idle num ponto diferente, para não respirarem todos juntos.
                 clip.clipIn = (track.name.GetHashCode() & 0xff) / 255.0 * idle.length;
                 clip.displayName = "Parado";
             }
@@ -419,7 +374,6 @@ public static class Act3MuseumCutsceneBuilder
     static Transform Mark(Transform parent, string name, Vector3 position, float yaw) =>
         CutsceneBuilderKit.Point(parent, name, position, yaw);
 
-    /// <summary>Fala de alguém. A boca não mexe mais (deformava os modelos); "speaker" fica só como registro.</summary>
     static double Speak(SubtitleTrack track, double start, string cardLine, CutsceneActor speaker, CutsceneDirector c)
     {
         return CutsceneBuilderKit.Line(track, start, cardLine);
@@ -437,7 +391,6 @@ public static class Act3MuseumCutsceneBuilder
         return clip;
     }
 
-    /// <summary>Anda até a porta e depois até o destino (o vão da porta é estreito).</summary>
     static void WalkVia(CutsceneDirector c, ActorMoveTrack track, CutsceneActor actor, double start, Vector3 via, Transform end, Transform lookAtEnd)
     {
         Transform a = Mark(end.parent, actor.name + "_Inicio", actor.transform.position, actor.transform.eulerAngles.y);
@@ -448,7 +401,6 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Move(c, track, start + d1 / speed, d2 / speed + 0.3, door, end, lookAtEnd);
     }
 
-    /// <summary>Coloca o ator num lugar (num corte ou no preto), sem andar.</summary>
     static void Place(CutsceneDirector c, ActorMoveTrack track, double start, Transform at)
     {
         TimelineClip clip = CutsceneBuilderKit.Move(c, track, start, 0.3, at, at);
@@ -464,7 +416,6 @@ public static class Act3MuseumCutsceneBuilder
         return list;
     }
 
-    // ------------------------------------------------------------------ luz
     static void BuildLights()
     {
         RenderSettings.ambientMode = AmbientMode.Flat;
@@ -476,11 +427,9 @@ public static class Act3MuseumCutsceneBuilder
         Transform lights = new GameObject("Luzes_Noite").transform;
         Light moon = NewLight(lights, "Lua", LightType.Directional, new Color(0.55f, 0.62f, 0.85f), 0.35f, Vector3.zero, LightShadows.Soft);
         moon.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
-        // Até 4 luzes com sombra: lua + 3 holofotes nas áreas principais (teto em y 4,34).
         Spot(lights, "Holofote_Espelho", new Vector3(13.9f, 3.6f, -4.6f), new Vector3(13.6f, Floor, -3.9f), 4.5f, true);
         Spot(lights, "Holofote_Sala_Fundos", new Vector3(-7.4f, 3.6f, 2.9f), new Vector3(-7.7f, Floor, 2.2f), 4.0f, true);
         Spot(lights, "Holofote_Biblioteca", new Vector3(5.8f, 3.6f, 16.6f), new Vector3(5.4f, Floor, 17.2f), 4.2f, true);
-        // Preenchimento sem sombra pelo caminho.
         foreach (Vector3 p in new[] { new Vector3(11.8f, 3.0f, -3.2f), new Vector3(5.5f, 3.0f, -2.0f), new Vector3(-1.5f, 3.0f, -2.0f),
                      new Vector3(-7.5f, 3.0f, -1.5f), new Vector3(6.0f, 3.0f, 12.8f) })
             NewLight(lights, "Preenchimento", LightType.Point, new Color(1f, 0.82f, 0.6f), 1.6f, p, LightShadows.None).range = 7f;
@@ -507,7 +456,6 @@ public static class Act3MuseumCutsceneBuilder
         l.range = 7f;
     }
 
-    // ------------------------------------------------------------------ objetos de cena
     static Material Mat(string name, Color color, float smooth = 0.3f, bool unlit = false)
     {
         string path = PropMaterials + "/" + name + ".mat";
@@ -535,7 +483,6 @@ public static class Act3MuseumCutsceneBuilder
         return go;
     }
 
-    /// <summary>Rachaduras no espelho de mão (linhas escuras sobre o vidro, presas ao espelho).</summary>
     static void CrackMirror(Transform mirror)
     {
         Renderer glass = mirror.GetComponentsInChildren<Renderer>().Where(r => r.name.Contains("pDisc")).OrderByDescending(r => r.bounds.size.sqrMagnitude).FirstOrDefault();
@@ -560,11 +507,6 @@ public static class Act3MuseumCutsceneBuilder
 
     const string NecklaceModel = "Assets/BTMAct3/Modelos/Museu/Colar/Colar.fbx";
 
-    /// <summary>
-    /// Colar do time (Modelos/Museu/Colar, convertido do colar.mb do Maya), deitado e com ~22 cm de comprimento.
-    /// Correntes e pingente em ouro; as pedrinhas (material "openPBR_shader1" no Maya) em vermelho escuro.
-    /// Sem o modelo, monta um colar simples de contas.
-    /// </summary>
     static Transform Necklace(Transform parent, Vector3 center)
     {
         GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(NecklaceModel);
@@ -584,7 +526,6 @@ public static class Act3MuseumCutsceneBuilder
                     mats[i] = mats[i] != null && mats[i].name.Contains("openPBR_shader") ? gemMat : goldMat;
                 r.sharedMaterials = mats;
             }
-            // Escala: maior medida horizontal = 22 cm; depois apoia na superfície, centrado.
             Bounds bb = Encapsulated(inst);
             float size = Mathf.Max(bb.size.x, bb.size.z);
             if (size > 0.0001f) inst.transform.localScale *= 0.22f / size;
@@ -620,7 +561,6 @@ public static class Act3MuseumCutsceneBuilder
         return root;
     }
 
-    /// <summary>Livro com dois estados (fechado/aberto) para o ator pegar e ler.</summary>
     static Transform Book(Transform parent, string name, Vector3 position, float yaw, Color cover, bool openable)
     {
         Transform root = new GameObject(name).transform;
@@ -656,14 +596,12 @@ public static class Act3MuseumCutsceneBuilder
         Box(parent, name, floorPoint + Vector3.up * (size.y * 0.5f), size, wood);
     }
 
-    /// <summary>Canto de biblioteca/documentos (x 3,2–7,8, z 9,8–21): duas estantes na parede oeste e uma mesa.</summary>
     static void BuildLibraryCorner(Transform parent)
     {
         Transform root = new GameObject("Canto_Biblioteca").transform;
         root.SetParent(parent, false);
         Material wood = Mat("Madeira_Movel", new Color(0.32f, 0.2f, 0.12f), 0.35f);
         Material dark = Mat("Madeira_Escura", new Color(0.18f, 0.11f, 0.07f), 0.3f);
-        // Mesa (Ethan lê do lado leste, olhando para as estantes).
         Box(root, "Mesa_Tampo", new Vector3(5.2f, Floor + 0.74f, 17.2f), new Vector3(0.7f, 0.05f, 1.2f), wood);
         foreach (var leg in new[] { new Vector2(-0.3f, -0.55f), new Vector2(0.3f, -0.55f), new Vector2(-0.3f, 0.55f), new Vector2(0.3f, 0.55f) })
             Box(root, "Mesa_Perna", new Vector3(5.2f + leg.x, Floor + 0.36f, 17.2f + leg.y), new Vector3(0.05f, 0.72f, 0.05f), dark);
@@ -695,7 +633,6 @@ public static class Act3MuseumCutsceneBuilder
         }
     }
 
-    /// <summary>Deita o espelho de mão (vidro para cima) sobre uma superfície, com o centro em "point".</summary>
     static void LayOnTable(Transform mirror, Vector3 point)
     {
         Transform glass = FindDeep(mirror, "Vishhhh:pDisc2");
@@ -719,10 +656,6 @@ public static class Act3MuseumCutsceneBuilder
     const string Act2Scene = "Assets/BTMAct2/Scenes/Primeira Parte.unity";
     const string Act2MapName = "Museu_Ato2Novo1";
 
-    /// <summary>
-    /// Os materiais do museu do Ato 2 são trocados objeto por objeto na cena da Primeira Parte (não no FBX).
-    /// Copia os mesmos materiais (pelo caminho de cada peça no mapa) para o museu da cutscene ficar idêntico.
-    /// </summary>
     static void CopyAct2Materials(GameObject map)
     {
         var scene = EditorSceneManager.OpenScene(Act2Scene, OpenSceneMode.Additive);

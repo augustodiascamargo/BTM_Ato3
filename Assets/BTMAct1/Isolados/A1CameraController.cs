@@ -69,7 +69,6 @@ public class A1CameraController : MonoBehaviour
         if (cachedTarget != target) RestoreCloseMeshes();
         if (target == null)
             return;
-        // Se o jornal estiver aberto, libera o cursor do mouse e congela a câmera
         if (A1PlayerController.IsGameplayBlocked)
         {
             Cursor.lockState = CursorLockMode.None;
@@ -92,7 +91,6 @@ public class A1CameraController : MonoBehaviour
         bool locked = lockedTarget != null;
         if (wasLocked && !locked)
         {
-            // Continue from the displayed orbit without snapping on release.
             yaw = smoothYaw;
             pitch = smoothPitch;
             yawVelocity = pitchVelocity = 0;
@@ -132,16 +130,12 @@ public class A1CameraController : MonoBehaviour
             var hit = obstructionHits[i];
             if (hit.transform == target || hit.transform.IsChildOf(target))
                 continue;
-            // A released item is no longer under the player hierarchy. Small
-            // throwable props must not collapse the camera boom as they pass it.
-            // Check the owning body so untagged child colliders are covered too.
             var body = hit.collider.attachedRigidbody;
             if (body != null && body.CompareTag("Throwable"))
                 continue;
             safeDistance = Mathf.Min(safeDistance, Mathf.Max(.08f, hit.distance - .08f));
         }
 
-        // Retract immediately at walls; ease back out after the obstruction clears.
         if (safeDistance < currentDistance)
         {
             currentDistance = safeDistance;

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Desligar as câmeras não interrompe a vigilância dos guardas.
 public class A1MuseumWatcher : MonoBehaviour
 {
     private float exposure;
@@ -10,7 +9,7 @@ public class A1MuseumWatcher : MonoBehaviour
     public static float GetPlayerExposure(Transform target)
     {
         float result = 0f;
-        foreach (var watcher in FindObjectsByType<A1MuseumWatcher>(FindObjectsSortMode.None))
+        foreach (var watcher in FindObjectsByType<A1MuseumWatcher>())
             if (watcher.isActiveAndEnabled && watcher.player != null && watcher.player.transform == target)
                 result = Mathf.Max(result, watcher.Exposure);
         return result;

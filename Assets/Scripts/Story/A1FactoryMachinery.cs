@@ -47,8 +47,6 @@ internal static class A1FactoryMachinery
 
     private static void PlaceSpinningMachines(Transform layout)
     {
-        // The textile FBX imports the machines as loose parts. Group the parts in the spinning bay
-        // around their original drive wheels before moving or hiding whole machines.
         var sourceBay = new Bounds();
         sourceBay.SetMinMax(new Vector3(-11.90f, -.12f, -4.39f), new Vector3(-7.80f, 1.03f, 3.54f));
         var parts = new List<(MeshRenderer Renderer, Vector3 Center)>();

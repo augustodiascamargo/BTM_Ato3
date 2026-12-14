@@ -6,11 +6,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Timeline;
 
-/// <summary>
-/// Cena curta (~16 s) que usa todas as peças da ferramenta de cutscene: cortes de câmera (Cinemachine),
-/// legendas, ator andando de A até B, olhares, gesto (trilha Animation) e fade. Serve de exemplo para o
-/// time e para testar a ferramenta. Fica fora do Build.
-/// </summary>
 public static class Act3CutsceneTestBuilder
 {
     const string ScenePath = "Assets/BTMAct3/Scenes/Act3_Teste_Cutscene.unity";
@@ -29,7 +24,6 @@ public static class Act3CutsceneTestBuilder
         AssetDatabase.DeleteAsset(ScenePath);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
-        // Palco simples.
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Chao";
         ground.transform.localScale = new Vector3(2f, 1f, 2f);
@@ -43,7 +37,6 @@ public static class Act3CutsceneTestBuilder
         sun.transform.rotation = Quaternion.Euler(40f, 150f, 0f);
         sun.intensity = 1.4f;
 
-        // Atores.
         GameObject ethan = Actor("Ethan", new Vector3(-2.4f, 0f, -1.2f), 30f);
         GameObject guard = Actor("GuardaMuseu1", new Vector3(1.6f, 0f, 1.4f), -120f);
         GameObject fat = Actor("GuardaMuseu3", new Vector3(2.6f, 0f, 0.2f), -100f);
@@ -51,7 +44,6 @@ public static class Act3CutsceneTestBuilder
         Transform a = CutsceneBuilderKit.Point(props, "Ethan_A", ethan.transform.position, 30f);
         Transform b = CutsceneBuilderKit.Point(props, "Ethan_B", new Vector3(0.1f, 0f, 0.5f), 60f);
 
-        // Câmeras.
         Camera main = Camera.main;
         main.nearClipPlane = 0.05f;
         CutsceneBuilderKit.Brain(main);
@@ -59,14 +51,12 @@ public static class Act3CutsceneTestBuilder
         Transform ethanHead = CutsceneBuilderKit.HeadTarget(ethan);
         Transform guardHead = CutsceneBuilderKit.HeadTarget(guard);
         CinemachineCamera wide = CutsceneBuilderKit.Camera(cams, "Cam_Aberta", new Vector3(-0.5f, 1.9f, -5.2f), new Vector3(0.3f, 1f, 0.6f), 45f, ethanHead);
-        // Plano e contraplano por cima do ombro, a partir de onde os dois estarão quando falarem.
         Vector3 ethanAt = b.position, guardAt = guard.transform.position;
         CinemachineCamera onGuard = CutsceneBuilderKit.Camera(cams, "Cam_Guarda", CutsceneBuilderKit.OverShoulder(ethanAt, guardAt),
             CutsceneBuilderKit.Eyes(guardAt), 32f, guardHead);
         CinemachineCamera onEthan = CutsceneBuilderKit.Camera(cams, "Cam_Ethan", CutsceneBuilderKit.OverShoulder(guardAt, ethanAt),
             CutsceneBuilderKit.Eyes(ethanAt), 32f, ethanHead);
 
-        // Cutscene.
         CutsceneDirector c = CutsceneBuilderKit.NewCutscene("Cutscene_Teste", TimelinePath, true);
         CinemachineTrack camTrack = CutsceneBuilderKit.Track<CinemachineTrack>(c, "Câmeras", main.GetComponent<CinemachineBrain>());
         SubtitleTrack lines = CutsceneBuilderKit.Track<SubtitleTrack>(c, "Legendas", c.UI);

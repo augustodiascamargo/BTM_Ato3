@@ -17,7 +17,7 @@ public class A1CollectibleItem : MonoBehaviour
             return;
         collected = true;
         if (inventory == null)
-            inventory = FindObjectOfType<PlayerInventory>();
+            inventory = FindAnyObjectByType<PlayerInventory>();
         if (inventory != null)
             inventory.AddItem(itemName);
         A1GameFlowManager.MarkNoteFound();

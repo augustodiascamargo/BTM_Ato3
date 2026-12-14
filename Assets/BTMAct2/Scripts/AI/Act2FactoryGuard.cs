@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Na área dos guardas (portão de carga), um único flagrante encerra a tentativa de Elisa.</summary>
 public sealed class Act2FactoryGuard : MonoBehaviour
 {
     private Act2FactoryGameplay flow;

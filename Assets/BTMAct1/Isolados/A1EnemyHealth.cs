@@ -204,7 +204,6 @@ public class A1EnemyHealth : MonoBehaviour
         var modelAnimator = GetComponent<A1EnemyModelAnimator>();
         if (modelAnimator != null)
             modelAnimator.enabled = false;
-        // Keep the skeleton alive through the fall, then hold the final pose before removal.
         Destroy(gameObject, deathDuration + deathDespawnDelay);
     }
 

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Os golpes mantêm a animação dos braços, com uma postura mais fechada para o vestido.
 [DefaultExecutionOrder(90)]
 public sealed class ElisaCombatStance : MonoBehaviour
 {
@@ -26,8 +25,6 @@ public sealed class ElisaCombatStance : MonoBehaviour
     A1PlayerPickup pickup;
     Quaternion standingNeck, standingHead;
     float crouchBlend;
-    // The retargeted second strike rotates Spine by over 80 degrees.
-    // Bound each torso joint's motion to avoid wringing the waistband.
     static readonly float[] TorsoLimits = { 30f, 25f, 25f };
     Vector3 standingHips;
     bool hasStandingPose;
@@ -58,8 +55,6 @@ public sealed class ElisaCombatStance : MonoBehaviour
         upperArms = new[] { animator.GetBoneTransform(HumanBodyBones.LeftUpperArm), animator.GetBoneTransform(HumanBodyBones.RightUpperArm) };
         hands = new[] { animator.GetBoneTransform(HumanBodyBones.LeftHand), animator.GetBoneTransform(HumanBodyBones.RightHand) };
         armRotations = new Quaternion[2];
-        // Bind pose expresses a supported wrist on this custom rig. Weapon
-        // clips otherwise bend its unarticulated hands almost perpendicular.
         wristRest = new[] { hands[0].localRotation, hands[1].localRotation };
         neck = animator.GetBoneTransform(HumanBodyBones.Neck);
         head = animator.GetBoneTransform(HumanBodyBones.Head);
@@ -89,7 +84,6 @@ public sealed class ElisaCombatStance : MonoBehaviour
         foreach (string attack in Attacks)
             attacking |= state.IsName("Base Layer." + attack)
                 || (animator.IsInTransition(0) && next.IsName("Base Layer." + attack));
-        // A restrição só atua nos ataques e na sua breve saída.
         if (dead || airborne || crouching)
         {
             blend = 0;
@@ -125,8 +119,6 @@ public sealed class ElisaCombatStance : MonoBehaviour
         }
         for (int i = 0; i < upperArms.Length; i++)
         {
-            // Restore the clip's world-space arm direction after changing its
-            // parent chain. Local rotations alone would turn the whole strike.
             upperArms[i].rotation = armRotations[i];
             Quaternion animated = hands[i].localRotation;
             Quaternion supported = Quaternion.RotateTowards(wristRest[i], animated, 20f);
@@ -144,8 +136,6 @@ public sealed class ElisaCombatStance : MonoBehaviour
         Quaternion leftWrist = hands[0].rotation, rightWrist = hands[1].rotation;
         for (int i = 0; i < upperArms.Length; i++)
             armRotations[i] = upperArms[i].rotation;
-        // Keep some forward lean, while avoiding the folded torso and downward
-        // gaze of the stock crouch on Elisa's proportions.
         for (int i = 0; i < torso.Length; i++)
             if (torso[i] != null)
                 torso[i].localRotation = Quaternion.Slerp(torso[i].localRotation,
@@ -155,8 +145,6 @@ public sealed class ElisaCombatStance : MonoBehaviour
                 Quaternion.RotateTowards(standingNeck, neck.localRotation, 15f), crouchBlend);
         head.localRotation = Quaternion.Slerp(head.localRotation,
             Quaternion.RotateTowards(standingHead, head.localRotation, 15f), crouchBlend);
-        // Straightening the torso must not lift her head out of the crouch
-        // collider. Lower the pelvis by the exact height gained instead.
         hips.position += animator.transform.up * (headHeight - Vector3.Dot(head.position, animator.transform.up));
         for (int i = 0; i < upperArms.Length; i++)
             upperArms[i].rotation = armRotations[i];

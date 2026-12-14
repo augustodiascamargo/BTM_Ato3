@@ -141,22 +141,22 @@ public class A1GameFlowManager : MonoBehaviour
                 target = GameObject.Find("InteractionsTest");
                 break;
             case 1:
-                A1CollectibleItem note = FindObjectOfType<A1CollectibleItem>();
+                A1CollectibleItem note = FindAnyObjectByType<A1CollectibleItem>();
                 target = note != null ? note.gameObject : null;
                 break;
             case 2:
-                A1KeyPickup key = FindObjectOfType<A1KeyPickup>();
+                A1KeyPickup key = FindAnyObjectByType<A1KeyPickup>();
                 if (key != null)
                     target = key.gameObject;
                 else
                 {
-                    A1EnemyKeyCarrier guard = FindObjectOfType<A1EnemyKeyCarrier>();
+                    A1EnemyKeyCarrier guard = FindAnyObjectByType<A1EnemyKeyCarrier>();
                     target = guard != null ? guard.gameObject : null;
                 }
 
                 break;
             case 3:
-                A1WarehouseDoor[] doors = FindObjectsOfType<A1WarehouseDoor>();
+                A1WarehouseDoor[] doors = FindObjectsByType<A1WarehouseDoor>();
                 foreach (A1WarehouseDoor door in doors)
                     if (door != null && !door.IsOpen)
                     {
@@ -166,7 +166,7 @@ public class A1GameFlowManager : MonoBehaviour
 
                 break;
             case 4:
-                foreach (A1Interactable interactable in FindObjectsOfType<A1Interactable>())
+                foreach (A1Interactable interactable in FindObjectsByType<A1Interactable>())
                     if (interactable != null && interactable.HasMirrorTransition)
                     {
                         target = interactable.gameObject;
@@ -175,7 +175,7 @@ public class A1GameFlowManager : MonoBehaviour
 
                 break;
             case 5:
-                foreach (A1Interactable interactable in FindObjectsOfType<A1Interactable>())
+                foreach (A1Interactable interactable in FindObjectsByType<A1Interactable>())
                     if (interactable != null && interactable.isMuseumEpilogue)
                     {
                         target = interactable.gameObject;

@@ -157,7 +157,7 @@ public sealed class MuseumTextureUXProbe : MonoBehaviour
         yield return SceneManager.LoadSceneAsync("MenuInicial");
         yield return new WaitForSecondsRealtime(2);
         var events = EventSystem.current;
-        var menu = FindObjectsByType<A1BotaoJogar>(FindObjectsSortMode.None).First(a => a.name == "AcoesMenu");
+        var menu = FindObjectsByType<A1BotaoJogar>().First(a => a.name == "AcoesMenu");
         var panel = menu.transform.parent.Find("MenuPrincipal");
         menu.MostrarPainel("MenuPrincipal");
         Check(events.currentSelectedGameObject == panel.GetComponentsInChildren<Button>()[0].gameObject, "Menu inicia com foco na primeira ação");
@@ -192,7 +192,7 @@ public sealed class MuseumTextureUXProbe : MonoBehaviour
             {
                 var map = spec.maps.FirstOrDefault(m => !string.IsNullOrEmpty(m.path) &&
                     (m.slot.ToLowerInvariant().Contains("diffuse") || m.slot.ToLowerInvariant().Contains("basecolor")));
-                if (map == null) continue; // Missing source files are recorded in the delivery manifest.
+                if (map == null) continue;
                 var material = materials.FirstOrDefault(m => MuseumDeliveryAssembly.MatchesMaterial(spec.name, m.name));
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(map.path);
                 Check(material != null && texture != null && material.GetTexture("_BaseMap") == texture,
@@ -218,7 +218,7 @@ public sealed class MuseumTextureUXProbe : MonoBehaviour
         var target = new RenderTexture(width, height, 24);
         var previousTarget = camera.targetTexture;
         var previousActive = RenderTexture.active;
-        var canvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
+        var canvases = FindObjectsByType<Canvas>().Where(c => c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
         camera.targetTexture = target;
         foreach (var canvas in canvases)
         {
@@ -229,7 +229,7 @@ public sealed class MuseumTextureUXProbe : MonoBehaviour
         Canvas.ForceUpdateCanvases(); camera.Render();
         if (checkText)
         {
-            foreach (var label in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Where(t => t is TextMeshProUGUI && t.gameObject.activeInHierarchy && (t.transform.IsChildOf(GameObject.Find("InventarioDoJogador").transform) || t.transform.root.name == "Canvas_Dialogo_Museu")))
+            foreach (var label in FindObjectsByType<TMP_Text>().Where(t => t is TextMeshProUGUI && t.gameObject.activeInHierarchy && (t.transform.IsChildOf(GameObject.Find("InventarioDoJogador").transform) || t.transform.root.name == "Canvas_Dialogo_Museu")))
             {
                 label.ForceMeshUpdate();
                 Check(!label.isTextOverflowing, name + ": texto cabe em " + label.name);

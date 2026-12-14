@@ -3,10 +3,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.AI;
 using Unity.AI.Navigation;
 
-/// <summary>
-/// Builds a clearly temporary, collision-ready museum blockout for the Ato 2
-/// scene while the author's final map is being prepared.
-/// </summary>
 public static class Act2TemporaryMuseumBlockout
 {
     private const string SceneName = "Primeira Parte";
@@ -33,8 +29,6 @@ public static class Act2TemporaryMuseumBlockout
         if (scene.name != SceneName || GameObject.Find(RootName) != null)
             return;
 
-        // A cena com o FBX novo já contém a geometria e a navegação do museu.
-        // Não gerar por cima dela os corredores e paredes do blockout antigo.
         if (GameObject.Find("Museu_Ato2Novo1") != null)
         {
             try
@@ -78,7 +72,6 @@ public static class Act2TemporaryMuseumBlockout
         GameObject rootObject = new GameObject(RootName);
         Transform root = rootObject.transform;
 
-        // Rota principal provisória indicada para a primeira parte de Ethan.
         BuildRoom(root, "TMP_Corredor_3", 0f, -3f, 10f, 10f,
             southDoor: false, northDoor: true, westDoor: false, eastDoor: false, corridor: true);
         BuildCircularRevolts(root);
@@ -93,8 +86,6 @@ public static class Act2TemporaryMuseumBlockout
         BuildRoom(root, "TMP_Area_de_Seguranca", 0f, 59f, 14f, 14f,
             southDoor: true, northDoor: false, westDoor: false, eastDoor: false, corridor: false);
 
-        // Salas laterais citadas no planejamento. As ligações e dimensões são
-        // apenas blockout para orientar a exploração, não o mapa definitivo.
         BuildRoom(root, "TMP_Acesso_Banheiro", 4.75f, 45f, 2.5f, 4f,
             southDoor: false, northDoor: false, westDoor: true, eastDoor: true, corridor: true);
         BuildRoom(root, "TMP_Banheiro", 10f, 45f, 8f, 8f,
@@ -104,7 +95,6 @@ public static class Act2TemporaryMuseumBlockout
         BuildRoom(root, "TMP_Segunda_Sala_RI", -10f, 45f, 8f, 8f,
             southDoor: false, northDoor: false, westDoor: false, eastDoor: true, corridor: false);
 
-        // Rota secundária provisória prevista para a investigação documental.
         BuildRoom(root, "TMP_Corredor_6", 13f, 9f, 10f, 4f,
             southDoor: false, northDoor: false, westDoor: true, eastDoor: true, corridor: true);
         BuildRoom(root, "TMP_Corredor_5", 22f, 9f, 8f, 4f,
@@ -112,7 +102,6 @@ public static class Act2TemporaryMuseumBlockout
         BuildRoom(root, "TMP_Biblioteca_de_Documentos", 33f, 9f, 14f, 12f,
             southDoor: false, northDoor: false, westDoor: true, eastDoor: false, corridor: false);
 
-        // Ramal em L do Corredor 4 mostrado na planta; termina em área de exposição.
         BuildRoom(root, "TMP_Corredor_4", -13f, 9f, 10f, 4f,
             southDoor: false, northDoor: false, westDoor: true, eastDoor: true, corridor: true);
         BuildRoom(root, "TMP_Acesso_Corredor_4", -20f, 9f, 4f, 4f,
@@ -124,7 +113,6 @@ public static class Act2TemporaryMuseumBlockout
         AddBox(root, "TMP_Vitrine_Corredor_4", new Vector3(-21.5f, FloorTopY + 0.55f, -5f),
             new Vector3(2f, 1.1f, 1.2f), furnitureMaterial);
 
-
         AddRevoltsExhibits(root);
         AddIndustrialExhibits(root, 0f, 33f, "TMP_RI1");
         AddIndustrialExhibits(root, -10f, 45f, "TMP_RI2");
@@ -134,7 +122,6 @@ public static class Act2TemporaryMuseumBlockout
         AddLibraryShelves(root);
         AddEthanList(root);
         AddFirstDayMissionInteractions(root);
-        // Coleta somente a geometria provisória, antes de inserir os personagens.
         var navigation = rootObject.AddComponent<NavMeshSurface>();
         navigation.collectObjects = CollectObjects.Children;
         navigation.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -158,7 +145,6 @@ public static class Act2TemporaryMuseumBlockout
         if (captions == null) captions = root.gameObject.AddComponent<Act2LocationCaption>();
         captions.AddRoom("Sala das Revoltas", new Bounds(new Vector3(0, 2, 9), new Vector3(15.5f, 6, 13.5f)));
         const int segments = 64;
-        // Piso em leque: malha plana não convexa, com collider apenas no piso.
         var vertices = new Vector3[segments + 1];
         var triangles = new int[segments * 3];
         vertices[0] = new Vector3(0, FloorTopY, 9);
@@ -188,7 +174,6 @@ public static class Act2TemporaryMuseumBlockout
             Vector3 start = vertices[i + 1];
             Vector3 end = vertices[(i + 1) % segments + 1];
             Vector3 middle = (start + end) * 0.5f;
-            // Aberturas reais nos quatro eixos; nenhuma caixa fecha o interior da sala.
             if (Mathf.Abs(middle.x) < 1.6f || Mathf.Abs(middle.z - 9) < 1.6f) continue;
             var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
             wall.name = "TMP_Revoltas_Parede_Curva_" + i;
@@ -198,7 +183,6 @@ public static class Act2TemporaryMuseumBlockout
             wall.transform.localScale = new Vector3(WallThickness, WallHeight, Vector3.Distance(start, end) + 0.04f);
             wall.GetComponent<Renderer>().sharedMaterial = wallMaterial;
         }
-        // Peça central e vitrines distribuídas ao redor, como na planta.
         var center = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         center.name = "TMP_Revoltas_Pedestal_Central";
         center.transform.SetParent(root, false);
@@ -394,8 +378,6 @@ public static class Act2TemporaryMuseumBlockout
     }
     private static void AddFirstDayMissionInteractions(Transform root)
     {
-        // Pontos de interação provisórios para tornar jogável a sequência conhecida
-        // de Ethan. Pistas específicas e o tipo do pertence continuam indefinidos.
         AddMissionNode(root, "TMP_Interacao_Expositor_Revoltas",
             new Vector3(0f, FloorTopY + 0.9f, 12f), "investigar_sala_revoltas", "expositor_central",
             "EXAMINAR EXPOSITOR", "Expositor central",
@@ -466,7 +448,7 @@ public static class Act2TemporaryMuseumBlockout
 
     private static void AttachInventoryToPlayer()
     {
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
         if (player == null) return;
         Act2Inventory inventory = player.GetComponent<Act2Inventory>();
         if (inventory == null) inventory = player.gameObject.AddComponent<Act2Inventory>();
@@ -574,7 +556,6 @@ public static class Act2TemporaryMuseumBlockout
         }
         else
         {
-            // Sai da sala do objeto e volta: a ausência cria uma janela de busca.
             positions = new[] { new Vector2(-11, 42), new Vector2(-7.2f, 45), new Vector2(-2, 45),
                 new Vector2(-2, 49), new Vector2(-2, 45), new Vector2(-7.2f, 45), new Vector2(-12.8f, 44.8f) };
             initialPause = 3f;

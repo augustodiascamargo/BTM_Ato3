@@ -5,15 +5,6 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Playables;
 
-/// <summary>
-/// Toca uma cutscene feita na Timeline (PlayableDirector no mesmo objeto):
-/// - escurece/clareia no começo e no fim e abre as barras de cinema;
-/// - pausa a jogabilidade (controle do jogador, câmera, interação) e esconde o cursor;
-/// - deixa pular segurando Espaço ou Esc (com aviso e progresso no canto da tela);
-/// - no fim (ou ao pular), avisa quem chamou (evento "Ao terminar" / Finished).
-/// Para editar: falas na trilha de Legendas, câmeras na trilha do Cinemachine, atores nas trilhas
-/// "Mover ator", "Olhar" e Animation. Nada disso precisa de código.
-/// </summary>
 [RequireComponent(typeof(PlayableDirector))]
 public sealed class CutsceneDirector : MonoBehaviour
 {
@@ -35,7 +26,6 @@ public sealed class CutsceneDirector : MonoBehaviour
     [Header("Fim")]
     [SerializeField] UnityEvent onFinished = new UnityEvent();
 
-    /// <summary>Chamado quando a cutscene termina (inteira ou pulada), já com a tela preta.</summary>
     public event Action Finished;
 
     PlayableDirector director;
@@ -90,8 +80,6 @@ public sealed class CutsceneDirector : MonoBehaviour
         Director.time = 0;
         Director.Evaluate();
 
-        // Tela preta até os materiais estarem prontos. No Editor a Unity compila os shaders do museu na
-        // primeira vez e, enquanto isso, desenha tudo em ciano (a "cutscene azul"). Na build já vêm prontos.
         yield return null;
 #if UNITY_EDITOR
         for (float wait = 0f; wait < 25f && UnityEditor.ShaderUtil.anythingCompiling; wait += Time.unscaledDeltaTime)
@@ -100,7 +88,6 @@ public sealed class CutsceneDirector : MonoBehaviour
         yield return null;
         Director.Play();
 
-        // Entrada: clareia e abre as barras.
         for (float t = 0f; t < Mathf.Max(fadeInSeconds, letterboxSeconds); t += Time.unscaledDeltaTime)
         {
             ui.Fade = 1f - Mathf.Clamp01(t / Mathf.Max(0.01f, fadeInSeconds));
@@ -111,12 +98,10 @@ public sealed class CutsceneDirector : MonoBehaviour
         ui.Fade = 0f;
         ui.Letterbox = 1f;
 
-        // Meio: até faltar o tempo do fade de saída (ou o jogador pular).
         double end = Director.duration;
         while (!skipRequested && Director.state == PlayState.Playing && Director.time < end - fadeOutSeconds)
             yield return null;
 
-        // Saída: escurece (rápido se pulou).
         float seconds = skipRequested ? 0.5f : fadeOutSeconds;
         float from = ui.Fade;
         for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
@@ -144,12 +129,10 @@ public sealed class CutsceneDirector : MonoBehaviour
         hold = held ? hold + Time.unscaledDeltaTime : Mathf.Max(0f, hold - Time.unscaledDeltaTime * 2f);
         if (hold >= holdToSkipSeconds)
             skipRequested = true;
-        // Tempo da própria cutscene: o relógio do jogo já anda durante o carregamento da cena.
         bool showHint = canSkip && !skipRequested && (hold > 0f || Director.time < showSkipHintSeconds);
         ui.SetSkip(showHint, hold / Mathf.Max(0.01f, holdToSkipSeconds));
     }
 
-    /// <summary>Desliga controle do jogador, câmera e interação enquanto a cutscene toca (como as cartelas).</summary>
     void PauseGameplay()
     {
         paused.Clear();

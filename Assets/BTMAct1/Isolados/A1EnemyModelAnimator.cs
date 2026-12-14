@@ -36,7 +36,6 @@ public class A1EnemyModelAnimator : MonoBehaviour
             modelRenderer.gameObject.SetActive(true);
         }
 
-        // Esconde o cubo de teste somente depois de confirmar que o modelo tem malhas para exibir.
         MeshRenderer placeholderRenderer = GetComponent<MeshRenderer>();
         bool hasChildRenderer = false;
         foreach (Renderer modelRenderer in renderers)
@@ -143,8 +142,6 @@ public class A1EnemyModelAnimator : MonoBehaviour
 
     private void AnimateVisual()
     {
-        // Skeletal clips already contain breathing and foot motion. Extra root bobbing
-        // made grounded guards float and distorted their silhouette.
         if (animator != null && animator.isHuman && animator.runtimeAnimatorController != null)
             return;
         float speed = agent != null ? agent.velocity.magnitude : 0f;

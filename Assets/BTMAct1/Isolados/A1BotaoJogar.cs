@@ -138,7 +138,6 @@ public class A1BotaoJogar : MonoBehaviour
         ApplyResolution(available[resolutionIndex]);
     }
 
-    /// <summary>Resoluções do monitor sem repetição (a mesma em várias taxas de atualização), da maior para a menor.</summary>
     public static System.Collections.Generic.List<Resolution> AvailableResolutions()
     {
         var list = GetUniqueResolutions();
@@ -146,7 +145,6 @@ public class A1BotaoJogar : MonoBehaviour
         return list;
     }
 
-    /// <summary>Aplica a resolução escolhida na lista (mantém tela cheia/janela) e grava.</summary>
     public void ApplyResolution(Resolution resolution)
     {
         bool fullscreen = PlayerPrefs.GetInt("BM.Fullscreen", Screen.fullScreen ? 1 : 0) == 1;

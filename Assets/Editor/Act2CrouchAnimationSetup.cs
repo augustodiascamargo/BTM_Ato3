@@ -50,7 +50,6 @@ public static class Act2CrouchAnimationSetup
         var assets = AssetDatabase.LoadAllAssetsAtPath(ModelPath);
         var avatar = assets.OfType<Avatar>().FirstOrDefault();
         if (avatar == null || !avatar.isValid || !avatar.isHuman) throw new Exception("UAL: avatar humanoide inválido.");
-        // O FBX também expõe __preview__ com o mesmo sufixo: nunca usar esses clipes no jogo.
         var idle = assets.OfType<AnimationClip>().FirstOrDefault(c => c.name == "Armature|Crouch_Idle_Loop");
         var walk = assets.OfType<AnimationClip>().FirstOrDefault(c => c.name == "Armature|Crouch_Fwd_Loop");
         if (idle == null || walk == null || !idle.humanMotion || !walk.humanMotion)

@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Creates a short cinematic title transition between the menu and a game scene.</summary>
 public class SceneTransitionController : MonoBehaviour
 {
     private static SceneTransitionController instance;

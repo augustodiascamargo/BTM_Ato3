@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>Inventário simples do Ato 2 para itens de missão e objetos carregados.</summary>
 public sealed class Act2Inventory : MonoBehaviour
 {
     public static Act2Inventory Instance { get; private set; }
@@ -63,12 +62,10 @@ public sealed class Act2Inventory : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Esc fecha o painel (como no Ato 1); o menu de pausa só abre com o jogo rodando.
         if (isOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             SetOpen(false);
     }
 
-    /// <summary>Como no Ato 1: o tempo para com o painel aberto e o botão "Voltar ao jogo" fecha.</summary>
     private void SetOpen(bool open)
     {
         if (open == isOpen) return;
@@ -137,7 +134,6 @@ public sealed class Act2Inventory : MonoBehaviour
 
     private void BuildHud()
     {
-        // Mesma folha do inventário do Ato 1 (moldura oficial, título na fonte do menu, botão dourado).
         Canvas canvas = BTMPaperUI.CreateCanvas("HUD_Inventario_Ato2", 90);
         hudRoot = canvas.gameObject;
 

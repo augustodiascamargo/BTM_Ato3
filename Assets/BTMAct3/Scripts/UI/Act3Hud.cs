@@ -2,21 +2,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// HUD do Ato 3 com a arte do time (Resources/HUD):
-/// - canto superior esquerdo: orbe-pássaro (furtividade azul / escondida verde com Elisa, fúria vermelha com Ethan),
-///   barra de vida verde e o ícone de câmera (acende quando algum guarda está vendo a jogadora);
-/// - canto superior direito: espelho com a silhueta de quem está no controle e o objetivo numa caixa de madeira;
-/// - combo numa caixa pequena à direita e avisos no centro.
-/// O objetivo funciona como no Ato 1: o Tab mostra/esconde a caixa (antes o Tab travava a mira).
-/// Quando o objetivo muda, a caixa aparece sozinha por alguns segundos e depois some.
-/// A API estática é a mesma de antes, então Act3Mission, Act3Fury, Act3Character etc. não mudam.
-/// </summary>
 public sealed class Act3Hud : MonoBehaviour
 {
     static Act3Hud instance;
 
-    // Faixa da barra de vida dentro da imagem (medida no PNG de 2320 px: o verde vai de 211 a 2147).
     const float HealthFillStart = 0.091f;
     const float HealthFillRange = 0.834f;
 
@@ -85,17 +74,12 @@ public sealed class Act3Hud : MonoBehaviour
             instance = null;
     }
 
-    /// <summary>Mostra/esconde a HUD inteira (a apresentação de combate esconde durante a cena).</summary>
     public static void SetVisible(bool visible)
     {
         if (instance != null && instance.TryGetComponent(out Canvas canvas))
             canvas.enabled = visible;
     }
 
-    /// <summary>
-    /// Troca o objetivo. Texto novo aparece por alguns segundos; depois só com o Tab.
-    /// alwaysShow deixa a caixa fixa na tela (ex.: "Pressione R para tentar de novo").
-    /// </summary>
     public static void SetObjective(string text, bool alwaysShow = false)
     {
         Act3Hud hud = Get();
@@ -111,7 +95,6 @@ public sealed class Act3Hud : MonoBehaviour
     {
         bool hasText = !string.IsNullOrEmpty(objectiveText.text);
         bool cutscene = Act3Cards.IsPlaying || Act3CombatIntro.IsPlaying;
-        // Tab: mesmo atalho do Ato 1 (lá abre o painel de objetivo/inventário).
         if (!cutscene && Input.GetKeyDown(KeyCode.Tab))
         {
             objectivePinned = !objectivePinned;
@@ -134,7 +117,7 @@ public sealed class Act3Hud : MonoBehaviour
         if (hud.portrait.sprite != next)
         {
             hud.portrait.sprite = next;
-            hud.portraitFlip = 1f; // gira o espelho quando a alma troca de corpo
+            hud.portraitFlip = 1f;
         }
         hud.characterText.text = ethan ? "ETHAN" : "ELISA";
         hud.characterText.color = color;
@@ -160,7 +143,6 @@ public sealed class Act3Hud : MonoBehaviour
         hud.defenseText.text = (active ? "<color=#9FC8FF>DEFENDENDO</color>  " : "DEFESA  ") + "<b>" + pips + "</b>";
     }
 
-    /// <summary>Contador de combo (Act3FreeFlow): número, tempo restante (0 a 1) e dica do especial.</summary>
     public static void SetCombo(int count, float timeLeft, string hint, bool changed)
     {
         Act3Hud hud = Get();
@@ -226,7 +208,6 @@ public sealed class Act3Hud : MonoBehaviour
         }
         HideTeamHealthPanel();
 
-        // Vida: a parte verde é uma imagem "Filled" por cima da moldura vazia.
         float life = health != null && health.MaxHealth > 0f ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth) : 1f;
         shownHealth = Mathf.MoveTowards(shownHealth, life, Time.unscaledDeltaTime * 1.5f);
         healthFill.fillAmount = life <= 0f && shownHealth <= 0.001f ? 0f : HealthFillStart + shownHealth * HealthFillRange;
@@ -236,7 +217,6 @@ public sealed class Act3Hud : MonoBehaviour
 
         if (ethan)
         {
-            // Ethan: orbe de fúria; quando a fúria está ativa ele brilha pulsando.
             orb.sprite = Step("Orbe_Furia", furyValue);
             cameraIcon.enabled = false;
             bool ready = Act3Fury.Instance != null && Act3Fury.Instance.Ready;
@@ -250,7 +230,6 @@ public sealed class Act3Hud : MonoBehaviour
         }
         else
         {
-            // Elisa: orbe de furtividade (cheio = ninguém desconfia). Agachada e sem ser vista, fica verde.
             shownStealth = Mathf.MoveTowards(shownStealth, 1f - detection, Time.unscaledDeltaTime * 2f);
             bool hidden = controller != null && controller.IsCrouching && !seen;
             orb.sprite = Step(hidden ? "Orbe_Escondida" : "Orbe_Furtividade", shownStealth);
@@ -272,7 +251,6 @@ public sealed class Act3Hud : MonoBehaviour
         portraitRect.localScale = new Vector3(Mathf.Max(0.05f, y), 1f, 1f);
     }
 
-    /// <summary>Esconde só a moldura e o painel de vida do script do time (o resto, como o dano na tela, continua).</summary>
     void HideTeamHealthPanel()
     {
         if (teamHudHidden)
@@ -315,12 +293,10 @@ public sealed class Act3Hud : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        // Flash vermelho ao levar dano (fica atrás de todo o resto).
         damageFlash = Panel("Flash_Dano", transform, new Color(0.75f, 0.05f, 0.03f, 0f));
         Stretch(damageFlash.rectTransform, 0f);
         damageFlash.rectTransform.offsetMin = damageFlash.rectTransform.offsetMax = Vector2.zero;
 
-        // --- Canto superior esquerdo: barra de vida, orbe e câmera (como no Exemplos/Fábrica.png).
         Image healthBack = Art("Vida", transform, "Vida_Vazia");
         Place(healthBack.rectTransform, new Vector2(0f, 1f), new Vector2(178f, -52f), new Vector2(790f, 92f));
         healthFill = Art("Preenchimento", healthBack.transform, "Vida_Cheia");
@@ -336,7 +312,6 @@ public sealed class Act3Hud : MonoBehaviour
         orb = Art("Orbe", transform, "Orbe_Furtividade_100");
         Place(orb.rectTransform, new Vector2(0f, 1f), new Vector2(14f, -18f), new Vector2(205f, 159f));
 
-        // Câmera embaixo do orbe e o estado ("DISCRETO", "FÚRIA · 40%"...) ao lado, como nos Atos 1 e 2.
         cameraIcon = Art("Camera", transform, "Camera_Desligada");
         Place(cameraIcon.rectTransform, new Vector2(0f, 1f), new Vector2(64f, -170f), new Vector2(104f, 80f));
         statusText = Label(transform, "", 21f, TextAlignmentOptions.MidlineLeft);
@@ -355,7 +330,6 @@ public sealed class Act3Hud : MonoBehaviour
         defenseText.outlineWidth = 0.2f;
         defenseText.outlineColor = new Color32(0, 0, 0, 200);
 
-        // --- Canto superior direito: espelho com a silhueta e, embaixo, o objetivo na caixa de madeira.
         portrait = Art("Espelho", transform, "Indicador_Elisa");
         portraitRect = portrait.rectTransform;
         Place(portraitRect, new Vector2(1f, 1f), new Vector2(-40f, -20f), new Vector2(165f, 180f));
@@ -380,7 +354,6 @@ public sealed class Act3Hud : MonoBehaviour
         objectiveText.fontSizeMin = 15f;
         objectiveText.fontSizeMax = 22f;
         objectivePanel.gameObject.SetActive(false);
-        // Atalho no canto inferior esquerdo, como no Ato 1 ("TAB · OBJETIVO / INVENTÁRIO").
         objectiveHint = Label(transform, "", 18f, TextAlignmentOptions.Left);
         Place(objectiveHint.rectTransform, new Vector2(0f, 0f), new Vector2(28f, 22f), new Vector2(520f, 30f));
         objectiveHint.fontStyle = FontStyles.Bold;
@@ -389,7 +362,6 @@ public sealed class Act3Hud : MonoBehaviour
         objectiveHint.outlineWidth = 0.2f;
         objectiveHint.outlineColor = new Color32(0, 0, 0, 220);
 
-        // --- Combo (lado direito, no meio da tela) numa caixa pequena.
         GameObject comboRoot = new GameObject("Combo", typeof(RectTransform), typeof(CanvasGroup));
         comboRoot.transform.SetParent(transform, false);
         comboGroup = comboRoot.GetComponent<CanvasGroup>();
@@ -427,7 +399,6 @@ public sealed class Act3Hud : MonoBehaviour
         comboHint.fontSizeMin = 12f;
         comboHint.fontSizeMax = 18f;
 
-        // --- Aviso central.
         GameObject bannerRoot = new GameObject("Aviso", typeof(RectTransform), typeof(CanvasGroup));
         bannerRoot.transform.SetParent(transform, false);
         bannerGroup = bannerRoot.GetComponent<CanvasGroup>();
@@ -442,7 +413,6 @@ public sealed class Act3Hud : MonoBehaviour
     }
 
     static Sprite glowSprite;
-    /// <summary>Mancha radial suave para o brilho do orbe (vermelho quando é vista, laranja na fúria).</summary>
     static Sprite GlowSprite()
     {
         if (glowSprite != null)

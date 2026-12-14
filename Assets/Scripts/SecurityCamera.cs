@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>Vigilância visível do pátio: o cone muda de cor e a detecção contínua encerra a partida.</summary>
 public class SecurityCamera : MonoBehaviour
 {
     private static readonly System.Collections.Generic.HashSet<SecurityCamera> activeCameras = new System.Collections.Generic.HashSet<SecurityCamera>();
@@ -26,7 +25,6 @@ public class SecurityCamera : MonoBehaviour
     [SerializeField, Min(0.05f)] private float sweepSpeed = 0.12f;
     [SerializeField, Min(0f)] private float endpointPause = 0.7f;
     [SerializeField] private bool museumMode;
-    // Campo de visão vermelho e em gradiente (BTMVisionCone), igual nos Atos 1 e 2.
     private static readonly Color museumBeamColor = BTMVisionCone.Calm;
     private static readonly Color museumWatchColor = BTMVisionCone.Watching;
 
@@ -55,17 +53,11 @@ public class SecurityCamera : MonoBehaviour
     private Quaternion housingRestRotation;
     private float eyeOffset = 0.5f;
 
-    /// <summary>
-    /// Vincula esta câmera a uma carcaça importada do FBX.
-    /// A carcaça girará junto com o pivot de varredura, sem desativar o movimento.
-    /// </summary>
     public void BindToHousing(Transform housing)
     {
         mountedHousing = housing;
         housingRestRotation = housing.rotation;
         eyeOffset = 0f;
-        // NÃO zeramos sweepAngle aqui — o valor configurado no Inspector (ou via Configure) é preservado.
-        // O pivot de varredura usa a rotação atual como centro, e a carcaça acompanha.
         scanCenterRotation = transform.rotation;
         BuildVisibleCone();
     }
@@ -115,8 +107,6 @@ public class SecurityCamera : MonoBehaviour
 
     private void Update()
     {
-        // A câmera percorre o arco com aceleração e desaceleração, faz uma
-        // pausa curta em cada extremidade e então volta para o outro lado.
         float cycleDuration = 1f / Mathf.Max(0.01f, sweepSpeed);
         float phase = Mathf.Repeat(
             Time.time / cycleDuration + scanPhaseOffset / (Mathf.PI * 2f), 1f);
@@ -144,11 +134,8 @@ public class SecurityCamera : MonoBehaviour
         Quaternion sweepRotation = Quaternion.AngleAxis(sweep, Vector3.up) * scanCenterRotation;
         transform.rotation = sweepRotation;
 
-        // Faz a carcaça (housing) girar junto com o pivot de varredura,
-        // mantendo o visual sincronizado com o cone e a detecção.
         if (mountedHousing != null)
         {
-            // Aplica apenas o delta horizontal (eixo Y) à carcaça para evitar inclinações indesejadas.
             Quaternion delta = sweepRotation * Quaternion.Inverse(scanCenterRotation);
             mountedHousing.rotation = delta * housingRestRotation;
         }
@@ -170,7 +157,6 @@ public class SecurityCamera : MonoBehaviour
         SeesPlayer = seesPlayer;
         if (museumMode)
         {
-            // O cone fica âmbar enquanto enxerga o jogador, como o ícone da HUD.
             SetConeColor(seesPlayer ? museumWatchColor : museumBeamColor);
             var mission = Act2MissionFlow.Instance;
             bool suspicious = seesPlayer && mission != null && !mission.IsFailed && !mission.IsComplete &&
@@ -200,7 +186,6 @@ public class SecurityCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Atualiza o limite com o movimento da câmera para o cone terminar nas paredes.
         if (Time.time >= nextConeOcclusionUpdate && coneMesh != null)
         {
             nextConeOcclusionUpdate = Time.time + 0.12f;
@@ -243,13 +228,11 @@ public class SecurityCamera : MonoBehaviour
             : new GameObject("Campo de visão", typeof(MeshFilter), typeof(MeshRenderer));
         if (existing == null)
             cone.transform.SetParent(transform, false);
-        // Limpa também feixes antigos que receberam colisão por rotinas do cenário.
         foreach (Collider collider in cone.GetComponentsInChildren<Collider>(true))
         {
             collider.enabled = false;
             Destroy(collider);
         }
-        // Compensa a escala da carcaça para manter o cone redondo e com alcance correto.
         cone.transform.localScale = new Vector3(
             1f / Mathf.Max(0.01f, Mathf.Abs(transform.lossyScale.x)),
             1f / Mathf.Max(0.01f, Mathf.Abs(transform.lossyScale.y)),
@@ -353,7 +336,6 @@ public class SecurityCamera : MonoBehaviour
             Vector3 castOrigin = origin;
             float travelled = 0f;
 
-            // Ignora o corpo/lente da própria câmera caso o raio comece dentro deles.
             for (int hitCount = 0; hitCount < 4 && travelled < viewDistance; hitCount++)
             {
                 if (!Physics.Raycast(castOrigin, worldDirection, out RaycastHit hit,

@@ -54,23 +54,19 @@ public class A1EnemyVision : MonoBehaviour
         Vector3 playerPosition = player.position + Vector3.up * targetHeight;
         Vector3 directionToPlayer = playerPosition - eyePosition;
         float distanceToPlayer = directionToPlayer.magnitude;
-        // Player longe demais.
         if (distanceToPlayer > effectiveViewDistance)
             return false;
-        // Verifica se está dentro do ângulo horizontal.
         Vector3 horizontalDirection = Vector3.ProjectOnPlane(directionToPlayer, Vector3.up).normalized;
         if (horizontalDirection.sqrMagnitude < 0.001f)
             return false;
         float angleToPlayer = Vector3.Angle(transform.forward, horizontalDirection);
         if (angleToPlayer > viewAngle * 0.5f)
             return false;
-        // Uma parede bloqueia a visão.
         if (!Physics.Raycast(eyePosition, directionToPlayer.normalized, out RaycastHit hit, distanceToPlayer, visionLayers, QueryTriggerInteraction.Ignore))
         {
             return false;
         }
 
-        // Só enxerga se o primeiro collider atingido pertence ao Player.
         return hit.collider.transform == player || hit.collider.transform.IsChildOf(player);
     }
 
@@ -81,9 +77,7 @@ public class A1EnemyVision : MonoBehaviour
         Vector3 leftDirection = Quaternion.Euler(0f, -halfAngle, 0f) * transform.forward;
         Vector3 rightDirection = Quaternion.Euler(0f, halfAngle, 0f) * transform.forward;
         Gizmos.color = CanSeePlayer ? Color.red : Color.yellow;
-        // A esfera mostra a distância máxima.
         Gizmos.DrawWireSphere(eyePosition, viewDistance);
-        // As linhas mostram os limites esquerdo e direito da visão.
         Gizmos.DrawLine(eyePosition, eyePosition + leftDirection * viewDistance);
         Gizmos.DrawLine(eyePosition, eyePosition + rightDirection * viewDistance);
         Gizmos.DrawLine(eyePosition, eyePosition + transform.forward * viewDistance);

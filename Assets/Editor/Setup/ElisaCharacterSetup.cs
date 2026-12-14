@@ -18,16 +18,12 @@ public static class ElisaCharacterSetup
         Directory.CreateDirectory("Logs/ElisaReview");
         AssetDatabase.Refresh();
         var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
-        // Read the actual bind pose before building the humanoid avatar. Maya
-        // and Blender exports can use different root transforms and units.
         importer.animationType = ModelImporterAnimationType.Generic;
         importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         importer.importAnimation = false;
         importer.isReadable = true;
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
         importer.optimizeGameObjects = false;
-        // The covered legs still need their joints for humanoid retargeting,
-        // even when they do not influence visible vertices beneath the skirt.
         importer.optimizeBones = false;
         importer.importCameras = false;
         importer.importLights = false;
@@ -42,7 +38,6 @@ public static class ElisaCharacterSetup
                 scale = t.localScale
             }).ToArray();
         importer.animationType = ModelImporterAnimationType.Human;
-        // Explicit map shared by the fitted rig and the adjusted Maya model.
         var names = new[]
         {
             "Hips",
@@ -95,8 +90,6 @@ public static class ElisaCharacterSetup
         foreach (var renderer in instance.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
             renderer.updateWhenOffscreen = true;
-            // FBX import can initialize corrective shapes at their full weight.
-            // Save the neutral garment; ElisaGarmentMotion drives poses in Play.
             for (int i = 0; i < renderer.sharedMesh.blendShapeCount; i++)
                 renderer.SetBlendShapeWeight(i, 0);
             renderer.sharedMaterials = renderer.sharedMaterials.Select(MaterialFor).ToArray();
@@ -104,7 +97,6 @@ public static class ElisaCharacterSetup
 
         PrefabUtility.SaveAsPrefabAsset(instance, PrefabPath);
         UnityEngine.Object.DestroyImmediate(instance);
-        // Physical Elisa scenes only; the museum deliberately retains Ethan's body.
         foreach (string path in new[]
         {
             "Assets/Scenes/A1_Fabrica_Turno.unity",
@@ -158,7 +150,7 @@ public static class ElisaCharacterSetup
         mat.SetTexture("_BaseMap", texture == null ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "/Textures/" + texture));
         mat.SetFloat("_Smoothness", name == "Elisa_eye" ? .55f
             : name == "Elisa_cloth" || name == "Elisa_apron" ? .10f : .18f);
-        mat.SetFloat("_Cull", 0); // Dress and hair cards must remain visible from inside.
+        mat.SetFloat("_Cull", 0);
         if (name == "Elisa_Hair" || name == "Elisa_franja")
         {
             mat.SetFloat("_AlphaClip", 1);
@@ -198,7 +190,6 @@ public static class ElisaCharacterSetup
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         UnityEngine.Object.DestroyImmediate(sourceAnimator);
-        // Keep the exact imported skeleton paths beneath the original gameplay root.
         model.name = "ElisaVisual";
         model.transform.SetParent(root, false);
         model.transform.localPosition = Vector3.zero;

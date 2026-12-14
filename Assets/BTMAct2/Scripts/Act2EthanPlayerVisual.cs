@@ -24,9 +24,6 @@ public static class Act2EthanPlayerVisual
         var animator = player.GetComponent<Animator>();
         if (animator == null) return;
 
-        // Se o prefab novo já está na cena, apenas garante configuração e referências.
-        // O Ethan_Rigged antigo pode continuar salvo na cena; nesse caso ele será
-        // desativado abaixo e substituído pelo prefab corrigido dos Resources.
         bool hasEthanVisual = player.transform.Find("EthanVisual") != null;
         if (hasEthanVisual && animator.avatar != null && animator.avatar.isValid && animator.avatar.isHuman)
         {
@@ -38,7 +35,6 @@ public static class Act2EthanPlayerVisual
             return;
         }
 
-        // Fallback em runtime caso a cena ainda esteja com o modelo temporário.
         var prefab = Resources.Load<GameObject>(EthanResourcePath);
         if (prefab == null) return;
 
@@ -81,7 +77,6 @@ public static class Act2EthanPlayerVisual
         instance.transform.localScale = Vector3.one;
         SetLayerRecursively(instance, player.gameObject.layer);
 
-        // Unifica em um único Animator no Player para preservar Attack, IK e troca de corpo.
         var childAnimator = instance.GetComponent<Animator>();
         if (childAnimator != null)
             Object.DestroyImmediate(childAnimator);

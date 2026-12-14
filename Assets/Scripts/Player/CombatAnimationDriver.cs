@@ -9,7 +9,6 @@ public enum CombatAnimationStyle
     Shield
 }
 
-// A morte tem prioridade sobre ataques e reações a dano.
 [DisallowMultipleComponent]
 public sealed class CombatAnimationDriver : MonoBehaviour
 {
@@ -40,7 +39,6 @@ public sealed class CombatAnimationDriver : MonoBehaviour
             animator = GetComponentInChildren<Animator>(true);
         if (animator == null)
             return;
-        // As animações seguem o corpo, mesmo quando a consciência troca de personagem.
         if (animator.avatar != null && animator.avatar.name.Contains("HumanF"))
         {
             var female = Resources.Load<AnimatorOverrideController>("CombatFemale");

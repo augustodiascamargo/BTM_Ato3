@@ -134,8 +134,6 @@ public sealed class ElisaReviewProbe : MonoBehaviour
         yield return new WaitForSeconds(.6f);
         CaptureGameplay();
         player.enabled = false;
-        // Entering Play with a crouch key held must not contaminate the
-        // standing reference and the subsequent locomotion checks.
         player.TrySetCrouching(false);
         animator.SetBool("IsJumping", false);
         animator.SetBool("InCombat", false);
@@ -284,8 +282,6 @@ public sealed class ElisaReviewProbe : MonoBehaviour
             {
                 yield return new WaitForSeconds(.1f);
                 yield return new WaitForEndOfFrame();
-                // Compare the rendered pose with the Animator's original arm
-                // directions at the same time, without the torso correction.
                 var actual = arms.SelectMany(a => new[] { a[1].position - a[0].position, a[2].position - a[1].position }).ToArray();
                 Quaternion headDirection = animator.GetBoneTransform(HumanBodyBones.Head).rotation;
                 for (int i = 0; i < arms.Length; i++)
@@ -295,11 +291,8 @@ public sealed class ElisaReviewProbe : MonoBehaviour
                 var reference = arms.SelectMany(a => new[] { a[1].position - a[0].position, a[2].position - a[1].position }).ToArray();
                 for (int i = 0; i < actual.Length; i++)
                     maxArmError = Mathf.Max(maxArmError, Vector3.Angle(actual[i], reference[i]));
-                // Restore the final pose before baking and capturing it.
                 typeof(ElisaCombatStance).GetMethod("LateUpdate", privateMethod).Invoke(stance, null);
                 typeof(ElisaGarmentMotion).GetMethod("LateUpdate", privateMethod).Invoke(garment, null);
-                // Compensate the imported FBX scale before TransformPoint;
-                // otherwise its factor of 100 is applied twice to the bake.
                 var posed = Vertices(true).Select(skin.transform.TransformPoint).ToArray();
                 for (int i = 0; i < torso.Length; i++)
                     angles[i] = Mathf.Max(angles[i], Quaternion.Angle(neutral[i], torso[i].localRotation));
@@ -437,8 +430,6 @@ public sealed class ElisaReviewProbe : MonoBehaviour
             return;
         }
 
-        // The approved mesh removes the covered legs at source. Verify that no
-        // skin triangles remain in that region instead of testing an empty slot.
         var mesh = skin.sharedMesh;
         var vertices = mesh.vertices;
         var meshToPlayer = player.transform.worldToLocalMatrix * skin.transform.localToWorldMatrix;

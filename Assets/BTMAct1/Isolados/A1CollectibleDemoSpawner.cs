@@ -7,8 +7,6 @@ public class A1CollectibleDemoSpawner : MonoBehaviour
 
     private void Start()
     {
-        // O bilhete fica no caminho entre o posto de controle e os inimigos,
-        // apoiado sobre as caixas de carga em vez de surgir junto ao jogador.
         Vector3 position = worldPosition;
         GameObject note = GameObject.CreatePrimitive(PrimitiveType.Cube);
         note.name = "Bilhete para coletar";
@@ -21,7 +19,6 @@ public class A1CollectibleDemoSpawner : MonoBehaviour
         BoxCollider noteCollider = note.GetComponent<BoxCollider>();
         if (noteCollider != null)
             noteCollider.size = new Vector3(0.88f, 0.1f, 0.68f);
-        // Aumenta o papel e cria uma borda escura para destacá-lo das caixas do pátio.
         Transform paperArt = new GameObject("Arte ampliada do bilhete").transform;
         paperArt.SetParent(note.transform, false);
         paperArt.localScale = Vector3.one * 1.6f;

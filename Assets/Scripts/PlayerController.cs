@@ -42,14 +42,10 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Distância (até a borda do inimigo) em que o passo para.")]
     public float attackLungeStopDistance = 0.45f;
 
-    /// <summary>Quando verdadeiro, o clique não gera soco (defendendo, segurando objeto, etc.).</summary>
     [HideInInspector] public bool attackSuppressed;
-    /// <summary>Disparado quando um soco realmente sai (depois do intervalo). Recebe o alvo atingido ou null.</summary>
     public event System.Action<EnemyHealth> Attacked;
-    /// <summary>Disparado logo antes de procurar o alvo do soco (para virar para o inimigo, por exemplo).</summary>
     public event System.Action BeforeAttack;
 
-    /// <summary>Guarda um soco para sair assim que puder (usado pelo salto até o alvo do Ato 3).</summary>
     public void QueueAttack() => attackBufferTimer = attackBufferTime;
 
     [Tooltip("Velocidade com que o personagem ganha velocidade ao começar a andar.")]
@@ -110,10 +106,8 @@ public class PlayerController : MonoBehaviour
 
     public bool IsCrouching => isCrouching;
 
-    // Agachamento com clipes próprios no Animator (Ato 2): IsCrouching (bool) + CrouchSpeed (float).
     private bool hasCrouchAnimation;
 
-    /// <summary>Jogo parado: pausa, diário, aviso de item ou inventário do Ato 2 aberto.</summary>
     public static bool IsGameplayBlocked =>
         Time.timeScale <= 0f ||
         PickupToastUI.IsOpen ||
@@ -188,7 +182,6 @@ public class PlayerController : MonoBehaviour
             Input.GetAxisRaw("Vertical")
         );
 
-        // Cada toque alterna a corrida; soltar Shift mantém o modo escolhido.
         if (Input.GetKeyDown(KeyCode.LeftShift))
             sprintToggled = !sprintToggled;
 
@@ -361,7 +354,6 @@ public class PlayerController : MonoBehaviour
             );
         }
 
-        // O clique fica guardado um instante: clicar rápido no combo não "perde" o golpe.
         if (Input.GetMouseButtonDown(0))
             attackBufferTimer = attackBufferTime;
         else
@@ -390,13 +382,11 @@ public class PlayerController : MonoBehaviour
         EnemyHealth target = FindAttackTarget(out float gap);
         if (target != null)
         {
-            // Vira para o alvo para a animação do soco sair na direção dele.
             Vector3 toTarget = target.transform.position - transform.position;
             toTarget.y = 0f;
             if (toTarget.sqrMagnitude > 0.0025f)
             {
                 transform.rotation = Quaternion.LookRotation(toTarget);
-                // Passo curto até ele (o guarda recua a cada soco; sem isso o próximo golpe erra).
                 float lunge = Mathf.Min(attackLunge, gap - attackLungeStopDistance);
                 if (lunge > 0.01f)
                 {
@@ -410,16 +400,10 @@ public class PlayerController : MonoBehaviour
         Attacked?.Invoke(target);
     }
 
-    /// <summary>
-    /// Inimigo vivo mais bem posicionado dentro do alcance (offset + raio, medido até a borda do colisor dele)
-    /// e dentro do arco à frente. Quem está colado no jogador conta mesmo fora do arco.
-    /// </summary>
     private EnemyHealth FindAttackTarget(out float targetGap)
     {
         targetGap = 0f;
         float reach = Mathf.Max(0.1f, attackForwardOffset + attackRadius);
-        // Do peito do modelo. "Pivô + 0,55 m" só servia para o pivô nos pés: no Ato 3 o pivô fica no meio
-        // de uma cápsula de 1,8 m e o soco saía acima da cabeça da Elisa.
         Transform chestBone = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Chest) : null;
         Vector3 origin = chestBone != null ? chestBone.position : transform.position + Vector3.up * 0.55f;
         Collider[] hits = Physics.OverlapSphere(origin, reach, ~0, QueryTriggerInteraction.Ignore);
@@ -445,7 +429,7 @@ public class PlayerController : MonoBehaviour
             if (angle > attackArc * 0.5f && distance > reach * attackCloseRatio)
                 continue;
 
-            float score = distance + angle * 0.01f; // prefere o mais perto e mais à frente
+            float score = distance + angle * 0.01f;
             if (score >= bestScore)
                 continue;
 
@@ -461,14 +445,13 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyDown(crouchKey))
         {
             if (isCrouching && !wantsToStand)
-                wantsToStand = true;      // levanta assim que houver espaço
+                wantsToStand = true;
             else if (isCrouching)
-                wantsToStand = false;     // apertou de novo: continua agachado
+                wantsToStand = false;
             else
                 isCrouching = true;
         }
 
-        // Se pediu para levantar embaixo de algo, levanta sozinho quando sair dali.
         if (isCrouching && wantsToStand && CanStandUp())
         {
             isCrouching = false;
@@ -505,7 +488,6 @@ public class PlayerController : MonoBehaviour
 
         if (visualModelRoot != null)
         {
-            // Com clipes próprios de agachar, a pose vem do Animator (sem achatar o modelo).
             float crouchAmount = hasCrouchAnimation ? 0f : Mathf.InverseLerp(standingHeight, crouchingHeight, controller.height);
             float targetScaleY = Mathf.Lerp(1f, crouchVisualScale, crouchAmount);
             Vector3 targetScale = new Vector3(visualBaseScale.x, visualBaseScale.y * targetScaleY, visualBaseScale.z);
@@ -517,11 +499,6 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    /// <summary>
-    /// Há espaço para a cápsula em pé? Tudo em coordenadas do mundo: considera a escala do personagem
-    /// (0,6 no Ato 3) e o pivô no meio da cápsula. Antes o teste usava as medidas sem escala, ia até ~3,9 m
-    /// e batia no teto da fábrica, deixando o agachar eterno. Ignora os colisores do próprio jogador.
-    /// </summary>
     private bool CanStandUp()
     {
         Vector3 scale = transform.lossyScale;
@@ -531,7 +508,6 @@ public class PlayerController : MonoBehaviour
         Vector3 feet = transform.TransformPoint(controller.center) - Vector3.up * (controller.height * 0.5f * scaleY);
         float standingTop = standingHeight * scaleY + ceilingCheckDistance * 0.25f;
 
-        // Começa acima do chão e dos degraus para não "achar" o piso.
         Vector3 bottom = feet + Vector3.up * (radius + controller.stepOffset * scaleY + 0.02f);
         Vector3 top = feet + Vector3.up * Mathf.Max(standingTop - radius, 0f);
         if (top.y < bottom.y)

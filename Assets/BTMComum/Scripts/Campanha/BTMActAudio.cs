@@ -2,11 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Sons dos Atos 2 e 3 no padrão do Ato 1: passos do jogador (concreto no museu, metal na fábrica),
-/// murmúrio de visitantes no museu reaberto e o ambiente de máquinas nas fábricas. Antes só o Ato 1
-/// tinha áudio (GameAudio reconhece apenas as cenas "A1_..."), e os outros atos ficavam em silêncio.
-/// </summary>
 public sealed class BTMActAudio : MonoBehaviour
 {
     const string Act2Museum = "Primeira Parte";
@@ -38,15 +33,12 @@ public sealed class BTMActAudio : MonoBehaviour
 
     IEnumerator Start()
     {
-        // Um quadro depois do GameAudio ter zerado os loops da cena anterior.
         yield return null;
         if (industrial)
             GameAudio.PlayActAmbience(true);
         else
-            // Museu reaberto ao público: murmúrio baixo no salão central e na segunda sala da Revolução Industrial.
             GameAudio.PlayActAmbience(false, new Vector3(17f, 1.5f, 6f), new Vector3(2f, 1.5f, 8f));
 
-        // O jogador (Ethan ou Elisa) pode nascer depois da introdução: procura até achar.
         while (player == null)
         {
             player = FindAnyObjectByType<PlayerController>();

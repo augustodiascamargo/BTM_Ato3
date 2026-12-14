@@ -76,7 +76,7 @@ public class A1EnemyAI : MonoBehaviour
     {
         if (targetPlayer == null)
             return 0f;
-        A1EnemyAI[] guards = FindObjectsOfType<A1EnemyAI>();
+        A1EnemyAI[] guards = FindObjectsByType<A1EnemyAI>();
         float exposure = 0f;
         for (int i = 0; i < guards.Length; i++)
         {
@@ -90,7 +90,7 @@ public class A1EnemyAI : MonoBehaviour
     public static float GetPlayerStealthExposure(Transform target)
     {
         float result = 0f;
-        foreach (var guard in FindObjectsByType<A1EnemyAI>(FindObjectsSortMode.None))
+        foreach (var guard in FindObjectsByType<A1EnemyAI>())
             if (guard.isActiveAndEnabled && guard.player == target && guard.vision != null && guard.vision.enabled && guard.vision.CanSeePlayer)
                 result = Mathf.Max(result, Mathf.Clamp01(guard.guardDetectionTimer / guard.guardDetectionSeconds));
         return result;
@@ -98,8 +98,6 @@ public class A1EnemyAI : MonoBehaviour
 
     private void Awake()
     {
-        // Unity objects must be created in a lifecycle callback, not while the
-        // MonoBehaviour instance is being constructed.
         flashProperties = new MaterialPropertyBlock();
         agent = GetComponent<NavMeshAgent>();
         vision = GetComponent<A1EnemyVision>();
@@ -222,8 +220,6 @@ public class A1EnemyAI : MonoBehaviour
             return;
         }
 
-        // Detecção, perseguição e alerta são imediatos; o tempo configurado
-        // controla apenas o dano causado por permanecer exposto.
         HasDetectedPlayer = true;
         guardDetectionTimer += Time.deltaTime;
         if (guardDetectionTimer < guardDetectionSeconds)
@@ -359,8 +355,6 @@ public class A1EnemyAI : MonoBehaviour
             return;
         }
 
-        // Depois que o inimigo entra em combate, pequenas falhas de visão não
-        // devem interromper o ciclo de ataques enquanto o jogador está ao alcance.
         losePlayerTimer = 0f;
         agent.isStopped = true;
         FacePlayer();
@@ -386,9 +380,6 @@ public class A1EnemyAI : MonoBehaviour
         }
 
         SetAttackWarning(false);
-        // O estado pode alternar brevemente entre combate e perseguição na
-        // borda do alcance. Conclui o golpe avisado se o jogador ainda estiver
-        // perto o suficiente, sem cancelar ataques por essa oscilação.
         if (isActiveAndEnabled && !combatAnimation.IsDead && !combatAnimation.IsReacting && player != null &&
             PlayerDistance() <= combatDistance + 0.2f && (!factoryDuel || CanLandFactoryStrike()))
         {
@@ -466,8 +457,6 @@ public class A1EnemyAI : MonoBehaviour
 
     private void UpdateInvestigate()
     {
-        // Se enxergar o Player durante a investigação,
-        // abandona o barulho e começa a perseguir.
         if (CanTrackPlayer())
         {
             ChangeState(EnemyState.Chase);
@@ -491,8 +480,6 @@ public class A1EnemyAI : MonoBehaviour
             return;
         }
 
-        // Terminou de investigar.
-        // Volta para a patrulha.
         ChangeState(EnemyState.Patrol);
     }
 

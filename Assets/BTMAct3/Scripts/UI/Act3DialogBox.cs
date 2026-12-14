@@ -2,22 +2,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Caixa de diálogo única do jogo, com a arte do time (Resources/HUD/Dialogo_Com_Nome e Dialogo; o Ato 1 usa
-/// as mesmas imagens em OfficialInterface). Com personagem: o nome vai na aba de cima, na fonte de título;
-/// sem personagem (narração): caixa sem aba e texto em itálico. O texto pode aparecer letra a letra (como no
-/// Ato 1, com o mesmo som) e a dica "E / Espaço" fica no canto da caixa.
-/// Usada pelas conversas do Ato 2 (PickupToastUI), pelas cartelas do Ato 3 (Act3Cards) e pelas legendas da cutscene.
-/// O MuseumDialogueUI do Ato 1 copia as mesmas fontes, cores e dicas (Style*).
-/// </summary>
 public sealed class Act3DialogBox
 {
-    // Regiões medidas no PNG de 3452×1050 (fração da largura/altura, y contado de baixo para cima).
     static readonly Rect TabArea = new Rect(0.165f, 0.785f, 0.235f, 0.11f);
     static readonly Rect BodyArea = new Rect(0.075f, 0.18f, 0.86f, 0.54f);
     public const float Aspect = 3452f / 1050f;
 
-    // Padrão visual das conversas nos três atos.
     public static readonly Color StyleSpeaker = new Color(0.93f, 0.81f, 0.56f);
     public static readonly Color StyleLine = new Color(0.94f, 0.92f, 0.86f);
     public static readonly Color StyleHint = new Color(0.91f, 0.79f, 0.55f, 0.85f);
@@ -36,10 +26,8 @@ public sealed class Act3DialogBox
     int total = -1;
     float shown;
 
-    /// <summary>Ainda escrevendo a fala (letra a letra).</summary>
     public bool Revealing => typing && (total < 0 || shown < total);
 
-    /// <summary>Cria a caixa presa à base da tela, com a largura pedida (a altura segue a proporção da arte).</summary>
     public static Act3DialogBox Create(Transform parent, float width, float bottom, float lineSize, Color speakerColor, Color lineColor)
     {
         Act3DialogBox box = new Act3DialogBox();
@@ -72,7 +60,6 @@ public sealed class Act3DialogBox
         box.Line.fontSizeMin = lineSize * 0.6f;
         box.Line.fontSizeMax = lineSize;
 
-        // Dica de tecla no canto de baixo da moldura (igual nos três atos); vazia por padrão.
         box.Hint = Text("Dica", root.transform, 18f, StyleHint, new Rect(0.5f, 0.02f, 0.42f, 0.13f));
         box.Hint.alignment = TextAlignmentOptions.BottomRight;
         box.Hint.enableAutoSizing = true;
@@ -82,7 +69,6 @@ public sealed class Act3DialogBox
         return box;
     }
 
-    /// <summary>Avança a escrita letra a letra (tempo real) com o mesmo som das conversas do Ato 1.</summary>
     public void Tick(float unscaledDelta)
     {
         if (!typing) return;
@@ -108,7 +94,6 @@ public sealed class Act3DialogBox
         if (shown >= total) GameAudio.StopDialogueBlip();
     }
 
-    /// <summary>Mostra o resto da fala de uma vez.</summary>
     public void RevealAll()
     {
         if (!typing) return;
@@ -117,13 +102,11 @@ public sealed class Act3DialogBox
         GameAudio.StopDialogueBlip();
     }
 
-    /// <summary>Dica padrão para quem avança com E/Espaço: "mostrar tudo" enquanto escreve, depois "continuar".</summary>
     public void RefreshHint(bool last = false)
     {
         if (Hint != null) Hint.text = Revealing ? HintReveal : last ? HintClose : HintNext;
     }
 
-    /// <summary>Mostra a fala; sem personagem usa a caixa sem aba (narração).</summary>
     public void Show(string speaker, string line, bool italic, bool typewriter = false)
     {
         typing = typewriter;

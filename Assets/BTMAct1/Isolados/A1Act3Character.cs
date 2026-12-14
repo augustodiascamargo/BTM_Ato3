@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Act3 é o nome do pacote de combate; os componentes também são usados no Ato 1.
 [DisallowMultipleComponent, RequireComponent(typeof(A1PlayerController))]
 public sealed class A1Act3Character : MonoBehaviour
 {

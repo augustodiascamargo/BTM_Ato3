@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>Anima a entrada e o movimento do título sem ocultá-lo do jogador.</summary>
 public class MenuTitleAnimator : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float revealDuration = 1.35f;

@@ -12,7 +12,6 @@ public sealed class Act2FactoryRecipient : MonoBehaviour
     public void Configure(Act2FactoryGameplay mission, int id)
     {
         flow = mission; Id = id;
-        // Mesmo losango dourado dos objetivos do museu (Act2MissionInteractable), em vez de uma esfera sem material.
         marker = new GameObject("Destinatario_Carta");
         marker.transform.SetParent(transform, false);
         marker.transform.localPosition = Vector3.up * 1.9f;

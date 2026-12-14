@@ -1,9 +1,3 @@
-/// <summary>
-/// Textos das peças expostas no museu (enviados pelo time) e os nomes dos objetos de cada mapa que as representam.
-/// Um nome em <see cref="Entry.Objects"/> é o nome exato de um objeto do mapa (a peça inteira fica sob ele);
-/// terminado em "*", vale qualquer objeto cujo nome comece assim. Peças sem modelo no mapa só aparecem quando
-/// algum mapa tiver um objeto com esse nome.
-/// </summary>
 public static class MuseumExhibitCatalog
 {
     public const string Riots = "Objetos das revoltas da Revolução Industrial";
@@ -19,7 +13,6 @@ public static class MuseumExhibitCatalog
 
     public static readonly Entry[] All =
     {
-        // ------------------------------------------------------------------ revoltas
         new Entry
         {
             Id = "marreta_enoch", Title = "Marreta de Enoch", Era = Riots,
@@ -48,11 +41,9 @@ public static class MuseumExhibitCatalog
             Objects = new[] { "Segundo_ato:Cylinder.001" },
             Text = "Eram usadas nas manifestações noturnas, chamadas de “reuniões à luz acesa”, e para intimidar."
         },
-        // ------------------------------------------------------------------ primeira era
         new Entry
         {
             Id = "trem", Title = "Trem", Era = FirstEra,
-            // Ato 1: a locomotiva e, em outro totem, os trilhos.
             Objects = new[] { "JESUS_DO_CEU:*", "MEU_DEUS_DO_CEU:TrainTrack*" },
             Text = "O trem não teve apenas um criador, mas três. James Watt aperfeiçoou a máquina a vapor e a tornou " +
                    "eficiente: ela é a base de tudo. Richard Trevithick construiu, em 1804, a primeira locomotiva a vapor a " +
@@ -99,7 +90,6 @@ public static class MuseumExhibitCatalog
         new Entry
         {
             Id = "engrenagens", Title = "Engrenagens", Era = FirstEra,
-            // Ato 1: duas engrenagens, cada uma no seu totem (viram duas peças com a mesma descrição).
             Objects = new[] { "PRIMEIRA_PARTE_AAAAAA:Primeiro_atooooooo:Solid_Gear_*" },
             Text = "As engrenagens existem há muito tempo, mas foi na primeira era da Revolução Industrial que passaram a " +
                    "ser produzidas em ferro fundido. Dois nomes se destacam pela forma como as usaram: James Watt, que usou " +
@@ -116,7 +106,6 @@ public static class MuseumExhibitCatalog
                    "acelerar o processamento do algodão, alimentando a indústria têxtil. Ficava em fazendas e usinas de " +
                    "beneficiamento no sul dos EUA."
         },
-        // ------------------------------------------------------------------ segunda era
         new Entry
         {
             Id = "telegrafo", Title = "Telégrafo", Era = SecondEra,
@@ -180,7 +169,6 @@ public static class MuseumExhibitCatalog
                    "Serve para tecer, entrelaçando fios longos com fios transversais para formar tecidos como algodão, lã, " +
                    "linho e seda."
         },
-        // ------------------------------------------------------------------ terceira era
         new Entry
         {
             Id = "fita_cassete", Title = "Fita cassete", Era = ThirdEra,

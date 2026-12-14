@@ -3,10 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>
-/// Clip "Olhar": durante o clip o ator vira a cabeça para o Alvo (outro personagem olha para a cabeça dele).
-/// Use as bordas do clip (ease in/out da Timeline) para o olhar entrar e sair devagar.
-/// </summary>
 [Serializable]
 public sealed class ActorLookClip : PlayableAsset, ITimelineClipAsset
 {

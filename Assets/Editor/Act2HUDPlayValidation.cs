@@ -10,7 +10,6 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-// Testes executam nas cenas reais em Play; nenhuma cena é salva.
 [InitializeOnLoad]
 public static class Act2HUDPlayValidation
 {
@@ -78,12 +77,12 @@ public sealed class Act2HUDPlayRunner : MonoBehaviour
         Directory.CreateDirectory(Folder); File.WriteAllText(Folder + "/validation.txt", "HUD: testes nas cenas reais em Play Mode\n");
         Application.logMessageReceived += Log;
         yield return new WaitForSecondsRealtime(2);
-        var intro = FindFirstObjectByType<Act2OpeningCutscene>();
+        var intro = FindAnyObjectByType<Act2OpeningCutscene>();
         if (intro != null) typeof(Act2OpeningCutscene).GetMethod("Skip", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(intro, null);
         yield return null;
         Act2HUDPlayValidation.Resolution(1920, 1080);
         yield return new WaitForSecondsRealtime(1);
-        var health = FindFirstObjectByType<PlayerHealth>();
+        var health = FindAnyObjectByType<PlayerHealth>();
         Check(health != null && health.GetComponent<Act2OfficialHUD>() != null, "HUD ligado ao PlayerHealth real de Ethan");
         yield return Capture("Ethan_1920x1080");
         health.TakeDamage(25);
@@ -97,7 +96,7 @@ public sealed class Act2HUDPlayRunner : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.5f);
         yield return Capture("Ethan_1366x768");
         yield return new WaitForSecondsRealtime(5);
-        var objective = FindFirstObjectByType<Act2ObjectiveDisplay>();
+        var objective = FindAnyObjectByType<Act2ObjectiveDisplay>();
         Check(objective != null && objective.GetComponent<CanvasGroup>().alpha == 0, "Objetivo some após cinco segundos");
         var inventory = Act2Inventory.Instance;
         Check(inventory != null, "Inventário disponível");
@@ -124,12 +123,12 @@ public sealed class Act2HUDPlayRunner : MonoBehaviour
         Act2HUDPlayValidation.Resolution(1920, 1080);
         yield return new WaitForSecondsRealtime(0.5f);
         yield return Capture("Elisa_1920x1080");
-        health = FindFirstObjectByType<PlayerHealth>();
+        health = FindAnyObjectByType<PlayerHealth>();
         Check(health != null && health.GetComponent<Act2OfficialHUD>() != null, "HUD ligado ao PlayerHealth real de Elisa");
         Act2HUDPlayValidation.Resolution(1366, 768);
         yield return new WaitForSecondsRealtime(0.5f);
         yield return Capture("Elisa_1366x768");
-        FindFirstObjectByType<Act2FactoryGameplay>().Fail();
+        FindAnyObjectByType<Act2FactoryGameplay>().Fail();
         yield return null;
         Check(health.CurrentHealth == 0, "Captura no mezanino zera vida sem alterar regra de flagrante único");
         File.AppendAllText(Folder + "/validation.txt", "DONE\n");

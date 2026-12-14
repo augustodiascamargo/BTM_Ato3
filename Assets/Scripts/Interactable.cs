@@ -38,7 +38,7 @@ public class Interactable : MonoBehaviour
     {
         MuseumExhibit exhibit = GetComponent<MuseumExhibit>();
         if (exhibit != null) { exhibit.Open(); return; }
-        PlayerController activePlayer = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController activePlayer = Object.FindAnyObjectByType<PlayerController>();
         if (!Act2MapMirrorInteraction.AllowsInteraction(this, activePlayer != null ? activePlayer.transform : null))
             return;
         Act2MapMirrorInteraction mapMirror = GetComponent<Act2MapMirrorInteraction>();
@@ -128,7 +128,6 @@ public class Interactable : MonoBehaviour
         if (portalCollider != null)
             portalCollider.enabled = false;
 
-        // O controlador precisa continuar ativo enquanto o galpão é ocultado.
         transform.SetParent(null, true);
         PlayerController playerController = mirrorPlayer.GetComponent<PlayerController>();
         PlayerInteraction playerInteraction = mirrorPlayer.GetComponent<PlayerInteraction>();
@@ -205,7 +204,6 @@ public class Interactable : MonoBehaviour
 
         yield return FadeTo(fade, 1f, 0.9f);
 
-        // Mantém o mesmo espelho, mas o leva para a nova sala antes de ocultar a fábrica.
         mirrorVisual.SetParent(null, true);
         museumEnvironment.gameObject.SetActive(true);
         mirrorVisual.SetPositionAndRotation(new Vector3(0f, 1.91f, 9f), Quaternion.identity);

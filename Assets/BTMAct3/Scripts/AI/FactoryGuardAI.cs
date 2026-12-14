@@ -3,11 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>
-/// Guarda da fábrica no Ato 3 (substitui o EnemyAI no modelo de guarda do projeto).
-/// Regras do GDD: leva 5 s vendo o jogador para detectar; detectar causa 1 de dano;
-/// pisca em amarelo antes de cada soco (dá para esquivar no Q); soco = 1 de dano; 3 de vida.
-/// </summary>
 [RequireComponent(typeof(NavMeshAgent), typeof(EnemyVision), typeof(EnemyHealth))]
 public sealed class FactoryGuardAI : MonoBehaviour
 {
@@ -79,10 +74,8 @@ public sealed class FactoryGuardAI : MonoBehaviour
 
     public static readonly List<FactoryGuardAI> All = new List<FactoryGuardAI>();
     static int attackersNow;
-    /// <summary>Hora em que o próximo guarda pode começar um golpe (os ataques do grupo vêm em revezamento).</summary>
     static float nextGroupAttackAt;
 
-    /// <summary>Zera o estado estático a cada Play (necessário com "Enter Play Mode Options" sem recarregar o domínio).</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
@@ -128,17 +121,14 @@ public sealed class FactoryGuardAI : MonoBehaviour
     float alertShownUntil;
     int poise;
     float lastHurtAt;
-    bool armored;       // firmou o pé: socos dão dano mas não interrompem até ele atacar
-    bool counterReady;  // ao fim da pausa, contra-ataca
-    float stunnedUntil; // contra-ataque/onda de choque: o próximo OnHurt não encurta o atordoamento
+    bool armored;
+    bool counterReady;
+    float stunnedUntil;
     Canvas healthBar;
 
-    /// <summary>Quanto ele já percebeu o jogador (0 a 1; 1 = detectado). Usado pelo HUD de furtividade.</summary>
     public float Detection01 => HasDetectedPlayer ? 1f : Mathf.Clamp01(detection / secondsToDetect);
-    /// <summary>Está vendo o jogador agora (HUD: câmera acesa).</summary>
     public bool SeesPlayer => !IsDead && vision != null && vision.CanSeePlayer;
 
-    /// <summary>O mais desconfiado dos guardas vivos (0 a 1) e se algum está vendo o jogador agora.</summary>
     public static float HighestDetection(out bool anyoneSees)
     {
         float best = 0f;
@@ -152,7 +142,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         return best;
     }
 
-    /// <summary>Piscando antes do golpe: é a hora do contra-ataque (botão direito).</summary>
     public bool IsTelegraphing => !IsDead && state == State.Windup;
 
     void Awake()
@@ -161,11 +150,11 @@ public sealed class FactoryGuardAI : MonoBehaviour
         vision = GetComponent<EnemyVision>();
         health = GetComponent<EnemyHealth>();
         if (GetComponent<Act3CharacterFit>() == null)
-            gameObject.AddComponent<Act3CharacterFit>().HeightRatio = 1.05f; // guardas um pouco maiores que Elisa
+            gameObject.AddComponent<Act3CharacterFit>().HeightRatio = 1.05f;
         renderers = GetComponentsInChildren<Renderer>(true);
         block = new MaterialPropertyBlock();
         circleSign = Random.value < 0.5f ? -1f : 1f;
-        windup += Random.Range(-0.08f, 0.08f); // evita que todos ataquem no mesmo ritmo
+        windup += Random.Range(-0.08f, 0.08f);
         BuildIndicator();
     }
 
@@ -188,7 +177,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
     {
         health.SetMaxHealth(maxHealth);
         poise = staggerHits;
-        // O EnemyModelAnimator coloca o controlador no Awake; por isso a checagem fica no Start.
         animator = GetComponentInChildren<Animator>();
         if (animator != null && animator.runtimeAnimatorController != null)
             foreach (AnimatorControllerParameter parameter in animator.parameters)
@@ -206,7 +194,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
 
     public void SetRoute(Transform[] points) => route = points;
 
-    /// <summary>Faz o guarda partir para cima do jogador (alarme e reforços).</summary>
     public void MakeAggressive() => startAggressive = true;
 
     void Update()
@@ -259,14 +246,14 @@ public sealed class FactoryGuardAI : MonoBehaviour
                     if (counterReady)
                     {
                         counterReady = false;
-                        TakeToken(); // o contra-ataque não espera a vez (pode passar do limite por um golpe)
+                        TakeToken();
                         if (FlatDistance() <= attackRange * 1.5f)
                             StartWindup();
                         else
-                            SetChase(); // longe (empurrão do combo): vem para cima ainda firme
+                            SetChase();
                         break;
                     }
-                    ReleaseToken(); // passa a vez para outro guarda
+                    ReleaseToken();
                     SetChase();
                 }
                 break;
@@ -278,22 +265,16 @@ public sealed class FactoryGuardAI : MonoBehaviour
     {
         if (indicator == null || Camera.main == null)
             return;
-        // Acompanha a cabeça mesmo depois do ajuste de altura (Act3CharacterFit).
         if (bodyRenderer == null)
             bodyRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
         if (bodyRenderer != null)
             indicator.transform.position = new Vector3(transform.position.x, bodyRenderer.bounds.max.y + 0.35f, transform.position.z);
-        // Encolhe perto da câmera (senão o "!!" de um guarda colado cobre a tela).
         float toCamera = Vector3.Distance(Camera.main.transform.position, indicator.transform.position);
         indicator.transform.localScale = Vector3.one * Mathf.Clamp(toCamera / 5f, 0.3f, 1f) / Mathf.Max(0.01f, transform.lossyScale.y);
         indicator.transform.rotation = Camera.main.transform.rotation;
         FitHealthBar();
     }
 
-    /// <summary>
-    /// Barra de vida do EnemyHealth (script do time) no tamanho da fábrica: largura fixa no mundo e
-    /// escondida quando o guarda encosta na câmera (no vídeo ela cobria metade da tela).
-    /// </summary>
     void FitHealthBar()
     {
         if (healthBar == null)
@@ -333,13 +314,11 @@ public sealed class FactoryGuardAI : MonoBehaviour
         return component;
     }
 
-    // ---------- Sem ter detectado o jogador ----------
     void UpdateUnaware()
     {
         if (vision.CanSeePlayer)
         {
             float rate = playerController != null && playerController.IsCrouching ? crouchDetectionRate : 1f;
-            // Perto ele percebe rápido; no fundo do campo de visão, devagar (dá tempo de sair da vista).
             float closeness = Mathf.InverseLerp(1.5f, farDetectionDistance, FlatDistance());
             rate *= Mathf.Lerp(closeDetectionMultiplier, farDetectionMultiplier, closeness);
             detection += Time.deltaTime * rate;
@@ -359,7 +338,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
 
         if (state == State.Suspicious)
         {
-            // Perdeu de vista: encara o lugar um instante e, se desconfiou o bastante, vai conferir.
             lostSightTimer += Time.deltaTime;
             if (detection >= investigateThreshold)
             {
@@ -399,7 +377,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
             NextPoint();
     }
 
-    /// <summary>Vai até o ponto (último lugar onde viu o jogador, ou de onde veio um barulho) e olha em volta.</summary>
     void BeginInvestigate(Vector3 position, float speedMultiplier)
     {
         if (!agent.isOnNavMesh)
@@ -417,7 +394,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         agent.SetDestination(investigatePoint);
     }
 
-    /// <summary>Parado no ponto investigado: vira a cabeça para um lado e para o outro (a visão vai junto).</summary>
     void LookAround()
     {
         if (!lookingAround)
@@ -439,7 +415,7 @@ public sealed class FactoryGuardAI : MonoBehaviour
         if (toPlayer.magnitude > sneakPastDistance)
             return;
         if (Vector3.Angle(transform.forward, toPlayer) < 110f)
-            return; // só conta passando por trás dele
+            return;
         stealthCredited = true;
         Act3Fury.Instance.AddStealthBonus();
     }
@@ -469,7 +445,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         BeginInvestigate(position, 1.4f);
     }
 
-    // ---------- Combate ----------
     void SetChase()
     {
         state = State.Chase;
@@ -489,7 +464,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         agent.updateRotation = true;
         if (distance <= attackRange)
         {
-            // Revezamento: espera a vez do grupo (o contra-ataque do guarda firme não espera).
             if (!armored && Time.time < nextGroupAttackAt)
             {
                 agent.isStopped = true;
@@ -511,7 +485,7 @@ public sealed class FactoryGuardAI : MonoBehaviour
         nextGroupAttackAt = Time.time + groupAttackSpacing;
         agent.isStopped = true;
         if (hasAttackTrigger)
-            animator.SetTrigger("Attack"); // o golpe da animação cai no fim do aviso
+            animator.SetTrigger("Attack");
     }
 
     void UpdateWindup()
@@ -532,18 +506,16 @@ public sealed class FactoryGuardAI : MonoBehaviour
             playerHealth.TakeDamage(damage);
         state = State.Recover;
         timer = recover;
-        armored = false;          // atacou: volta a poder ser interrompido
+        armored = false;
         poise = staggerHits;
         if (blocked)
         {
-            // Bateu na guarda: faísca fria e o guarda fica desequilibrado por mais tempo.
             Act3Juice.Sparks(Chest(), new Color(0.7f, 0.85f, 1f), 12);
             Act3Juice.Shake(0.06f, 0.15f);
             timer += 0.5f;
         }
     }
 
-    // ---------- Reações ----------
     void OnHurt()
     {
         bool finisher = Act3Combat.Instance != null && Act3Combat.Instance.LastWasFinisher;
@@ -553,7 +525,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         if (!HasDetectedPlayer)
             Engage();
 
-        // Firme: o soco dá dano e brilho, mas não empurra nem interrompe o ataque dele.
         if (armored)
         {
             flashUntil = Time.time + 0.05f;
@@ -581,12 +552,10 @@ public sealed class FactoryGuardAI : MonoBehaviour
         Act3Juice.HitStop(finisher ? 0.1f : 0.05f);
         Act3Juice.Shake(finisher ? 0.14f : 0.07f, 0.15f);
 
-        // Apanhar interrompe o golpe dele e o deixa atordoado um instante.
         state = State.Recover;
         timer = Mathf.Max(finisher ? 0.6f : 0.35f, stunnedUntil - Time.time);
         if (poise <= 0)
         {
-            // Perdeu o equilíbrio de vez: firma o pé e devolve logo em seguida.
             armored = true;
             counterReady = true;
             timer = finisher ? 0.6f : braceTime;
@@ -594,8 +563,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         if (agent.isOnNavMesh) agent.isStopped = true;
     }
 
-    // ---------- Combate em fluxo (Act3FreeFlow) ----------
-    /// <summary>Contra-atacado: perde o golpe, leva 1 de dano, recua e fica atordoado.</summary>
     public void Countered(Vector3 from)
     {
         if (IsDead) return;
@@ -603,7 +570,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         health.TakeDamage(1f);
     }
 
-    /// <summary>Onda de choque do especial: empurrado para longe, 1 de dano.</summary>
     public void Shockwave(Vector3 from)
     {
         if (IsDead) return;
@@ -611,7 +577,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         health.TakeDamage(1f);
     }
 
-    /// <summary>Nocaute do especial: cai de uma vez.</summary>
     public void TakenDown()
     {
         if (IsDead) return;
@@ -652,7 +617,7 @@ public sealed class FactoryGuardAI : MonoBehaviour
         Act3Juice.Shake(0.18f, 0.25f);
         if (animator != null)
         {
-            animator.enabled = true; // o EnemyHealth desliga o Animator ao morrer
+            animator.enabled = true;
             if (hasDieTrigger)
                 animator.SetTrigger("Die");
         }
@@ -669,7 +634,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         return new Vector3(b.center.x, b.min.y + b.size.y * 0.7f, b.center.z);
     }
 
-    // ---------- Vez de atacar ----------
     void TakeToken()
     {
         if (hasAttackToken) return;
@@ -684,7 +648,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         attackersNow = Mathf.Max(0, attackersNow - 1);
     }
 
-    /// <summary>Sem a vez de atacar: rodeia o jogador a uma distância segura, sempre de frente para ele.</summary>
     void Circle(float distance)
     {
         Vector3 from = transform.position - player.position;
@@ -701,7 +664,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         FacePlayer();
     }
 
-    // ---------- Utilidades ----------
     void NextPoint()
     {
         timer = 0f;
@@ -778,7 +740,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
     {
         if (state == State.Windup)
         {
-            // Hora do contra-ataque.
             indicator.text = "!!";
             indicator.color = armored ? counterColor : telegraphColor;
             return;
@@ -791,7 +752,6 @@ public sealed class FactoryGuardAI : MonoBehaviour
         }
         if (detection <= 0.01f)
         {
-            // Indo conferir algo sem desconfiança acumulada: "?" apagado, para o jogador saber que ele está atento.
             indicator.text = state == State.Investigate ? "?" : "";
             indicator.color = new Color(1f, 1f, 1f, 0.45f);
             return;

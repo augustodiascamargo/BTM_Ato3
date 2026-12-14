@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Enquadramento opcional de inimigos existentes; não altera ataques ou IA.</summary>
 public sealed class CombatLockOn : MonoBehaviour
 {
     [Min(1f)] public float acquisitionRange = 12f;

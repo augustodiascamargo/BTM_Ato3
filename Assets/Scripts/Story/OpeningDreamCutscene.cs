@@ -118,7 +118,6 @@ public class OpeningDreamCutscene : MonoBehaviour
         if (reachDirection == Vector3.zero || elbowDirection == Vector3.zero || upperLength < .001f || forearmLength < .001f)
             return;
 
-        // Keep the hand within reach and let the elbow bend down and away from the body.
         float distance = Mathf.Clamp(reach.magnitude, Mathf.Abs(upperLength - forearmLength) + .001f, upperLength + forearmLength - .001f);
         float alongReach = (upperLength * upperLength - forearmLength * forearmLength + distance * distance) / (2f * distance);
         float bend = Mathf.Sqrt(Mathf.Max(0f, upperLength * upperLength - alongReach * alongReach));
@@ -206,7 +205,6 @@ public class OpeningDreamCutscene : MonoBehaviour
         bool named = activePage.Name.Length > 0;
         speaker.text = activePage.Name;
         caption.text = activePage.Text;
-        // Fala e narração no balão da interface, como nas conversas do museu.
         StorySubtitles.SetFramed(speechFrame, speaker, caption, named);
         controls.text = waking ? "Espaço · Ir ao museu" : "Espaço · Avançar     Esc · Pular";
     }

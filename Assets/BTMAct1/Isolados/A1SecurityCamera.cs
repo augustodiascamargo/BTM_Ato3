@@ -5,12 +5,10 @@ public class A1SecurityCamera : MonoBehaviour
 {
     public static Transform AlarmedPlayer { get; private set; }
 
-    // Câmeras ligadas na cena: a HUD do Ato 1 mostra o ícone de câmera só quando há alguma.
     private static readonly System.Collections.Generic.HashSet<A1SecurityCamera> activeCameras =
         new System.Collections.Generic.HashSet<A1SecurityCamera>();
     public static bool AnyActive => activeCameras.Count > 0;
 
-    /// <summary>Alguma câmera ligada está vendo o jogador agora (acende o ícone da HUD).</summary>
     public static bool AnySeesPlayer
     {
         get
@@ -31,7 +29,7 @@ public class A1SecurityCamera : MonoBehaviour
 
     public static void DisableAllInScene()
     {
-        A1SecurityCamera[] cameras = FindObjectsOfType<A1SecurityCamera>();
+        A1SecurityCamera[] cameras = FindObjectsByType<A1SecurityCamera>();
         foreach (A1SecurityCamera camera in cameras)
         {
             if (camera == null)
@@ -76,8 +74,6 @@ public class A1SecurityCamera : MonoBehaviour
     private float nextConeOcclusionUpdate;
     private Bounds forbiddenViewBounds;
     private bool hasForbiddenViewBounds;
-    // Opacidades maiores que as originais (0,045 / 0,10 / 0,16): o campo de visão quase não aparecia.
-    // Campo de visão vermelho e em gradiente (BTMVisionCone), igual nos Atos 1 e 2.
     private static readonly Color SafeColor = BTMVisionCone.Calm;
     private static readonly Color SuspiciousColor = BTMVisionCone.Watching;
     private static readonly Color AlertColor = BTMVisionCone.Alert;
@@ -87,7 +83,7 @@ public class A1SecurityCamera : MonoBehaviour
     {
         if (targetPlayer == null)
             return 0f;
-        A1SecurityCamera[] cameras = FindObjectsOfType<A1SecurityCamera>();
+        A1SecurityCamera[] cameras = FindObjectsByType<A1SecurityCamera>();
         float exposure = 0f;
         for (int i = 0; i < cameras.Length; i++)
         {
@@ -176,7 +172,6 @@ public class A1SecurityCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Atualiza o limite com o movimento da câmera para o cone terminar nas paredes.
         if (Time.time >= nextConeOcclusionUpdate && coneMesh != null)
         {
             nextConeOcclusionUpdate = Time.time + 0.12f;
@@ -192,8 +187,6 @@ public class A1SecurityCamera : MonoBehaviour
         float targetHeight = playerIsCrouching ? crouchedTargetHeight : 1f;
         float effectiveViewDistance = playerIsCrouching ? viewDistance * crouchingViewDistanceMultiplier : viewDistance;
         var body = player.GetComponent<CharacterController>();
-        // Aim inside the actual capsule, including its center offset and crouch.
-        // A fixed offset above the root can miss a correctly sized character.
         Vector3 target = body != null
             ? body.bounds.center + Vector3.up * (body.bounds.extents.y * .35f)
             : player.position + Vector3.up * targetHeight;
@@ -216,7 +209,6 @@ public class A1SecurityCamera : MonoBehaviour
         GameObject cone = existing != null ? existing.gameObject : new GameObject("Campo de visão", typeof(MeshFilter), typeof(MeshRenderer));
         if (existing == null)
             cone.transform.SetParent(transform, false);
-        // Compensa a escala da carcaça para manter o cone redondo e com alcance correto.
         cone.transform.localScale = new Vector3(
             1f / Mathf.Max(0.01f, transform.localScale.x),
             1f / Mathf.Max(0.01f, transform.localScale.y),
@@ -312,7 +304,6 @@ public class A1SecurityCamera : MonoBehaviour
             float allowedDistance = viewDistance;
             Vector3 castOrigin = origin;
             float travelled = 0f;
-            // Ignora o corpo/lente da própria câmera caso o raio comece dentro deles.
             for (int hitCount = 0; hitCount < 4 && travelled < viewDistance; hitCount++)
             {
                 if (!Physics.Raycast(castOrigin, worldDirection, out RaycastHit hit, viewDistance - travelled, ~0, QueryTriggerInteraction.Ignore))

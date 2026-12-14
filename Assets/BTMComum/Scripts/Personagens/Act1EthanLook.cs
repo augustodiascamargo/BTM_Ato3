@@ -1,10 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// O Ethan "oficial" do Ato 1 (Assets/Characters/Ethan: EthanVisual + Avatar humanoide do Ethan-Rig.fbx),
-/// acessível em tempo de jogo para os outros atos usarem o mesmo rosto e as mesmas texturas.
-/// Fica em BTMComum/Resources/Act1EthanLook. Usado pelo Act2TeamCharacters (Ethan do museu no Ato 2).
-/// </summary>
 [CreateAssetMenu(menuName = "Beyond The Mirror/Ethan do Ato 1")]
 public sealed class Act1EthanLook : ScriptableObject
 {
@@ -18,10 +13,6 @@ public sealed class Act1EthanLook : ScriptableObject
     public static Act1EthanLook Instance =>
         cached != null ? cached : (cached = Resources.Load<Act1EthanLook>("Act1EthanLook"));
 
-    /// <summary>
-    /// Cria uma cópia do Ethan do Ato 1 com Animator e avatar, pronta para TeamModelSwap.Apply
-    /// (que precisa de um modelo com Animator humanoide). Quem chama destrói a cópia depois.
-    /// </summary>
     public static GameObject CreateTemplate(Vector3 position)
     {
         Act1EthanLook look = Instance;

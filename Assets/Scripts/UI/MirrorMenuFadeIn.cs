@@ -21,8 +21,6 @@ public sealed class MirrorMenuFadeIn : MonoBehaviour
 
     private IEnumerator Reveal(Image overlay)
     {
-        // A scene-load frame can take longer than the entire fade. Advance only
-        // after a rendered frame, and never consume that loading stall at once.
         var renderedFrame = new WaitForEndOfFrame();
         yield return renderedFrame;
         float elapsed = 0f;

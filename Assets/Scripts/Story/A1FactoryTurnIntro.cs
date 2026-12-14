@@ -130,9 +130,8 @@ public class A1FactoryTurnIntro : A1Sequence
 
     private IEnumerator WarnBeforeCombat()
     {
-        const float preparationTime = 5f; // tempo para ler o cartão de comandos
+        const float preparationTime = 5f;
         SetObjective("Prepare-se para enfrentar os guardas.");
-        // Mesma apresentação de entrada em combate do Ato 3: a câmera passa pelos guardas e pelo herói.
         yield return new WaitWhile(() => A1PlayerController.IsGameplayBlocked && !Act3CombatIntro.IsPlaying);
         var factory = FindAnyObjectByType<A1FactoryScene>();
         if (factory != null && factory.PlayerTransform != null)

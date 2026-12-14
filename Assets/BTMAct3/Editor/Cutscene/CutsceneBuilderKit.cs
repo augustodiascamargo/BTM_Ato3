@@ -6,13 +6,8 @@ using UnityEngine.Playables;
 using UnityEngine.Timeline;
 using Object = UnityEngine.Object;
 
-/// <summary>
-/// Atalhos para montar cutscenes por código (cena de teste e cutscene do museu).
-/// Tudo o que é criado aqui fica editável depois na janela Timeline e no Inspector.
-/// </summary>
 public static class CutsceneBuilderKit
 {
-    /// <summary>Raiz da cutscene: PlayableDirector + CutsceneDirector + CutsceneUI, com a Timeline salva em disco.</summary>
     public static CutsceneDirector NewCutscene(string name, string timelinePath, bool playOnStart)
     {
         AssetDatabase.DeleteAsset(timelinePath);
@@ -38,8 +33,6 @@ public static class CutsceneBuilderKit
     public static T Track<T>(CutsceneDirector c, string name, Object binding) where T : TrackAsset, new()
     {
         T track = Timeline(c).CreateTrack<T>(null, name);
-        // Trilha de Animation: mantém a posição/rotação do personagem na cena. No padrão
-        // ("Apply Transform Offsets") a Timeline gira o personagem para a orientação do clipe.
         if (track is AnimationTrack anim)
             anim.trackOffset = TrackOffset.ApplySceneOffsets;
         if (binding != null)
@@ -47,7 +40,6 @@ public static class CutsceneBuilderKit
         return track;
     }
 
-    /// <summary>Liga um ExposedReference do clip a um objeto da cena (fica salvo no PlayableDirector).</summary>
     public static void Bind<T>(CutsceneDirector c, ref ExposedReference<T> reference, T value) where T : Object
     {
         if (value == null) return;
@@ -55,8 +47,6 @@ public static class CutsceneBuilderKit
         c.Director.SetReferenceValue(reference.exposedName, value);
     }
 
-    // ------------------------------------------------------------------ clips
-    /// <summary>Fala na trilha de legendas. Duração proporcional ao texto (mín. 2,5 s). Retorna o fim.</summary>
     public static double Line(SubtitleTrack track, double start, string speaker, string text, double extra = 0)
     {
         TimelineClip clip = track.CreateClip<SubtitleClip>();
@@ -69,7 +59,6 @@ public static class CutsceneBuilderKit
         return clip.end;
     }
 
-    /// <summary>Fala no formato das cartelas ("Personagem|Fala" ou só "Fala" = narração).</summary>
     public static double Line(SubtitleTrack track, double start, string cardLine, double extra = 0)
     {
         int split = cardLine.IndexOf('|');
@@ -136,7 +125,6 @@ public static class CutsceneBuilderKit
         return clip;
     }
 
-    // ------------------------------------------------------------------ cena
     public static Transform Point(Transform parent, string name, Vector3 position, float yaw = 0f)
     {
         Transform t = new GameObject(name).transform;
@@ -145,10 +133,6 @@ public static class CutsceneBuilderKit
         return t;
     }
 
-    /// <summary>
-    /// Câmera da cutscene (Cinemachine). Com "lookAt", acompanha o alvo com enquadramento suave (Rotation Composer);
-    /// sem, fica parada olhando para "aim".
-    /// </summary>
     public static CinemachineCamera Camera(Transform parent, string name, Vector3 position, Vector3 aim, float fov = 40f, Transform lookAt = null)
     {
         GameObject go = new GameObject(name);
@@ -169,10 +153,6 @@ public static class CutsceneBuilderKit
         return cam;
     }
 
-    /// <summary>
-    /// Posição de câmera "por cima do ombro": atrás de quem ouve (listener), um pouco para o lado,
-    /// enquadrando quem fala (speaker). Use os pontos onde os dois estarão naquele momento.
-    /// </summary>
     public static Vector3 OverShoulder(Vector3 listener, Vector3 speaker, float side = 0.45f, float back = 0.9f, float height = 1.65f)
     {
         Vector3 toSpeaker = speaker - listener;
@@ -182,10 +162,8 @@ public static class CutsceneBuilderKit
         return listener - toSpeaker * back + right * side + Vector3.up * height;
     }
 
-    /// <summary>Altura aproximada dos olhos acima dos pés, para mirar câmeras antes do Play.</summary>
     public static Vector3 Eyes(Vector3 feet, float height = 1.6f) => feet + Vector3.up * height;
 
-    /// <summary>Câmera principal com o CinemachineBrain (quem mostra as câmeras da cutscene).</summary>
     public static CinemachineBrain Brain(Camera camera)
     {
         CinemachineBrain brain = camera.GetComponent<CinemachineBrain>();
@@ -194,7 +172,6 @@ public static class CutsceneBuilderKit
         return brain;
     }
 
-    /// <summary>Ponto da cabeça de um personagem humanoide (para câmeras e olhares acompanharem o rosto).</summary>
     public static Transform HeadTarget(GameObject character)
     {
         Animator a = character.GetComponentInChildren<Animator>();

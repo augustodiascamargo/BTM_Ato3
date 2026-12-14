@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>Trilha "Pegar objeto": ligue a um CutsceneActor.</summary>
 [Serializable]
 [TrackColor(0.85f, 0.6f, 0.35f)]
 [TrackClipType(typeof(ActorGrabClip))]
@@ -23,7 +22,6 @@ public sealed class ActorGrabMixer : PlayableBehaviour
 {
     public const float ReachSeconds = 1.2f, BringSeconds = 1.0f;
 
-    /// <summary>Fase do gesto pelo tempo no clip: alcança em 1,2 s, traz em 1 s, depois fica lendo.</summary>
     public static float Phase(float t)
     {
         if (t < ReachSeconds) return 0.4f * t / ReachSeconds;
@@ -53,7 +51,6 @@ public sealed class ActorGrabMixer : PlayableBehaviour
             keep = b.continuarSegurando;
             return;
         }
-        // Fora do clip: continua lendo (fase 1) ou solta o gesto.
         actor.SetGrab(lastObject, keep && lastObject != null ? 1f : -1f);
     }
 }

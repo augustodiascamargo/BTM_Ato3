@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-// A malha e os pontos de missão vêm do modelo da fábrica no espaço do jogo.
 public class A1FactoryScene : MonoBehaviour
 {
     const string TextileMap = "OfficialFactory/FabricaTextil";
@@ -69,7 +68,6 @@ public class A1FactoryScene : MonoBehaviour
         A1OfficialItems.WearNecklace(player);
         BuildStations(layout.transform);
         BuildLighting();
-        // Deixa a geometria anterior sair da física antes de calcular a navegação.
         yield return null;
         foreach (var door in doors) door.SetImmediateOpen(true);
         Physics.SyncTransforms();
@@ -110,11 +108,6 @@ public class A1FactoryScene : MonoBehaviour
         AddFloorPropColliders(layout);
     }
 
-    /// <summary>
-    /// Peças "Vis_" do modelo (máquinas de fiar, cadeiras, pias, caixotes) não tinham colisão e a Elisa
-    /// atravessava tudo o que estava no chão. Cada peça apoiada no piso ganha uma caixa um pouco menor que
-    /// ela (para não fechar corredores), longe dos pontos da missão (P_) e sem portas, janelas e luminárias.
-    /// </summary>
     private void AddFloorPropColliders(GameObject layout)
     {
         float floor = points.TryGetValue("Entrada", out var entrance) ? entrance.y : layout.transform.position.y;
@@ -129,7 +122,6 @@ public class A1FactoryScene : MonoBehaviour
             if (renderer.GetComponent<Collider>() != null) continue;
             var bounds = renderer.bounds;
             float footprint = Mathf.Max(bounds.size.x, bounds.size.z);
-            // Só o que está no chão, tem altura de obstáculo e não é piso/parede inteira nem um fio solto.
             if (bounds.min.y > floor + .35f || bounds.size.y < .2f || bounds.size.y > 2.6f || footprint > 3f || bounds.size.magnitude < .25f)
                 continue;
             bool nearMission = false;
@@ -185,8 +177,6 @@ public class A1FactoryScene : MonoBehaviour
         var support = props.Shape("Apoio_Espelho", At("Espelho") + Vector3.up * .43f, new Vector3(.62f, .86f, .42f), props.Wood);
         var mirror = props.HandMirror("Espelho_de_Mao_Elisa", At("Espelho") + Vector3.up * 1.19f, portrait: true);
         mirror.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-        // A caixa de apoio e o espelho cortavam a linha até o ponto de interação (Linecast do A1PlayerInteraction)
-        // e o "E" sumia. Em "Ignore Raycast" eles continuam sólidos para a Elisa, mas não bloqueiam a interação.
         SetLayerRecursively(support, 2);
         SetLayerRecursively(mirror, 2);
         BuildPoint("Espelho", "Contato_Final_Fabrica", "factory_mirror", "CHAMAR ETHAN PELO ESPELHO", 1.22f);
@@ -223,7 +213,6 @@ public class A1FactoryScene : MonoBehaviour
             clothingTint: new Color(.82f, .88f, .95f), idlePhase: .51f);
         A1NarrativePoint.Bind(foreman, "foreman", "OUVIR O GUARDA");
         AddWorkerPatrol(foreman, Vector3.forward, 1.60f, .75f);
-        // O guarda patrulha ao lado da passagem, deixando livre a faixa em frente às duas portas.
         Vector3 lineGuardPost = At("EntradaLinha") + new Vector3(.42f, 0f, -1.05f);
         var lineGuard = CreateActor("Guarda_Sala_Linha", "GuardaFabrica2", lineGuardPost, At("Espelho"), 1.79f,
             clothingTint: new Color(.87f, .9f, .97f), idlePhase: .65f);
@@ -410,7 +399,6 @@ public class A1FactoryScene : MonoBehaviour
         spinnerWheel.transform.Rotate(Vector3.forward, 48, Space.World);
     }
 
-    /// <summary>Guardas do duelo da fiadeira (para a apresentação de combate).</summary>
     public System.Collections.Generic.IEnumerable<Transform> CombatGuards
     {
         get

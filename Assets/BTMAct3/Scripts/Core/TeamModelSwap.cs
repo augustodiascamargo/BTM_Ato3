@@ -1,12 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Troca o visual de um personagem pelo modelo do time sem mexer no que já funciona:
-/// o boneco antigo continua lá (invisível), animado pelo mesmo Animator, então IA, pegar objeto e câmera
-/// seguem com as mesmas referências. O modelo do time entra como filho, com o próprio Animator usando o
-/// mesmo controlador, e a ponte Act2EthanAnimatorBridge copia os parâmetros (Speed, agachar, soco...).
-/// A altura segue a do boneco (× heightRatio) e os pés ficam onde os pés dele estão, medidos pelos ossos.
-/// </summary>
 public static class TeamModelSwap
 {
     public const string SwappedName = "Modelo_Do_Time";
@@ -14,7 +7,6 @@ public static class TeamModelSwap
     public static bool IsSwapped(Animator animator) =>
         animator != null && animator.transform.Find(SwappedName) != null;
 
-    /// <summary>Animator que manda no corpo: se ele não tem controlador e um pai tem, quem manda é o pai.</summary>
     public static Animator Driver(Animator animator)
     {
         if (animator.runtimeAnimatorController != null || animator.transform.parent == null) return animator;
@@ -22,15 +14,12 @@ public static class TeamModelSwap
         return parent != null && parent.runtimeAnimatorController != null ? parent : animator;
     }
 
-    /// <param name="targetHeight">Se maior que zero, altura pé→cabeça (ossos) desejada, em vez da do boneco.</param>
-    /// <param name="targetFoot">Com targetHeight: altura do chão (y) para os pés.</param>
     public static GameObject Apply(Animator driver, GameObject prefab, float heightRatio = 1f, float targetHeight = 0f, float targetFoot = 0f)
     {
         if (driver == null || prefab == null || IsSwapped(driver)) return null;
         float oldFoot = targetFoot, oldHead = targetFoot + targetHeight;
         if (targetHeight <= 0f && (!FeetAndHead(driver, out oldFoot, out oldHead) || oldHead - oldFoot < 0.05f)) return null;
 
-        // Some o boneco (as malhas), o esqueleto dele continua animando por baixo.
         foreach (SkinnedMeshRenderer r in driver.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             r.enabled = false;
 
@@ -90,7 +79,6 @@ public static class TeamModelSwap
         foreach (Transform child in go.transform) SetLayer(child.gameObject, layer);
     }
 
-    /// <summary>Boneco de teste (HumanM/HumanF do pacote de animações) ainda visível.</summary>
     public static bool HasDummyModel(Animator animator)
     {
         foreach (SkinnedMeshRenderer r in animator.GetComponentsInChildren<SkinnedMeshRenderer>(false))

@@ -1,11 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Barra de fúria do Ethan:
-/// - carrega com os socos que acertam e com cada guarda ultrapassado na furtividade (+50%);
-/// - não enche sozinha com o tempo (dá para ligar em "Encher com o tempo", regra antiga do GDD);
-/// - cheia, fica esperando: o jogador aciona com a tecla (R) e os socos causam dano extra por alguns segundos.
-/// </summary>
 [RequireComponent(typeof(PlayerHealth), typeof(PlayerController))]
 public sealed class Act3Fury : MonoBehaviour
 {
@@ -24,7 +18,6 @@ public sealed class Act3Fury : MonoBehaviour
     public static Act3Fury Instance { get; private set; }
     public float Value { get; private set; }
     public bool Empowered => Time.time < empoweredUntil;
-    /// <summary>Barra cheia, esperando o jogador acionar.</summary>
     public bool Ready => !Empowered && Value >= 1f && IsEthan;
     public KeyCode ActivateKey => activateKey;
     static bool IsEthan => Act3Character.Instance == null || Act3Character.Instance.Current == Act3Character.Who.Ethan;
@@ -85,7 +78,6 @@ public sealed class Act3Fury : MonoBehaviour
         wasEmpowered = Empowered;
 
         float baseDamage = Act3Character.Instance != null ? Act3Character.Instance.BaseDamage : 1f;
-        // Defendendo não dá para bater.
         if (defense == null) defense = GetComponent<Act3Defense>();
         bool blocking = defense != null && defense.IsBlocking;
         controller.attackDamage = blocking ? 0f : baseDamage * (Empowered ? damageMultiplier : 1f);
@@ -100,7 +92,6 @@ public sealed class Act3Fury : MonoBehaviour
         Act3Hud.Flash("Passou despercebida  +" + Mathf.RoundToInt(stealthBonus * 100f) + "% de fúria", 2f);
     }
 
-    /// <summary>Soco acertado num guarda: carrega um pouco da fúria.</summary>
     public void AddHitBonus()
     {
         if (Empowered)

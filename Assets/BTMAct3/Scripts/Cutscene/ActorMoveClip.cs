@@ -3,11 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>
-/// Clip "Mover ator": anda de Origem até Destino durante o clip (a duração do clip define a velocidade),
-/// virando para o caminho. No fim, pode virar para "Olhar no fim" (outro personagem, uma vitrine...).
-/// Use pontos vazios (Empty) na cena como Origem e Destino.
-/// </summary>
 [Serializable]
 public sealed class ActorMoveClip : PlayableAsset, ITimelineClipAsset
 {
@@ -44,16 +39,13 @@ public sealed class ActorMoveBehaviour : PlayableBehaviour
     public Transform origem, destino, olharNoFim;
     public float velocidadeAnimacao, suavizar;
 
-    // Origem guardada quando o clip não tem uma (a posição do ator no início do clip).
     [NonSerialized] public bool hasStart;
     [NonSerialized] public Vector3 startPosition;
     [NonSerialized] public Quaternion startRotation;
 
-    /// <summary>Progresso no caminho (0 a 1), acelerando e freando nas pontas.</summary>
     public float Progress(float t)
     {
         float e = Mathf.Clamp(suavizar, 0.0001f, 0.5f);
-        // Velocidade trapezoidal: área total 1.
         float vmax = 1f / (1f - e);
         if (t < e) return 0.5f * vmax * t * t / e;
         if (t > 1f - e) { float r = 1f - t; return 1f - 0.5f * vmax * r * r / e; }

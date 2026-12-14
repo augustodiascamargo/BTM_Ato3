@@ -108,7 +108,6 @@ public sealed class CombatLockOnProbe : MonoBehaviour
 
     private IEnumerator Start()
     {
-        // Every object is temporary Play Mode state; no scenes/checkpoints are saved.
         Time.timeScale = 1;
         if (Camera.main != null)
             Camera.main.tag = "Untagged";
@@ -153,7 +152,6 @@ public sealed class CombatLockOnProbe : MonoBehaviour
         A1EnemyHealth behind = Enemy("Behind", new Vector3(0, 0, -9));
         A1EnemyHealth protectedEnemy = Enemy("Protected", new Vector3(0, 0, 3));
         protectedEnemy.SetStoryProtected(true);
-        // Protected actors still have real colliders; place it off the target sight lines.
         protectedEnemy.transform.position = origin + new Vector3(4, 0, 3);
         Physics.SyncTransforms();
         combat.Release();

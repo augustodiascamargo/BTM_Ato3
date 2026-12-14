@@ -3,11 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>
-/// Clip "Pegar objeto": o ator estende o braço (1,2 s), pega o Objeto, traz às duas mãos (1 s) e fica
-/// segurando/lendo até o fim do clip. Com "Continuar segurando", continua depois do fim do clip;
-/// sem, os braços voltam ao normal (o objeto continua preso na mão; esconda-o com uma trilha de Activation).
-/// </summary>
 [Serializable]
 public sealed class ActorGrabClip : PlayableAsset, ITimelineClipAsset
 {

@@ -48,7 +48,6 @@ public static class ObjectiveNotificationValidation
     }
 }
 
-// Exercises the same campaign objective API without saving campaign progress or opening dialogue.
 public sealed class ObjectiveValidationSequence : A1Sequence
 {
     protected override Beat[] CreateBeats() => new[]

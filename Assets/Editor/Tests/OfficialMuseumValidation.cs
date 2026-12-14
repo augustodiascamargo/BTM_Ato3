@@ -108,8 +108,8 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
             Check(GameObject.Find("Piso_Geral") == null, "Old procedural museum absent");
             var player = FindAnyObjectByType<A1PlayerController>(); player.enabled = false;
             Camera.main.GetComponent<A1CameraController>().enabled = false;
-            foreach (var watcher in FindObjectsByType<A1MuseumWatcher>(FindObjectsSortMode.None)) watcher.enabled = false;
-            foreach (var camera in FindObjectsByType<A1SecurityCamera>(FindObjectsSortMode.None)) camera.enabled = false;
+            foreach (var watcher in FindObjectsByType<A1MuseumWatcher>()) watcher.enabled = false;
+            foreach (var camera in FindObjectsByType<A1SecurityCamera>()) camera.enabled = false;
             var patrols = root.GetComponentsInChildren<MuseumGuardPatrol>()
                 .Where(guard => guard.GetComponent<A1SmokingBreak>() == null).ToArray();
             var guardModel = Resources.Load<GameObject>("OfficialMuseum/Personagens/Guarda");
@@ -139,8 +139,6 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
                 Check(!root.GetComponentsInChildren<A1SmokingBreak>().Any(smoker => smoker.gameObject.activeInHierarchy),
                     "The smoking guard reaches the exit and leaves the patrol");
             foreach (var patrol in root.GetComponentsInChildren<MuseumGuardPatrol>()) patrol.enabled = false;
-            // Isolate static route clearance from patrol timing. Their bodies would otherwise
-            // stay frozen across the same narrow path; full patrol capsules are checked below.
             foreach (var patrol in root.GetComponentsInChildren<MuseumGuardPatrol>())
                 foreach (var collider in patrol.GetComponentsInChildren<Collider>())
                     Physics.IgnoreCollision(player.GetComponent<CharacterController>(), collider, true);
@@ -200,7 +198,7 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
             Vector3 last = source.position;
             foreach (string id in ids)
             {
-                var point = FindObjectsByType<A1NarrativePoint>(FindObjectsSortMode.None).First(p => p.Id == id);
+                var point = FindObjectsByType<A1NarrativePoint>().First(p => p.Id == id);
                 Check(FindLanding(last, point, out Vector3 landing, out var path), "Connected route to " + id);
                 map.routes.Add(new MapRoute { id = id, corners = path.corners });
                 Check(WalkPath(player.GetComponent<CharacterController>(), path), "CharacterController walks complete route to " + id);
@@ -225,7 +223,6 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
                     CaptureCleaner(player);
                 else
                     Capture(id);
-                // Evita a troca automática de cena; a saída do museu carrega o Ato 2 (aqui só a rota até ela é testada).
                 if (id == "cleaner" || id == "bathroom" || id == A1MuseumEnding.LeaveId) continue;
                 if (id == "case")
                     yield return ValidatePausedInteraction(player.GetComponent<A1PlayerInteraction>(), sequence);
@@ -240,7 +237,7 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
                 var dialogue = FindAnyObjectByType<MuseumDialogueUI>();
                 for (int i = 0; i < 50 && MuseumDialogueUI.IsOpen; i++) dialogue.Advance();
                 yield return new WaitForSecondsRealtime(.4f);
-                if (id == "security") Check(FindObjectsByType<A1SecurityCamera>(FindObjectsSortMode.None).All(c => !c.enabled), "Security console disables cameras");
+                if (id == "security") Check(FindObjectsByType<A1SecurityCamera>().All(c => !c.enabled), "Security console disables cameras");
                 if (id == "necklace") Check(root.OriginalNecklace != null && !root.OriginalNecklace.gameObject.activeSelf && player.GetComponent<PlayerInventory>().Contains("Colar de Elisa"), "Original necklace picked up");
             }
             if (!scene.EndsWith("Desfecho"))
@@ -460,7 +457,6 @@ public sealed class OfficialMuseumValidationRunner : MonoBehaviour
                 "Museum retains the source geometry around the adapted service entrances");
         }
         var floor = root.SecurityRoom?.Find("Modelo_Recebido/Floor")?.GetComponent<Renderer>();
-        // A sala pode ser ampliada (EnlargeSecurityRoom): continua quadrada e no mínimo com o tamanho original.
         Check(floor != null && Mathf.Abs(floor.bounds.size.x - floor.bounds.size.z) < .01f &&
             floor.bounds.size.x > OfficialMuseumLayout.SecurityRoomSide - .005f &&
             Mathf.Abs(floor.bounds.min.z - OfficialMuseumLayout.SecurityRoomEntrance.z) < .005f,

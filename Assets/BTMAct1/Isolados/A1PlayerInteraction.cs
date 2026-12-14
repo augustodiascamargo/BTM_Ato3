@@ -121,9 +121,7 @@ public class A1PlayerInteraction : MonoBehaviour
             A1KeyPickup key = col.GetComponentInParent<A1KeyPickup>();
             if (interactable != null || collectible != null || key != null)
             {
-                // Calcula a distância real até a superfície do colisor
                 float distance = Vector3.Distance(interactionOrigin, col.ClosestPoint(interactionOrigin));
-                // Valida estritamente se está dentro da distância limite
                 if (distance <= interactionDistance && distance < minDistance)
                 {
                     minDistance = distance;
@@ -150,7 +148,7 @@ public class A1PlayerInteraction : MonoBehaviour
         var door = target != null ? target.GetComponent<MuseumDoor>() : null;
         bool showLockedNotice = showPrompt && door != null && door.ShowsLockedNotice;
         ObjectiveMarker.SetInteractionTarget(showPrompt ? target : null);
-        SetPromptVisible(false); // jogo completo: o selo do Ato 3 (Act3InteractMarker) no lugar do "[E]" em 3D
+        SetPromptVisible(false);
         SetLockedNoticeVisible(showLockedNotice);
         if (!showPrompt || showLockedNotice)
             return;
@@ -167,7 +165,6 @@ public class A1PlayerInteraction : MonoBehaviour
         Act3InteractMarker.Request(position, PromptLabel());
     }
 
-    /// <summary>Palavra curta embaixo do selo, como no Ato 3.</summary>
     private string PromptLabel()
     {
         string prompt = currentKey != null || currentCollectible != null ? "Pegar"

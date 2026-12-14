@@ -141,7 +141,7 @@ public sealed class EthanMuseumProbe : MonoBehaviour
                 yield return ValidateMovement(player, animator, head, meshes);
             }
             if (scene.EndsWith("Infiltracao"))
-                Check(player.GetComponent<EthanStealthMeter>() != null && FindObjectsByType<A1SecurityCamera>(FindObjectsSortMode.None).Length == 3,
+                Check(player.GetComponent<EthanStealthMeter>() != null && FindObjectsByType<A1SecurityCamera>().Length == 3,
                     "A infiltração conserva furtividade e vigilância.");
             yield return ValidateMirror(player, scene);
             if (scene.EndsWith("Desfecho")) yield return ValidateCabinetInteraction(player);
@@ -252,7 +252,7 @@ public sealed class EthanMuseumProbe : MonoBehaviour
         Physics.SyncTransforms();
         yield return null;
         yield return null;
-        var target = FindObjectsByType<A1NarrativePoint>(FindObjectsSortMode.None).Single(p => p.Id == "hide_necklace");
+        var target = FindObjectsByType<A1NarrativePoint>().Single(p => p.Id == "hide_necklace");
         Check(player.GetComponent<A1PlayerInteraction>().CurrentInteractable == target.GetComponent<A1Interactable>(),
             "Ethan encontra a interação do armário com a cápsula normal.");
         keyboard = InputSystem.AddDevice<Keyboard>();

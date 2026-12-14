@@ -4,12 +4,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Peças de interface no estilo do inventário do Ato 1 (moldura "OfficialInterface/InventarioMedio",
-/// títulos na fonte de menu, botões dourados). Usado pelo menu de pausa, pelas telas de derrota
-/// e pelo painel do Tab do Ato 2, para os três atos terem a mesma cara.
-/// Medidas em pixels da folha de 660 x 824 (a área útil vai de x 94 a 566).
-/// </summary>
 public static class BTMPaperUI
 {
     public const float SheetWidth = 660f, SheetHeight = 824f;
@@ -29,7 +23,6 @@ public static class BTMPaperUI
         return canvas;
     }
 
-    /// <summary>Fundo escuro de tela cheia (bloqueia cliques no jogo).</summary>
     public static Image Backdrop(Transform parent, float alpha = .78f)
     {
         var image = NewImage("Fundo", parent, new Color32(9, 12, 12, 255));
@@ -42,7 +35,6 @@ public static class BTMPaperUI
         return image;
     }
 
-    /// <summary>A folha com a moldura oficial, centralizada. Altura menor recorta proporcionalmente.</summary>
     public static RectTransform Sheet(Transform parent, string name = "Caderno")
     {
         var image = NewImage(name, parent, Color.white);
@@ -94,7 +86,6 @@ public static class BTMPaperUI
         Place(line.rectTransform, ContentLeft, y, ContentWidth, 1f);
     }
 
-    /// <summary>Botão do jogo: placa de madeira com moldura de cobre (BTMButtonSkin), o mesmo do menu inicial.</summary>
     public static Button Button(Transform sheet, string label, float y, Action onClick, float x = ContentLeft, float width = ContentWidth,
         float height = 56f)
     {
@@ -125,11 +116,9 @@ public static class BTMPaperUI
     {
         if (EventSystem.current != null || UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null)
             return;
-        // Na cena atual e com o nome "EventSystem" (o Ato 1 mantém esse objeto ao montar o museu).
         new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
     }
 
-    /// <summary>Posição a partir do canto superior esquerdo da folha, como no inventário do Ato 1.</summary>
     public static void Place(RectTransform rect, float x, float y, float width, float height) =>
         Set(rect, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, -y), new Vector2(width, height));
 

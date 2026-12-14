@@ -55,10 +55,6 @@ internal static class StorySubtitles
         return (speaker, caption);
     }
 
-    /// <summary>
-    /// Falas dentro do balão oficial (OfficialInterface/DialogoComNome e DialogoNarracao), no mesmo lugar e
-    /// com as mesmas medidas do MuseumDialogueUI. Use SetFramed a cada fala para trocar a moldura (com/sem nome).
-    /// </summary>
     internal static (TMP_Text speaker, TMP_Text caption, Image frame) AddFramedLines(Transform parent, string speakerName, string captionName)
     {
         var host = new GameObject("Área da fala", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -90,7 +86,6 @@ internal static class StorySubtitles
         return (speaker, caption, frame);
     }
 
-    /// <summary>Fala com nome: moldura com aba. Narração: moldura sem aba, texto em itálico e um pouco mais alto.</summary>
     internal static void SetFramed(Image frame, TMP_Text speaker, TMP_Text caption, bool named)
     {
         Sprite sprite = Resources.Load<Sprite>(named ? "OfficialInterface/DialogoComNome" : "OfficialInterface/DialogoNarracao");

@@ -34,7 +34,7 @@ public class A1KeyPickup : MonoBehaviour
         collected = true;
         HasKey = true;
         if (inventory == null)
-            inventory = FindObjectOfType<PlayerInventory>();
+            inventory = FindAnyObjectByType<PlayerInventory>();
         if (inventory != null)
             inventory.AddItem("Chave do galpão");
         A1GameFlowManager.MarkKeyFound();

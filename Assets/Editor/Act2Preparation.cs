@@ -7,7 +7,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Ferramenta de migração: nunca salva alterações na cena de origem.
 public static class Act2Preparation
 {
     private const string Root = "Assets/BTMAct2";
@@ -43,7 +42,6 @@ public static class Act2Preparation
             SceneManager.MoveGameObjectToScene(go, lab);
             go.transform.SetParent(rig.transform, true);
         }
-        // O spawner estava no próprio jogador e introduziria a pista do Ato 1.
         foreach (CollectibleDemoSpawner spawner in rig.GetComponentsInChildren<CollectibleDemoSpawner>(true))
             UnityEngine.Object.DestroyImmediate(spawner);
         EditorSceneManager.CloseScene(source, true);

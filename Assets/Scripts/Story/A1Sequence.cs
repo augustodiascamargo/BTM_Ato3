@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Cada cena salva seu início; conversas em andamento não são checkpoints.
 public abstract class A1Sequence : MonoBehaviour
 {
     public sealed class Beat

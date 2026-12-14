@@ -74,7 +74,6 @@ public static class A1MuseumServiceRooms
 
     static void FinishBathroomEntrance(A1SceneProps props, Material corridorWall)
     {
-        // Cover the skewed edges of the opening with a small overlap in front of the original wall faces.
         const float left = -1.13f, right = -.15f, floor = -.09f, lintel = 2.35f;
         const float front = .134f, back = -.137f;
         var vertices = new[]
@@ -84,7 +83,6 @@ public static class A1MuseumServiceRooms
             new Vector3(left, floor, back), new Vector3(right, floor, back),
             new Vector3(right, lintel, back), new Vector3(left, lintel, back)
         };
-        // Continue the two wallpaper UV projections measured on the original wall.
         var uv = new Vector2[vertices.Length];
         for (int i = 0; i < vertices.Length; i++)
         {
@@ -124,7 +122,6 @@ public static class A1MuseumServiceRooms
         wallpaper.SetTextureScale("_BaseMap", new Vector2(.33f, .65f));
         wallpaper.SetTextureOffset("_BaseMap", new Vector2(.04f, .16f));
         const float height = 5.55f;
-        // Meet the original wall at the front and the museum ceiling at the top.
         props.Shape("Fechamento_Lateral_Esquerdo", new Vector3(-2.87f, height / 2, -2.24f), new Vector3(.15f, height, 4.68f), wallpaper);
         props.Shape("Fechamento_Lateral_Direito", new Vector3(2.87f, height / 2, -2.24f), new Vector3(.15f, height, 4.68f), wallpaper);
         props.Shape("Fechamento_Fundo", new Vector3(0, height / 2, -4.60f), new Vector3(5.89f, height, .15f), wallpaper);

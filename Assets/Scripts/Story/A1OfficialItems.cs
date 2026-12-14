@@ -48,9 +48,6 @@ internal static class A1OfficialItems
         var character = player.transform;
         necklace.transform.localScale = Vector3.one * (character.lossyScale.y / chest.lossyScale.y);
 
-        // O colar (ColarDeElisa.fbx) é plano: o fecho fica no pivô e o pingente ~23 cm abaixo.
-        // Antes o fecho ia 16,6 cm à frente do osso do pescoço e o colar flutuava na frente da Elisa:
-        // agora ele encosta na frente do pescoço e se inclina até o pingente tocar o peito (medidos na malha).
         Vector3 forward = Vector3.ProjectOnPlane(character.forward, Vector3.up).normalized;
         float scale = necklace.transform.lossyScale.y;
         float clasp = neck.position.y - .035f * character.lossyScale.y;
@@ -67,10 +64,6 @@ internal static class A1OfficialItems
         necklace.transform.SetPositionAndRotation(anchor, character.rotation * Quaternion.Euler(tilt, 180f, 0f));
     }
 
-    /// <summary>
-    /// Distância, à frente do pescoço, da superfície do corpo (roupa incluída) numa altura,
-    /// medida na malha deformada da personagem perto da linha do meio.
-    /// </summary>
     static bool FrontOfBody(GameObject body, Vector3 neck, Vector3 forward, float height, out float distance)
     {
         distance = 0f;

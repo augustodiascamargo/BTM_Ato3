@@ -1,12 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Fúria do Ato 1, com a mesma regra do Ato 3 (Act3Fury):
-/// - carrega com os socos que acertam e com a furtividade; não enche sozinha com o tempo
-///   (a regra antiga continua em "Encher com o tempo");
-/// - cheia, fica esperando: o jogador aciona com R e os socos causam dano extra por alguns segundos.
-///   Antes ela se acionava sozinha ao encher e a barra descia sem o jogador pedir.
-/// </summary>
 public class FuryMeter : MonoBehaviour
 {
     [Tooltip("Regra antiga: a barra também enche sozinha com o tempo (secondsToFill).")]
@@ -42,7 +35,6 @@ public class FuryMeter : MonoBehaviour
     public float Charge => charge;
     public bool IsFull => charge >= 1f;
     public bool IsEmpowered => furyBuffActive && Time.time < buffEndsAt;
-    /// <summary>Barra cheia, esperando o jogador acionar.</summary>
     public bool IsReady => IsFull && !furyBuffActive;
     public KeyCode ActivateKey => activateKey;
 
@@ -72,7 +64,6 @@ public class FuryMeter : MonoBehaviour
         }
     }
 
-    /// <summary>Aciona a fúria se a barra estiver cheia. Retorna se acionou.</summary>
     public bool TryActivate()
     {
         var controller = GetComponent<A1PlayerController>();
@@ -121,7 +112,6 @@ public class FuryMeter : MonoBehaviour
             return;
         }
 
-        // Cheia, a barra fica parada esperando o R (sem descer). Só a regra antiga aciona sozinha.
         if (!autoActivate || !IsFull)
             return;
         if (fullChargeReadyAt >= 0f && Time.time >= fullChargeReadyAt)

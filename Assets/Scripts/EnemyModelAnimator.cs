@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>Configura a malha do inimigo presente na cena e sincroniza o blend de locomoção com a NavMesh.</summary>
 public class EnemyModelAnimator : MonoBehaviour
 {
     [SerializeField] private RuntimeAnimatorController locomotionController;
@@ -33,7 +32,6 @@ public class EnemyModelAnimator : MonoBehaviour
             modelRenderer.gameObject.SetActive(true);
         }
 
-        // Esconde o cubo de teste somente depois de confirmar que o modelo tem malhas para exibir.
         MeshRenderer placeholderRenderer = GetComponent<MeshRenderer>();
         bool hasChildRenderer = false;
         foreach (Renderer modelRenderer in renderers)

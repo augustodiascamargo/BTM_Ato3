@@ -4,7 +4,6 @@ using UnityEngine;
 using Unity.AI.Navigation;
 using UnityEngine.SceneManagement;
 
-// Monta o pátio do protótipo. A campanha usa os cenários próprios do Ato 1.
 public class A1TownEnvironmentLoader : MonoBehaviour
 {
     private readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
@@ -36,7 +35,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         A1KeyPickup.ResetForNewRun();
         environmentRoot = new GameObject("PatioIndustrial").transform;
         environmentRoot.localScale = Vector3.one * 1.5f;
-        // Amplia o terreno para um pátio de 90 unidades e reposiciona o perímetro.
         Vector3 groundScale = transform.localScale;
         transform.localScale = new Vector3(9f, groundScale.y, 9f);
         CreateMaterials();
@@ -52,8 +50,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         DressJournal();
         EnvironmentDetailPass.Industrial(environmentRoot, false);
         SceneVisualPolish.Apply(gameObject, true);
-        // A geometria já existe neste ponto; atualiza a navegação do inimigo para incluí-la.
-        NavMeshSurface surface = FindObjectOfType<NavMeshSurface>();
+        NavMeshSurface surface = FindAnyObjectByType<NavMeshSurface>();
         if (surface != null)
             surface.BuildNavMesh();
         if (storyFactoryScene)
@@ -74,7 +71,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
 
     private void CreateAdditionalEnemy()
     {
-        A1EnemyAI[] enemies = FindObjectsOfType<A1EnemyAI>();
+        A1EnemyAI[] enemies = FindObjectsByType<A1EnemyAI>();
         if (enemies.Length == 0)
             return;
         A1EnemyAI original = enemies[0];
@@ -104,15 +101,12 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         Vector3 warehouseLocalCenter = new Vector3(-12f, 2.8f, 13f);
         Vector3 warehouseLocalSize = new Vector3(10.8f, 5.8f, 9.8f);
         Bounds warehouseNoView = new Bounds(environmentRoot.TransformPoint(warehouseLocalCenter), Vector3.Scale(warehouseLocalSize, environmentRoot.lossyScale));
-        // Uma câmera em cada parede, mas em posições diferentes a cada montagem do mapa.
         for (int i = 0; i < 4; i++)
         {
             float alongWall = Random.Range(-22f, 22f);
             Vector3 position;
             switch (i)
             {
-                // Instala abaixo do telhado do galpão: as paredes e o telhado bloqueiam
-                // tanto o cone visível quanto os raios de detecção ao redor do prédio.
                 case 0:
                     position = new Vector3(alongWall, 4.2f, -28.25f);
                     break;
@@ -242,7 +236,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
 
     private void CreateGroundDetails()
     {
-        // Piso contínuo até a borda do terreno: evita a faixa cinza ao redor do cenário.
         CreatePrimitive(
             "Pavimento do pátio",
             PrimitiveType.Cube,
@@ -263,7 +256,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
                 environmentRoot);
         }
 
-        // Lajes e remendos quebram a repetição visual do plano sem gerar obstáculos.
         Vector3[] patches =
         {
             new Vector3(-8f, 0.018f, -6f),
@@ -357,7 +349,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
             "museumTrim",
             false,
             room);
-        // Moldura arquitetônica e painéis laterais dão contexto de galeria.
         for (int side = -1; side <= 1; side += 2)
         {
             for (int exhibit = 0; exhibit < 4; exhibit++)
@@ -437,7 +428,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         title.fontSize = 1.2f;
         title.alignment = TextAlignmentOptions.Center;
         title.color = new Color(0.88f, 0.72f, 0.46f);
-        title.enableWordWrapping = false;
+        title.textWrappingMode = TextWrappingModes.NoWrap;
         WorldSignText.Fit(title, new Vector2(8f, 0.7f));
         CreatePrimitive(
             "Painel dourado atrás do espelho",
@@ -484,7 +475,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
             wallLight.shadows = LightShadows.None;
         }
 
-        // Cordões de veludo afastam o visitante da peça central.
         for (int side = -1; side <= 1; side += 2)
         {
             CreatePrimitive(
@@ -708,7 +698,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         signText.fontSize = 0.28f;
         signText.alignment = TextAlignmentOptions.Center;
         signText.color = new Color(0.92f, 0.79f, 0.55f);
-        signText.enableWordWrapping = false;
+        signText.textWrappingMode = TextWrappingModes.NoWrap;
         WorldSignText.Fit(signText, new Vector2(2.4f, 0.26f));
         GameObject hinge = new GameObject("Porta para a galeria dos fundos");
         hinge.transform.SetParent(room, false);
@@ -779,7 +769,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
 
     private static Transform FindPlayerVisual()
     {
-        A1PlayerController player = FindObjectOfType<A1PlayerController>();
+        A1PlayerController player = FindAnyObjectByType<A1PlayerController>();
         if (player == null)
             return null;
         foreach (Transform child in player.transform)
@@ -870,7 +860,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
 
     private void CreateFactory()
     {
-        // Galpão fechado por paredes, com portão bloqueado até encontrar a chave.
         Vector3 center = new Vector3(-12f, 0f, 13f);
         CreatePrimitive(
             "Piso do galpão",
@@ -974,7 +963,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
             "dark",
             true,
             environmentRoot);
-        // Placa com tipografia de mundo para dar identidade ao local.
         CreatePrimitive(
             "Placa da fábrica",
             PrimitiveType.Cube,
@@ -992,7 +980,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         text.fontSize = 2.8f;
         text.alignment = TextAlignmentOptions.Center;
         text.color = new Color(0.91f, 0.72f, 0.38f);
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         WorldSignText.Fit(text, new Vector2(4.8f, 0.65f));
         text.transform.localRotation = Quaternion.identity;
         Vector3 mirrorCenter = center + new Vector3(-2.9f, 1.65f, 4.12f);
@@ -1068,7 +1056,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         inscription.fontStyle = FontStyles.Bold;
         inscription.alignment = TextAlignmentOptions.Center;
         inscription.color = new Color(0.96f, 0.79f, 0.48f);
-        inscription.enableWordWrapping = false;
+        inscription.textWrappingMode = TextWrappingModes.NoWrap;
         WorldSignText.Fit(inscription, new Vector2(0.66f, 0.16f));
         for (int side = -1; side <= 1; side += 2)
         {
@@ -1123,7 +1111,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         captionText.fontSize = 0.33f;
         captionText.alignment = TextAlignmentOptions.Center;
         captionText.color = new Color(0.22f, 0.16f, 0.09f);
-        captionText.enableWordWrapping = false;
+        captionText.textWrappingMode = TextWrappingModes.NoWrap;
         WorldSignText.Fit(captionText, new Vector2(0.78f, 0.72f));
         GameObject interaction = new GameObject("Interação do catálogo do museu");
         interaction.transform.SetParent(room, false);
@@ -1144,7 +1132,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         const float wallHeight = 8f;
         const float wallLength = 58f;
         const float wallOffset = 29f;
-        // Paredes contínuas de chapa fazem o cenário parecer um galpão fechado.
         CreatePrimitive(
             "Parede metálica norte",
             PrimitiveType.Cube,
@@ -1177,7 +1164,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
             "steel",
             true,
             environmentRoot);
-        // Nervuras verticais e pilares dão relevo às chapas e reforçam a estrutura.
         for (int coordinate = -28; coordinate <= 28; coordinate += 2)
         {
             string panelMaterial = coordinate % 4 == 0 ? "steelAlt" : "steelRib";
@@ -1251,7 +1237,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
                 environmentRoot);
         }
 
-        // Travessas superiores e rodapé amarelo de segurança em todo o perímetro.
         CreatePrimitive(
             "Viga superior norte",
             PrimitiveType.Cube,
@@ -1353,7 +1338,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
 
     private void CreateYardProps()
     {
-        // Caixotes e tambores ficam nas laterais; o centro permanece livre para combate.
         Vector3[] cratePositions =
         {
             new Vector3(-8f, 0.55f, -8f),
@@ -1397,7 +1381,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         };
         foreach (Vector3 position in lampPositions)
             CreateLamp(position);
-        // Sinalização amarela nos cantos do pátio.
         CreatePrimitive(
             "Pintura de segurança",
             PrimitiveType.Cube,
@@ -1539,7 +1522,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         GameObject item = GameObject.FindGameObjectWithTag("Throwable");
         if (item == null)
             return;
-        // Coloca o objeto no pátio, ao alcance inicial, e usa o cubo original como colisor.
         item.transform.position = new Vector3(2.2f, 0.25f, 1.8f);
         item.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
         item.transform.localScale = Vector3.one;
@@ -1583,7 +1565,6 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         GameObject journal = GameObject.Find("InteractionsTest");
         if (journal == null)
             return;
-        // O registro fica no primeiro caixote do caminho, perto do ponto inicial.
         CreatePrimitive(
             "Caixote do posto de controle",
             PrimitiveType.Cube,
@@ -1637,7 +1618,7 @@ public class A1TownEnvironmentLoader : MonoBehaviour
         text.fontSize = 2.4f;
         text.alignment = TextAlignmentOptions.Center;
         text.color = new Color(0.88f, 0.76f, 0.54f);
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         WorldSignText.Fit(text, new Vector2(0.48f, 0.24f));
     }
 

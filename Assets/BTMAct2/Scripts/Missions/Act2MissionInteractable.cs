@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Conecta um objeto/NPC à etapa atual da missão do Ato 2.</summary>
 [RequireComponent(typeof(Interactable))]
 public sealed class Act2MissionInteractable : MonoBehaviour
 {
@@ -27,7 +26,6 @@ public sealed class Act2MissionInteractable : MonoBehaviour
     public void AnchorMarkerTo(Renderer exhibit) => markerAnchor = exhibit;
     private void Start()
     {
-        // Mesmo marcador de objetivo do Ato 1 (selo verde com "!" e borda dourada), no lugar do losango amarelo.
         marker = new GameObject("Indicador_Objetivo_Atual");
         marker.transform.SetParent(transform, false);
         markerBasePosition = Vector3.up * 1.05f;
@@ -78,7 +76,6 @@ public sealed class Act2MissionInteractable : MonoBehaviour
     {
         if (marker == null) return;
         bool visible = CanInteractNow;
-        // De perto o aviso "E" já aparece; o losango sumindo evita tampar o personagem (ex.: posto do Ethan no início).
         if (visible)
         {
             if (player == null) player = FindAnyObjectByType<PlayerController>();

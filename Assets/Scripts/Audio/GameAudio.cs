@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// O áudio persiste entre cenas. A troca de ambiente substitui o loop anterior.
 public sealed class GameAudio : MonoBehaviour
 {
     [Serializable]
@@ -96,7 +95,7 @@ public sealed class GameAudio : MonoBehaviour
         factoryLevel = crowdLevel = 0f;
         nextBlip = 0f;
         bool dream = scene.name == "A1_Sonho_Ethan";
-        bool industrial = scene.name.StartsWith("A1_") && scene.name.Contains("Fabrica"); // os Atos 2 e 3 têm áudio próprio
+        bool industrial = scene.name.StartsWith("A1_") && scene.name.Contains("Fabrica");
         if (industrial || dream)
         {
             factoryLevel = Mathf.Clamp01(Mix.factory) * (dream ? .5f : 1f);
@@ -111,11 +110,9 @@ public sealed class GameAudio : MonoBehaviour
         }
         else if (scene.name == "A1_Museu_Turno")
         {
-            // The museum is closed to the public: only a quiet murmur near the staff.
             crowdLevel = Mathf.Clamp01(Mix.museumCrowd);
             StartLoop(crowdA, crowdClip, OfficialMuseumLayout.Mateus + Vector3.up * 1.5f);
         }
-    // Infiltration and the empty closing shift intentionally have no crowd loop.
     }
 
     private static void StartLoop(AudioSource source, AudioClip clip, Vector3 position, float offset = 0f)
@@ -138,10 +135,6 @@ public sealed class GameAudio : MonoBehaviour
         crowdB.volume = Mathf.MoveTowards(crowdB.volume, crowdLevel * duck, fade);
     }
 
-    /// <summary>
-    /// Ambiente dos Atos 2 e 3 com os mesmos sons do Ato 1 (antes essas cenas ficavam mudas).
-    /// Chamado pelo BTMActAudio depois do carregamento da cena, que zera os loops.
-    /// </summary>
     public static void PlayActAmbience(bool industrial, Vector3? murmurA = null, Vector3? murmurB = null)
     {
         if (Instance == null)

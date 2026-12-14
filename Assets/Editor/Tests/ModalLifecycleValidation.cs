@@ -105,7 +105,6 @@ public sealed class ModalLifecycleProbe : MonoBehaviour
         var duplicate = new GameObject("DuplicateInventory").AddComponent<PlayerInventory>();
         yield return null;
         Check(duplicate == null && Time.timeScale == 0f, "Rejected duplicate cannot release the owner's pause");
-        // Reset the scale after a failure so each case exercises its own lifecycle.
         Time.timeScale = 0f;
         inventory.enabled = false;
         Check(!PlayerInventory.IsOpen && Time.timeScale == 0.5f, "Disabling inventory closes it and restores the previous speed");

@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>Trabalhador que segue o jogador até a saída na etapa de escolta.</summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public sealed class EscortWorker : MonoBehaviour
 {
@@ -36,7 +35,6 @@ public sealed class EscortWorker : MonoBehaviour
 
     void Start()
     {
-        // As trabalhadoras ficavam com a saia atravessando os barris perto de onde nascem.
         BTMNpcClearance.PushOutOfProps(transform);
     }
 
@@ -84,7 +82,7 @@ public sealed class EscortWorker : MonoBehaviour
             IsFollowing = false;
             agent.SetDestination(exitBeyond);
             Rescued?.Invoke(this);
-            Destroy(gameObject, 2.5f); // some pela porta dos fundos
+            Destroy(gameObject, 2.5f);
         }
     }
 

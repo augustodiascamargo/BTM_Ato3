@@ -139,7 +139,6 @@ public class A1Interactable : MonoBehaviour
         Collider portalCollider = GetComponent<Collider>();
         if (portalCollider != null)
             portalCollider.enabled = false;
-        // O controlador precisa continuar ativo enquanto o galpão é ocultado.
         transform.SetParent(null, true);
         A1PlayerController playerController = mirrorPlayer.GetComponent<A1PlayerController>();
         A1PlayerInteraction playerInteraction = mirrorPlayer.GetComponent<A1PlayerInteraction>();
@@ -205,7 +204,6 @@ public class A1Interactable : MonoBehaviour
         }
 
         yield return FadeTo(fade, 1f, 0.9f);
-        // Mantém o mesmo espelho, mas o leva para a nova sala antes de ocultar a fábrica.
         mirrorVisual.SetParent(null, true);
         museumEnvironment.gameObject.SetActive(true);
         mirrorVisual.SetPositionAndRotation(new Vector3(0f, 1.91f, 25.75f), Quaternion.identity);

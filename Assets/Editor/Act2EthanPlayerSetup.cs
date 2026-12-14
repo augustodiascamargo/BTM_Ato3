@@ -13,8 +13,6 @@ using UnityEngine.SceneManagement;
 
 public static class Act2EthanPlayerSetup
 {
-    // O marcador ApplyEthanPlayer.pending permite reaplicar o FBX recém-importado
-    // na cena salva quando o Unity recompilar os scripts do Editor.
     private const string ScenePath = "Assets/BTMAct2/Scenes/Primeira Parte.unity";
     private const string EthanRigPath = "Assets/BTMAct2/Characters/Ethan/Models/Ethan_Rigged.fbx";
     private const string EthanVisualPrefabPath = "Assets/BTMAct2/Resources/Characters/EthanVisual.prefab";
@@ -94,7 +92,6 @@ public static class Act2EthanPlayerSetup
             if (player == null)
                 throw new InvalidOperationException("PlayerController não encontrado na cena Primeira Parte.");
 
-            // Desempacota apenas a instância de cena da Primeira Parte para não alterar o Act2_PlayerRig.prefab (usado pela Elisa).
             GameObject prefabRoot = PrefabUtility.GetOutermostPrefabInstanceRoot(player.gameObject);
             if (prefabRoot != null)
                 PrefabUtility.UnpackPrefabInstance(prefabRoot, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
@@ -326,7 +323,6 @@ public static class Act2EthanPlayerSetup
             log.AppendLine("BoneOK=" + bone + " -> " + boneTransform.name);
         }
 
-        // Verifica que todas as animações do controller produzem movimento humanoide real no Ethan.
         var clips = animator.runtimeAnimatorController.animationClips.Distinct().ToArray();
         var graph = PlayableGraph.Create("EthanAnimValidation");
         try

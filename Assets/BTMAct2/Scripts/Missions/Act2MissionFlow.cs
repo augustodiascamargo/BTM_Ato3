@@ -8,7 +8,6 @@ using System.Collections;
 using System.Text;
 using UnityEngine.InputSystem;
 
-/// <summary>Progressão configurável da primeira missão de Ethan no Ato 2.</summary>
 public sealed class Act2MissionFlow : MonoBehaviour
 {
     [Serializable]
@@ -119,7 +118,7 @@ public sealed class Act2MissionFlow : MonoBehaviour
             }
             return;
         }
-        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        if (player == null) player = FindAnyObjectByType<PlayerController>();
         if (IsComplete)
         {
             if (endingShown && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
@@ -146,7 +145,6 @@ public sealed class Act2MissionFlow : MonoBehaviour
                 return;
             }
         }
-        // A interação só conta depois que o jogador fecha a resposta com E.
         if (string.IsNullOrEmpty(pendingInteractionId) || PickupToastUI.IsOpen) return;
         string stepId = pendingStepId;
         string interactionId = pendingInteractionId;
@@ -226,7 +224,6 @@ public sealed class Act2MissionFlow : MonoBehaviour
             PickupToastUI.ShowLiveConversation(node.ResponseTitle, response);
         }
         else if (IsSpeaker(node.ResponseTitle))
-            // Fala ou narração de um personagem: balão de diálogo com a aba do nome, como nos Atos 1 e 3.
             PickupToastUI.ShowSpeech(SpeakerName(node.ResponseTitle), node.ResponseText);
         else
             PickupToastUI.Show(node.ResponseTitle, node.ResponseText);
@@ -252,7 +249,6 @@ public sealed class Act2MissionFlow : MonoBehaviour
         var patrol = witness.GetComponent<MuseumPassiveGuard>();
         if (patrol != null && patrol.InvestigateMirror(player.transform.position))
             while (patrol != null && patrol.isActiveAndEnabled && patrol.IsCheckingMirror) yield return null;
-        // Fala provisória de abordagem; a conversa com Elisa não conclui a tarefa.
         if (witness != null)
             PickupToastUI.ShowSpeech(witness.GuardName, "Ethan, com quem você estava falando? Mantenha a atenção no seu turno.");
         while (PickupToastUI.IsOpen) yield return null;
@@ -365,7 +361,6 @@ public sealed class Act2MissionFlow : MonoBehaviour
             if (IsComplete)
             {
                 Time.timeScale = 1f;
-                // Tela de carregamento entre as partes (a fábrica é pesada e o jogo parecia travar).
                 BTMLoadingScreen.Load(Act2ElisaIntroduction.ScenePath, "Ato 2", "Elisa · A fábrica têxtil");
                 return;
             }
@@ -464,7 +459,7 @@ public sealed class Act2MissionFlow : MonoBehaviour
     {
         if (IsFailed)
         {
-            if (player == null) player = FindFirstObjectByType<PlayerController>();
+            if (player == null) player = FindAnyObjectByType<PlayerController>();
             if (player != null) player.GetComponent<PlayerHealth>()?.CaptureForAct2();
         }
         if (player != null)
@@ -476,11 +471,10 @@ public sealed class Act2MissionFlow : MonoBehaviour
             if (pickup != null) pickup.enabled = false;
         }
         if (Act2Inventory.Instance != null) Act2Inventory.Instance.enabled = false;
-        var camera = FindFirstObjectByType<CameraController>();
+        var camera = FindAnyObjectByType<CameraController>();
         if (camera != null) camera.enabled = false;
         if (IsFailed)
         {
-            // Mesma tela de derrota dos outros atos (moldura do inventário, Tentar novamente / Menu inicial).
             BTMDefeatScreen.Show("Flagrado", failureReason, () => SceneManager.LoadScene(SceneManager.GetActiveScene().path));
             endingShown = true;
             return;
@@ -518,16 +512,12 @@ public sealed class Act2MissionFlow : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        // Cartão no estilo da HUD dos Atos 1 e 3: caixa de madeira da arte do time (HUD/Caixa_Grande, 9-slice),
-        // com margem interna para os textos e a barra não encostarem na moldura.
-        // Sem a arte (projeto sem o Ato 3), volta ao painel escuro antigo.
         Sprite wood = Resources.Load<Sprite>("HUD/Caixa_Grande");
         GameObject card = new GameObject("CartaoMissao", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(root.transform, false);
         RectTransform cardRect = card.GetComponent<RectTransform>();
         cardRect.anchorMin = cardRect.anchorMax = new Vector2(1f, 1f);
         cardRect.pivot = new Vector2(1f, 1f);
-        // Margem maior da borda direita: o cartão aparecia cortado em algumas proporções de tela.
         cardRect.anchoredPosition = new Vector2(-40f, -250f);
         cardRect.sizeDelta = new Vector2(600f, 210f);
         Image cardImage = card.GetComponent<Image>();

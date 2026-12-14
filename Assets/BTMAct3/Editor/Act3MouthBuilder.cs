@@ -2,32 +2,24 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Cria a forma "Falar" (blend shape) nos personagens que falam na cutscene: abaixa o queixo e o lábio de
-/// baixo. Os modelos do time não têm blend shapes nem osso de mandíbula, e as bocas são pintadas na textura.
-/// A posição da boca de cada um foi achada pelo script ModelosParaRig/Ferramentas/achar_boca.py (Blender),
-/// que procura os lábios pintados na textura do rosto. Chamado pelo Act3CharacterImporter ao montar o prefab.
-/// </summary>
 public static class Act3MouthBuilder
 {
     struct Mouth
     {
-        public float up, front, size; // relativo ao osso da cabeça, em frações do tamanho da cabeça
+        public float up, front, size;
     }
 
-    // Saída do achar_boca.py: boca = (lado, frente, cima) / tamanho da cabeça. Frente no Blender é -Y.
     static readonly Dictionary<string, Mouth> Table = new Dictionary<string, Mouth>
     {
-        ["Ethan"] = new Mouth { up = 0.042f, front = 0.546f, size = 0.216f },        // Ethan.fbx de 09/11 (rig_auto)
+        ["Ethan"] = new Mouth { up = 0.042f, front = 0.546f, size = 0.216f },
         ["GuardaMuseu1"] = new Mouth { up = 0.119f, front = 0.541f, size = 0.213f },
-        ["GuardaMuseu2"] = new Mouth { up = -0.007f, front = 0.405f, size = 0.216f }, // guarda-museu-2-refeito de 03/12 (rig_auto)
+        ["GuardaMuseu2"] = new Mouth { up = -0.007f, front = 0.405f, size = 0.216f },
         ["GuardaMuseu3"] = new Mouth { up = 0.219f, front = 0.523f, size = 0.352f },
-        ["Faxineira"] = new Mouth { up = -0.017f, front = 0.410f, size = 0.216f },   // faxineira de 01/12 (rig_auto)
+        ["Faxineira"] = new Mouth { up = -0.017f, front = 0.410f, size = 0.216f },
     };
 
     public static bool Has(string name) => Table.ContainsKey(name);
 
-    /// <summary>Adiciona "Falar" às malhas do rosto (instância em pose T, na origem). Retorna quantas malhas mudaram.</summary>
     public static int Add(GameObject instance, string name, string folder)
     {
         if (!Table.TryGetValue(name, out Mouth m))
@@ -51,8 +43,6 @@ public static class Act3MouthBuilder
                 continue;
             Vector3[] verts = mesh.vertices;
             var deltas = new Vector3[verts.Length];
-            // Posição de cada vértice pelos ossos (skinning): alguns modelos do Mixamo têm malhas com escala
-            // e espelhamento estranhos, e a transform da malha não diz onde o vértice está.
             Transform[] bones = smr.bones;
             Matrix4x4[] bind = mesh.bindposes;
             BoneWeight[] weights = mesh.boneWeights;
@@ -60,8 +50,6 @@ public static class Act3MouthBuilder
             var boneMatrix = new Matrix4x4[skinned ? bind.Length : 0];
             for (int j = 0; j < boneMatrix.Length; j++)
                 boneMatrix[j] = bones[j] != null ? bones[j].localToWorldMatrix * bind[j] : smr.transform.localToWorldMatrix;
-            // Cada exportação guarda a pose de repouso de um jeito: usa o método (ossos ou transform da malha)
-            // que põe algum vértice mais perto da boca detectada.
             if (skinned)
             {
                 float byBones = float.MaxValue, byTransform = float.MaxValue;
@@ -81,14 +69,14 @@ public static class Act3MouthBuilder
                 float dx = Vector3.Dot(d, right), dy = Vector3.Dot(d, up), dz = Vector3.Dot(d, fwd);
                 if (dz < -0.35f * s || Mathf.Abs(dx) > 0.5f * s || dy > 0.08f * s || dy < -0.85f * s)
                     continue;
-                float fx = 1f - Smooth(0.25f * s, 0.5f * s, Mathf.Abs(dx));      // cantos da boca mexem menos
-                float fz = Smooth(-0.35f * s, -0.1f * s, dz);                    // só a frente do rosto
+                float fx = 1f - Smooth(0.25f * s, 0.5f * s, Mathf.Abs(dx));
+                float fz = Smooth(-0.35f * s, -0.1f * s, dz);
                 float amount;
                 if (dy >= 0f)
-                    amount = -0.15f * (1f - Smooth(0f, 0.07f * s, dy));        // lábio de cima sobe um pouco
+                    amount = -0.15f * (1f - Smooth(0f, 0.07f * s, dy));
                 else
-                    amount = Smooth(0f, 0.035f * s, -dy) *                         // abre a partir da linha da boca
-                             (1f - Smooth(0.6f * s, 0.85f * s, -dy));             // some no pescoço
+                    amount = Smooth(0f, 0.035f * s, -dy) *
+                             (1f - Smooth(0.6f * s, 0.85f * s, -dy));
                 float k = amount * fx * fz;
                 if (Mathf.Abs(k) < 0.001f)
                     continue;
@@ -104,7 +92,6 @@ public static class Act3MouthBuilder
             string path = folder + "/" + name + "_" + Safe(mesh.name) + "_Falar.asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(copy, path);
-            // Importa já: sem isso o prefab salvo logo depois guardava a malha como vazia (NULL).
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             smr.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             changed++;
@@ -114,10 +101,6 @@ public static class Act3MouthBuilder
 
     const string OpeningMaterial = "Assets/BTMAct3/Materials/Boca_Interior.mat";
 
-    /// <summary>
-    /// Abertura escura da boca, presa ao osso da cabeça, logo à frente dos lábios pintados. O CutsceneActor
-    /// abre (escala vertical) junto com a forma "Falar"; fechada, fica com altura zero (invisível).
-    /// </summary>
     static void AddOpening(Transform head, Vector3 mouth, Vector3 fwd, float s)
     {
         Transform old = head.Find(CutsceneActor.MouthOpening);
@@ -135,10 +118,9 @@ public static class Act3MouthBuilder
 
         var go = new GameObject(CutsceneActor.MouthOpening);
         go.transform.SetParent(head, false);
-        // Um pouco abaixo da linha dos lábios e à frente da pele, olhando para a frente do personagem.
         go.transform.position = mouth - Vector3.up * (0.01f * s) + fwd * (0.02f * s);
         go.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up);
-        Vector3 world = new Vector3(0.24f * s, 0.11f * s, 0.035f * s);   // largura, altura aberta, espessura
+        Vector3 world = new Vector3(0.24f * s, 0.11f * s, 0.035f * s);
         Vector3 parent = head.lossyScale;
         go.transform.localScale = new Vector3(world.x / parent.x, 0f, world.z / parent.z);
         go.AddComponent<MeshFilter>().sharedMesh = sphere;

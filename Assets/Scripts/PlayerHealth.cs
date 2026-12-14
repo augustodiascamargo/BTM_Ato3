@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-/// <summary>Vida do jogador e HUD de combate criado em tempo de execução.</summary>
 [RequireComponent(typeof(CharacterController))]
 public class PlayerHealth : MonoBehaviour
 {
@@ -107,7 +106,6 @@ public class PlayerHealth : MonoBehaviour
 
     private void BuildHUD()
     {
-        // A primeira fase do Ato 2 é furtiva e não possui combate; não mostrar a vida herdada.
         if (SceneManager.GetActiveScene().name == "Primeira Parte" || SceneManager.GetActiveScene().name == "Segunda Parte") return;
         GameObject canvasObject = new GameObject("HealthHUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = canvasObject.GetComponent<Canvas>();
@@ -317,7 +315,6 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         gameOverShown = true;
-        // Jogo completo: tela de derrota comum aos três atos (BTMComum), com Tentar novamente / Menu inicial.
         BTMDefeatScreen.Show("Fim de jogo", reason);
     }
 
@@ -344,7 +341,7 @@ public class PlayerHealth : MonoBehaviour
         text.fontStyle = style;
         text.color = color;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 

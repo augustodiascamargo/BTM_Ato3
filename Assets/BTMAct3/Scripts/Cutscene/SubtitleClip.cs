@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>Uma fala da cutscene.</summary>
 [Serializable]
 public sealed class SubtitleClip : PlayableAsset, ITimelineClipAsset
 {
@@ -15,7 +14,6 @@ public sealed class SubtitleClip : PlayableAsset, ITimelineClipAsset
     [Tooltip("Tempo de entrada e saída da legenda (segundos).")]
     public float fadeSeconds = 0.25f;
 
-    /// <summary>Duração sugerida: proporcional ao tamanho da fala, nunca menos de 2,5 s.</summary>
     public static double RecommendedSeconds(string text) =>
         Math.Max(2.5, 1.4 + (text ?? "").Length * 0.06);
 

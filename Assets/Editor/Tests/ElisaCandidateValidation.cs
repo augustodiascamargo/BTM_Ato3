@@ -8,7 +8,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Inspect the received model without replacing the campaign character or adding a synthetic rig.</summary>
 public static class ElisaCandidateValidation
 {
     public const string Folder = "Assets/Characters/ElisaTest";
@@ -87,7 +86,6 @@ public static class ElisaCandidateValidation
             foreach (var renderer in renderers)
                 renderer.sharedMaterials = renderer.sharedMaterials.Select(MaterialFor).ToArray();
             PrefabUtility.SaveAsPrefabAsset(instance, Folder + "/ElisaTeste.prefab");
-            // Only the review instance is repositioned; imported scale, geometry and prefab remain intact.
             instance.transform.position -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             bounds = renderers[0].bounds;
             foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);

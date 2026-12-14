@@ -2,12 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Tela da cutscene: barras de cinema (letterbox), fade para preto, legenda (personagem + fala) e o aviso
-/// "segure para pular". Mesmo visual das cartelas do Ato 3 (Act3Cards).
-/// Roda também no Editor (ExecuteAlways) para as legendas e fades aparecerem ao arrastar a agulha da Timeline.
-/// Os objetos da tela são criados na hora e não são salvos na cena.
-/// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
 public sealed class CutsceneUI : MonoBehaviour
@@ -21,11 +15,8 @@ public sealed class CutsceneUI : MonoBehaviour
     [Tooltip("Altura de cada barra (fração da tela) com o letterbox todo aberto.")]
     [SerializeField, Range(0f, 0.2f)] float barHeight = 0.11f;
 
-    /// <summary>0 = sem barras, 1 = barras inteiras.</summary>
     public float Letterbox { get => letterbox; set { letterbox = Mathf.Clamp01(value); Refresh(); } }
-    /// <summary>0 = imagem normal, 1 = tela preta.</summary>
     public float Fade { get => fade; set { fade = Mathf.Clamp01(value); Refresh(); } }
-    /// <summary>Fade pedido por uma trilha de Fade da Timeline (somado ao Fade do diretor).</summary>
     public float TimelineFade { get => timelineFade; set { timelineFade = Mathf.Clamp01(value); Refresh(); } }
 
     float letterbox, fade, timelineFade;
@@ -54,7 +45,6 @@ public sealed class CutsceneUI : MonoBehaviour
         root = null;
     }
 
-    // ------------------------------------------------------------------ API usada pelas trilhas e pelo diretor
     public void SetSubtitle(string who, string text, float alpha)
     {
         speaker = who ?? "";
@@ -72,7 +62,6 @@ public sealed class CutsceneUI : MonoBehaviour
         Refresh();
     }
 
-    // ------------------------------------------------------------------ tela
     void Refresh()
     {
         if (root == null)
@@ -89,7 +78,6 @@ public sealed class CutsceneUI : MonoBehaviour
         bool diary = speaker.ToLowerInvariant().Contains("diário") || speaker.ToLowerInvariant().Contains("diario");
         box.Show(speaker, line, diary);
         subtitleGroup.alpha = string.IsNullOrEmpty(line) ? 0f : subtitleAlpha;
-        // A caixa de diálogo fica sobre a barra de baixo (desce um pouco para dentro dela).
         box.Root.anchoredPosition = new Vector2(0f, Mathf.Max(0f, h * 1080f - 105f) + 12f);
 
         skipGroup.alpha = skipVisible ? 1f : 0f;
@@ -105,7 +93,7 @@ public sealed class CutsceneUI : MonoBehaviour
         root.transform.SetParent(transform, false);
         Canvas canvas = root.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 2900; // abaixo das cartelas (3000)
+        canvas.sortingOrder = 2900;
         CanvasScaler scaler = root.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -114,7 +102,6 @@ public sealed class CutsceneUI : MonoBehaviour
         fadeImage = Panel("Fade", Vector2.zero, Vector2.one, Color.clear).GetComponent<Image>();
         topBar = Panel("Barra_Cima", new Vector2(0f, 1f), Vector2.one, Color.black);
         bottomBar = Panel("Barra_Baixo", Vector2.zero, new Vector2(1f, 0f), Color.black);
-        // O fade cobre a cena mas fica atrás das barras e da legenda.
         fadeImage.transform.SetAsFirstSibling();
 
         GameObject sub = new GameObject("Legenda", typeof(RectTransform));
@@ -124,7 +111,6 @@ public sealed class CutsceneUI : MonoBehaviour
         subRect.anchorMax = Vector2.one;
         subRect.offsetMin = subRect.offsetMax = Vector2.zero;
         subtitleGroup = sub.AddComponent<CanvasGroup>();
-        // Caixa de diálogo com a arte do time (nome na aba, fala no corpo).
         box = Act3DialogBox.Create(sub.transform, 840f, 12f, lineSize * 0.85f, speakerColor, lineColor);
 
         GameObject skip = new GameObject("Pular", typeof(RectTransform));
@@ -138,7 +124,6 @@ public sealed class CutsceneUI : MonoBehaviour
         skipText = Text("Texto", skip.transform, 19f, new Color(1f, 1f, 1f, 0.75f), new Vector2(0f, 8f), new Vector2(420f, 32f));
         skipText.alignment = TextAlignmentOptions.Right;
         skipText.text = "Segure Espaço ou Esc para pular";
-        // Barrinha embaixo do texto: enche enquanto a tecla está segurada.
         RectTransform track = Bar("Trilho", skip.transform, new Color(1f, 1f, 1f, 0.15f));
         skipFill = Bar("Progresso", track, speakerColor);
         skipFill.anchorMin = Vector2.zero;

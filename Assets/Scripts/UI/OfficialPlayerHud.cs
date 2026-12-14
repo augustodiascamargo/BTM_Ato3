@@ -29,8 +29,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
     private float flashRemaining, flashDuration;
     private CanvasGroup visibility;
     private TMP_Text meterLabel;
-    // Ícone de câmera (mesma arte oficial do Ato 2): aparece quando há câmeras ligadas na cena
-    // e pisca aceso enquanto alguma delas vê o jogador.
     private Image cameraImage;
     private Sprite cameraOn, cameraOff;
     private bool ownsCameraSprites;
@@ -63,7 +61,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         metersRect.anchoredPosition = new Vector2(30, -26);
         metersRect.sizeDelta = new Vector2(844, 104);
         metersRect.localScale = Vector3.one * .78f;
-        // Draw life first: its left tip tucks under the circular frame, as one connected HUD.
         hud.healthImage = hud.Art("BarraDeVida", "Health100", new Vector2(124, -34), new Vector2(720, 44.4f), meters.transform);
         hud.meterImage = hud.Art("MedidorCircular", "Fury0", Vector2.zero, new Vector2(148, 104), meters.transform);
         hud.mirrorImage = hud.Art("EspelhoDoPersonagem", hud.MirrorSpriteName, new Vector2(-64, -24), new Vector2(112, 160));
@@ -80,7 +77,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         hud.meterLabel.characterSpacing = 1.2f;
         hud.meterLabel.color = GamePalette.Ivory;
         hud.meterLabel.raycastTarget = false;
-        // Mesmo estilo nos três atos (fonte de título com contorno), em vez da fonte simples.
         BTMHudStatus.Style(hud.meterLabel);
         var labelShadow = label.AddComponent<Shadow>();
         labelShadow.effectColor = new Color(0, 0, 0, .9f);
@@ -103,14 +99,12 @@ public sealed class OfficialPlayerHud : MonoBehaviour
 
     public void SetHealth(float ratio)
     {
-        // Only a dead character uses the empty sprite; intermediate health uses the nearest supplied step.
         int level = ratio <= 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt(ratio * 4), 1, 4) * 25;
         healthImage.sprite = LoadSprite("Health" + level);
     }
 
     public void FlashDamage(float duration)
     {
-        // The opaque red silhouette masks the sprite change in this same frame.
         flashDuration = Mathf.Max(.01f, duration);
         flashRemaining = flashDuration;
         if (damageMaterial != null)
@@ -137,7 +131,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
             amount = fury != null ? fury.Charge : 0;
         }
 
-        // Reserve the full sprite for actual full charge / detection.
         int level = amount >= 1 ? 100 : Mathf.Clamp(Mathf.FloorToInt(amount * 4), 0, 3) * 25;
         meterImage.sprite = LoadSprite((stealth ? "Stealth" : "Fury") + level);
         string status = stealth
@@ -151,7 +144,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
             return;
         flashRemaining = Mathf.Max(0, flashRemaining - Time.unscaledDeltaTime);
         float elapsed = 1 - flashRemaining / flashDuration;
-        // Hold the red peak briefly, then reveal the new health sprite smoothly.
         damageMaterial.SetFloat(FlashAmount, 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, 1, elapsed)));
     }
 
@@ -161,7 +153,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         var off = Resources.Load<Texture2D>("OfficialHUD/CameraOff");
         if (on == null || off == null)
         {
-            // A arte da câmera do time fica em HUD/ (a mesma do Ato 3), já importada como sprite.
             Sprite onSprite = Resources.Load<Sprite>("HUD/Camera_Ligada");
             Sprite offSprite = Resources.Load<Sprite>("HUD/Camera_Desligada");
             if (onSprite == null || offSprite == null)
@@ -169,7 +160,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
             CreateCameraImage(parent, onSprite, offSprite, false);
             return;
         }
-        // Mesmo recorte (sem as margens transparentes) para os dois estados: a luz não desloca a carcaça.
         Rect shared = new Rect(0, 0, on.width, on.height);
         if (on.isReadable && off.isReadable && on.width == off.width && on.height == off.height)
         {
@@ -197,7 +187,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
         cameraImage.raycastTarget = false;
         var rect = cameraImage.rectTransform;
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-        // Logo abaixo do medidor circular, à esquerda do texto de estado.
         rect.anchoredPosition = new Vector2(30, -112);
         rect.sizeDelta = new Vector2(118, 82);
         cameraImage.enabled = false;
@@ -275,7 +264,6 @@ public sealed class OfficialPlayerHud : MonoBehaviour
             return null;
         }
 
-        // Original PNGs stay intact. Exclude their transparent margins to align every state.
         sprite = Sprite.Create(texture, new Rect(bounds.x, bounds.y, bounds.width, bounds.height), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
         sprite.name = name;
         Sprites[name] = sprite;

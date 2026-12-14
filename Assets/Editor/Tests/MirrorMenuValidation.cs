@@ -9,7 +9,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Batch visual regression: real TMP meshes, panel switching and mirror bounds.</summary>
 public static class MirrorMenuValidation
 {
     [MenuItem("Beyond The Mirror/Validar menu do espelho _F6")]
@@ -35,7 +34,7 @@ public static class MirrorMenuValidation
         try
         {
             EditorSceneManager.OpenScene("Assets/Scenes/MenuInicial.unity");
-            foreach (Camera existing in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            foreach (Camera existing in UnityEngine.Object.FindObjectsByType<Camera>())
                 existing.enabled = false;
             Camera camera = new GameObject("MenuReviewCamera").AddComponent<Camera>();
             camera.transform.position = new Vector3(0, 0, -10);
@@ -120,7 +119,6 @@ public static class MirrorMenuValidation
                             }
                         }
 
-                        // Capture every aspect ratio; saved-game state also exercises the extra row.
                         RenderTexture target = new RenderTexture(size.x, size.y, 24);
                         camera.targetTexture = target;
                         camera.Render();

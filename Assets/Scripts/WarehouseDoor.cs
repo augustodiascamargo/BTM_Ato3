@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Portão giratório do galpão, liberado pela chave do inimigo.</summary>
 public class WarehouseDoor : MonoBehaviour
 {
     public bool IsOpen => isOpen || (partner != null && partner.isOpen);

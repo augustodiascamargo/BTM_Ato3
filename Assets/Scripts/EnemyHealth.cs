@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
 
-/// <summary>Vida do inimigo, barra de vida sobre a cabeça e remoção ao ser derrotado.</summary>
 public class EnemyHealth : MonoBehaviour
 {
     [SerializeField, Min(1f)] private float maxHealth = 100f;

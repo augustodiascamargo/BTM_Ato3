@@ -1,11 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Ato 3, parte 2 e final: cutscene no museu e cutscene final.
-/// Com uma cutscene 3D ligada em "Cutscene" (CutsceneDirector com Timeline), toca ela.
-/// Sem ela (plano B), mostra as falas abaixo em cartelas, com a câmera girando devagar pelo mapa do Ato 2.
-/// </summary>
 public sealed class Act3Ending : MonoBehaviour
 {
     [Tooltip("Cutscene 3D do museu (Timeline). Vazio ou sem Timeline = plano B com cartelas.")]
@@ -52,7 +47,6 @@ public sealed class Act3Ending : MonoBehaviour
     {
         if (cutscene != null && cutscene.HasTimeline)
         {
-            // Cutscene 3D: ela cuida de câmera, falas e pausa; no fim, a tela "Fim." e volta ao menu.
             cutscene.Finished += () => Act3Cards.Play("BEYOND THE MIRROR", new[] { "Fim." }, ReturnToMenu);
             cutscene.Play();
             return;
@@ -78,7 +72,6 @@ public sealed class Act3Ending : MonoBehaviour
         if (!cardsMode || cutsceneCamera == null || orbitCenter == null)
             return;
 
-        // Vai e volta pelo maior trecho sem paredes; se não houver, fica quase parada.
         if (sweep)
         {
             float span = Mathf.Max(1f, arcEnd - arcStart);
@@ -101,7 +94,7 @@ public sealed class Act3Ending : MonoBehaviour
         Vector3 direction = Quaternion.Euler(0f, yaw, 0f) * Vector3.back;
         float wanted = Mathf.Min(orbitRadius, FreeDistance(pivot, direction));
         currentDistance = Mathf.MoveTowards(currentDistance, wanted, 3f * Time.unscaledDeltaTime);
-        if (currentDistance > wanted) currentDistance = wanted; // nunca atravessa a parede
+        if (currentDistance > wanted) currentDistance = wanted;
         cutsceneCamera.transform.position = pivot + direction * currentDistance;
         cutsceneCamera.transform.LookAt(orbitCenter.position + Vector3.up * 0.8f);
     }
@@ -116,12 +109,11 @@ public sealed class Act3Ending : MonoBehaviour
         return orbitRadius;
     }
 
-    /// <summary>Procura o maior arco em volta do centro onde a câmera cabe longe das paredes.</summary>
     void FindOpenArc()
     {
         if (orbitCenter == null)
             return;
-        const int steps = 72; // de 5 em 5 graus
+        const int steps = 72;
         bool[] open = new bool[steps];
         float bestDistance = -1f;
         int bestIndex = 0;
@@ -137,7 +129,6 @@ public sealed class Act3Ending : MonoBehaviour
         bool allOpen = System.Array.TrueForAll(open, o => o);
         for (int start = 0; start < steps; start++)
         {
-            // Só começa a contar no início de um trecho livre (o anterior está bloqueado).
             if (!open[start] || (!allOpen && open[(start - 1 + steps) % steps]))
                 continue;
             int length = 0;
@@ -146,11 +137,11 @@ public sealed class Act3Ending : MonoBehaviour
             if (length > bestLength) { bestLength = length; bestStart = start; }
         }
 
-        if (bestLength >= 4) // pelo menos 20 graus livres
+        if (bestLength >= 4)
         {
             sweep = true;
             arcStart = bestStart * 5f;
-            arcEnd = arcStart + Mathf.Min(bestLength - 1, 24) * 5f; // até 120 graus de passeio
+            arcEnd = arcStart + Mathf.Min(bestLength - 1, 24) * 5f;
         }
         else
         {

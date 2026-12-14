@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>Trilha "Olhar": ligue a um CutsceneActor. Sem clip ativo, o ator volta a olhar para a frente.</summary>
 [Serializable]
 [TrackColor(0.55f, 0.85f, 0.55f)]
 [TrackClipType(typeof(ActorLookClip))]

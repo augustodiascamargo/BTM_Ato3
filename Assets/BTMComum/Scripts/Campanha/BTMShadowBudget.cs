@@ -4,15 +4,8 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Limita quantas luzes pontuais/spot projetam sombra. O museu do Ato 1 e as lâmpadas do Ato 3 ligavam sombra
-/// suave em todas, o atlas de 2048 não cabia ("Reduced additional punctual light shadows resolution...") e o
-/// jogo pesava em PCs fracos. As luzes mais fortes ficam com sombra; as outras continuam acesas, sem sombra.
-/// Uma luz pontual ocupa 6 fatias do atlas e um spot, 1.
-/// </summary>
 public sealed class BTMShadowBudget : MonoBehaviour
 {
-    // Abaixo do limite em que o URP começa a reduzir a resolução (o aviso citava 24 mapas).
     const int MaxSlicesHigh = 16;
     const int MaxSlicesLow = 6;
 
@@ -33,7 +26,6 @@ public sealed class BTMShadowBudget : MonoBehaviour
 
     IEnumerator Start()
     {
-        // As cenas montam a iluminação em corrotinas nos primeiros quadros/segundos: aplica algumas vezes.
         yield return null;
         Apply();
         yield return new WaitForSecondsRealtime(1f);
@@ -44,16 +36,13 @@ public sealed class BTMShadowBudget : MonoBehaviour
 
     public static void Apply()
     {
-        bool low = BTMGraphicsQuality.Level <= 0; // "Baixa" no menu: menos sombras
-        // Um atlas de 2048 comporta 4 mapas na resolução alta: as luzes mais fortes ficam nítidas,
-        // as seguintes entram na resolução baixa do URP (cabem muitas) e o resto fica sem sombra.
+        bool low = BTMGraphicsQuality.Level <= 0;
         int sharpBudget = low ? 0 : 4;
         int totalBudget = low ? MaxSlicesLow : MaxSlicesHigh;
         var candidates = new List<Light>();
         foreach (Light l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             if (l.type != LightType.Directional && l.shadows != LightShadows.None && l.enabled)
                 candidates.Add(l);
-        // Mais fortes e de maior alcance primeiro.
         candidates.Sort((a, b) => (b.intensity * b.range).CompareTo(a.intensity * a.range));
         int sharp = 0, used = 0;
         foreach (Light l in candidates)
@@ -74,7 +63,6 @@ public sealed class BTMShadowBudget : MonoBehaviour
     static readonly System.Reflection.FieldInfo TierField = typeof(UniversalAdditionalLightData).GetField(
         "m_AdditionalLightsShadowResolutionTier", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 
-    /// <summary>Resolução "baixa" das sombras extras do URP (o campo só tem leitura pública).</summary>
     static void SetLowTier(Light light)
     {
         var data = light.GetComponent<UniversalAdditionalLightData>();

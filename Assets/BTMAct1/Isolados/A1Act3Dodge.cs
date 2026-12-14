@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// O A1PlayerController executa o movimento da esquiva.
 [DisallowMultipleComponent, RequireComponent(typeof(A1PlayerController))]
 public sealed class A1Act3Dodge : MonoBehaviour
 {

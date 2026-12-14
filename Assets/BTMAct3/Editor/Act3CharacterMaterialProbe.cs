@@ -4,30 +4,22 @@ using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 
-/// <summary>
-/// Durante a importação dos personagens (Assets/BTMAct3/Modelos/Personagens/...), anota qual textura
-/// cada material do FBX usa. O nome do material nem sempre diz a textura (ex.: "NPC2_hair" usa
-/// "WhatsApp Image ....jpeg"), então a ligação vem das conexões do próprio arquivo.
-/// O Act3CharacterImporter lê essas anotações para montar os materiais URP.
-/// </summary>
 public sealed class Act3CharacterMaterialProbe : AssetPostprocessor
 {
     public const string Root = "Assets/BTMAct3/Modelos/Personagens/";
-    /// <summary>Também anota os materiais do mapa do museu (Act3MuseumMap).</summary>
     public const string MuseumRoot = "Assets/BTMAct3/Modelos/Museu/";
 
     static bool Watched(string path) => path.StartsWith(Root) || path.StartsWith(MuseumRoot);
 
     public sealed class Info
     {
-        public string BaseTexture;     // nome do arquivo da cor base
-        public string OpacityTexture;  // nome do arquivo de opacidade (se houver)
-        public string NormalTexture;   // nome do arquivo de normal map (se houver)
+        public string BaseTexture;
+        public string OpacityTexture;
+        public string NormalTexture;
         public Color BaseColor = Color.white;
         public bool HasBaseColor;
     }
 
-    /// <summary>Caminho do FBX → (nome do material → texturas usadas).</summary>
     public static readonly Dictionary<string, Dictionary<string, Info>> Found =
         new Dictionary<string, Dictionary<string, Info>>();
 

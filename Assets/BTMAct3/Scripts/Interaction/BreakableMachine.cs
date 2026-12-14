@@ -1,11 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Máquina da metalurgia que pode ser sabotada.
-/// Segurar E perto dela ou acertá-la com um objeto arremessado conta um golpe; cada golpe faz barulho.
-/// O aviso é o selo "E" (Act3InteractMarker) em cima da máquina; o anel enche enquanto segura.
-/// </summary>
 public sealed class BreakableMachine : MonoBehaviour
 {
     [SerializeField] int hitsToBreak = 3;
@@ -126,7 +121,6 @@ public sealed class BreakableMachine : MonoBehaviour
         }
         if (runningLight != null)
             runningLight.enabled = false;
-        // Martelo a vapor: o martelo para de bater quando a máquina quebra.
         foreach (Animation legacy in GetComponentsInChildren<Animation>())
             legacy.Stop();
         foreach (Animator animator in GetComponentsInChildren<Animator>())
@@ -135,7 +129,6 @@ public sealed class BreakableMachine : MonoBehaviour
         Broken?.Invoke(this);
     }
 
-    /// <summary>Ponto do aviso: um pouco abaixo do topo da máquina (o martelo é alto e sairia da tela).</summary>
     void BuildPrompt()
     {
         float top = 2.2f;
@@ -149,7 +142,6 @@ public sealed class BreakableMachine : MonoBehaviour
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(transform, false);
-        // Fumaça sai do topo da máquina; faíscas no meio, onde o martelo bate.
         float top = 1.2f;
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
             if (!(r is ParticleSystemRenderer))
@@ -177,7 +169,6 @@ public sealed class BreakableMachine : MonoBehaviour
         shape.radius = loop ? 0.4f : 0.2f;
         ParticleSystemRenderer psRenderer = go.GetComponent<ParticleSystemRenderer>();
         psRenderer.sharedMaterial = Act3ParticleLook.Make(color, !loop);
-        // Fumaça não pode ocupar a tela inteira quando a câmera chega perto.
         psRenderer.maxParticleSize = 0.25f;
         Act3ParticleLook.Fade(ps, loop ? 0.55f : 1f, loop);
         return ps;

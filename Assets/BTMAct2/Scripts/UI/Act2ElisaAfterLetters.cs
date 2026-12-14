@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Passagem de sete dias e acordo pelo espelho de mão, após as cartas.</summary>
 public sealed class Act2ElisaAfterLetters : MonoBehaviour
 {
     private CanvasGroup fade;
@@ -18,7 +17,6 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
     private RectTransform reflection;
     private float mirrorTime;
 
-    // Redação baseada nos acontecimentos aprovados. O plano detalhado do ataque não foi definido.
     private readonly string[] speakers = { "ELISA", "ELISA", "ELISA", "ETHAN", "ETHAN", "ELISA", "ELISA" };
     private readonly string[] lines = {
         "Ethan, passaram-se os sete dias que combinamos. O ataque à fábrica será amanhã à noite.",
@@ -40,8 +38,6 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
 
     private void Build()
     {
-        // Mesmo visual das outras telas do jogo (folha do inventário do Ato 1, fontes e cores do GamePalette).
-        // Antes era um fundo azul-marinho com caixas retas e um espelho desenhado com ovais.
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 2500;
         var scaler = gameObject.AddComponent<CanvasScaler>();
@@ -61,7 +57,6 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
         hint.alignment = TextAlignmentOptions.Center;
         hint.characterSpacing = 2f;
 
-        // Espelho de mão: a mesma arte do indicador de espelho da HUD (desenhada pelo time).
         mirror = new GameObject("Espelho_De_Mao", typeof(RectTransform));
         mirror.transform.SetParent(transform, false);
         var rect = mirror.GetComponent<RectTransform>();
@@ -97,7 +92,6 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
         return oval;
     }
 
-    /// <summary>Folha no centro (cartelas) ou à direita do espelho (conversa).</summary>
     private void Layout(bool conversation)
     {
         sheet.anchoredPosition = new Vector2(conversation ? 300f : 0f, 0f);
@@ -141,7 +135,6 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
 
     private IEnumerator WaitForAdvance()
     {
-        // Consome o comando atual: uma pressão avança somente uma cartela ou fala.
         yield return null;
         while (Keyboard.current == null || !Keyboard.current.spaceKey.wasPressedThisFrame) yield return null;
     }
@@ -154,7 +147,6 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
             reflection.localScale = Vector3.one * (1f + Mathf.Sin(mirrorTime * 1.8f) * 0.012f);
         }
         if (!complete || Keyboard.current == null) return;
-        // Jogo completo: o fim do Ato 2 segue para o ataque à fábrica (Ato 3).
         if (Keyboard.current.spaceKey.wasPressedThisFrame && Application.CanStreamedLevelBeLoaded(NextActScene))
         {
             Time.timeScale = 1;

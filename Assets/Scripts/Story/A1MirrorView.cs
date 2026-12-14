@@ -70,7 +70,6 @@ public class A1MirrorView : MonoBehaviour
             GeometryUtility.TestPlanesAABB(viewPlanes, reflectionFace.bounds);
         if (!reflectionCamera.enabled) return;
 
-        // The camera sits at the mirrored viewpoint. The glass edges define its asymmetric frustum.
         Vector3 reflectedEye = view.transform.position - 2f * distanceToPlane * normal;
         reflectionCamera.transform.SetPositionAndRotation(reflectedEye, Quaternion.LookRotation(normal, face.up));
         Vector3 toCenter = face.position - reflectedEye;

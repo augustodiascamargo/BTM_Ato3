@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// A defesa e seus comandos ficam no A1PlayerController.
 [DisallowMultipleComponent, RequireComponent(typeof(A1PlayerController))]
 public sealed class A1Act3Defense : MonoBehaviour
 {

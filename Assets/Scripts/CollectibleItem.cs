@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Item de cenário coletado pelo jogador usando a tecla de interação.</summary>
 public class CollectibleItem : MonoBehaviour
 {
     [SerializeField] private string itemName = "Bilhete encontrado";

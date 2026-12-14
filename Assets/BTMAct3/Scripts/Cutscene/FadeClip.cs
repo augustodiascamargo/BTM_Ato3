@@ -3,10 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>
-/// Clip de fade para preto no meio da cutscene (ex.: "dias depois").
-/// "Escurecer e clarear" escurece até o meio do clip e clareia até o fim.
-/// </summary>
 [Serializable]
 public sealed class FadeClip : PlayableAsset, ITimelineClipAsset
 {
@@ -36,7 +32,6 @@ public sealed class FadeBehaviour : PlayableBehaviour
     public FadeClip.Tipo tipo;
     public float tempoNoPreto;
 
-    /// <summary>Preto (0 a 1) no ponto t (0 a 1) do clip.</summary>
     public float Alpha(float t)
     {
         switch (tipo)

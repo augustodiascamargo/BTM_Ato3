@@ -2,10 +2,8 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-// Importa as artes do Ethan sem substituir o player por um FBX sem skin.
 public static class Act2EthanModelImport
 {
-    // Mantém a reimportação automática do visual quando o rig é regenerado.
     const string Root = "Assets/BTMAct2/Characters/Ethan/";
     const string Model = Root + "Models/Ethan.fbx";
     const string Pending = "Documentation/Act2/ImportEthanMaterials.pending";

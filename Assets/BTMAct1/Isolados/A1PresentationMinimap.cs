@@ -143,7 +143,7 @@ public class A1PresentationMinimap : MonoBehaviour
         text.color = color;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 }

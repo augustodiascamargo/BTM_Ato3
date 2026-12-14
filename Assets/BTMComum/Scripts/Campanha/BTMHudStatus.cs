@@ -1,11 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Texto de estado ao lado do orbe da HUD, igual nos três atos: "DISCRETO", "SENDO OBSERVADO · 40%",
-/// "DETECTADO" (furtividade) ou "FÚRIA · 60%", "FÚRIA PRONTA · APERTE R", "FÚRIA ATIVA" (combate).
-/// Usa a fonte de título do jogo (IM Fell) com contorno escuro; antes era uma fonte simples e só existia no Ato 1.
-/// </summary>
 public static class BTMHudStatus
 {
     public static readonly Color Calm = GamePalette.Ivory;

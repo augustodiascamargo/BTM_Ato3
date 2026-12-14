@@ -63,7 +63,6 @@ public class CameraController : MonoBehaviour
             lockOn = target.GetComponent<CombatLockOn>();
             if (lockOn == null) lockOn = target.gameObject.AddComponent<CombatLockOn>();
         }
-        // Apenas este componente escreve na câmera quando os dois estiverem presentes.
         var legacy = GetComponent<ThirdPersonCamera>();
         if (legacy != null) legacy.enabled = false;
     }
@@ -75,7 +74,6 @@ public class CameraController : MonoBehaviour
     {
         if (target == null) return;
 
-        // Se o jornal estiver aberto, libera o cursor do mouse e congela a câmera
         if (PlayerController.IsGameplayBlocked || !Application.isFocused)
         {
             Cursor.lockState = CursorLockMode.None;
@@ -130,8 +128,6 @@ public class CameraController : MonoBehaviour
         float requestedDistance = Mathf.Max(0.05f, distance + (locked ? lockOnExtraDistance : 0f));
         float safeDistance = requestedDistance;
 
-        // Varre o volume da câmera do alvo até a posição desejada e ignora os
-        // colisores do próprio personagem para não encurtar a órbita por causa dele.
         float radius = Mathf.Max(0.05f, collisionRadius);
         if (view != null && !view.orthographic)
         {
@@ -147,7 +143,6 @@ public class CameraController : MonoBehaviour
             collisionLayers,
             QueryTriggerInteraction.Ignore);
 
-        // Buffer cheio não garante que a parede mais próxima foi devolvida.
         RaycastHit[] hits = cameraHits;
         if (hitCount == cameraHits.Length)
         {
@@ -165,8 +160,6 @@ public class CameraController : MonoBehaviour
                 Mathf.Max(0.03f, hits[i].distance - collisionPadding));
         }
 
-        // Aproxima imediatamente para nunca atravessar a parede; o retorno à
-        // distância padrão é suave para evitar trancos ao sair de corredores.
         if (safeDistance < currentDistance)
             currentDistance = safeDistance;
         else

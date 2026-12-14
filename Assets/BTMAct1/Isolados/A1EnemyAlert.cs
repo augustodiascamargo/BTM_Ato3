@@ -32,7 +32,7 @@ public class A1EnemyAlert : MonoBehaviour
         alertText.color = new Color(1f, 0.035f, 0.025f, 1f);
         alertText.outlineWidth = 0.08f;
         alertText.outlineColor = new Color(0.12f, 0.015f, 0.015f, 1f);
-        alertText.enableWordWrapping = false;
+        alertText.textWrappingMode = TextWrappingModes.NoWrap;
         alertText.rectTransform.sizeDelta = new Vector2(2.5f, 2.5f);
         alertObject.transform.localScale = Vector3.one * 0.22f;
         alertObject.SetActive(false);

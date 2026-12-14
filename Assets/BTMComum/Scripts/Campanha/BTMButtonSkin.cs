@@ -3,19 +3,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Visual único dos botões do jogo (menu inicial, pausa, derrota, telas de fim): placa de madeira com moldura de
-/// cobre e pedras verdes (arte do time, HUD/Caixa_Pequena em 9-slice), texto marfim na fonte de título e, ao passar
-/// o mouse ou selecionar pelo teclado, texto dourado, placa mais clara e um leve aumento.
-/// Antes o menu tinha só texto solto e a pausa, retângulos dourados lisos.
-/// </summary>
 public static class BTMButtonSkin
 {
     static Sprite plate;
 
     public static Sprite Plate => plate != null ? plate : plate = Resources.Load<Sprite>("HUD/Caixa_Pequena");
 
-    /// <summary>Veste o botão. <paramref name="background"/> é a imagem do próprio botão (vira a placa).</summary>
     public static void Apply(Button button, Image background, TMP_Text label, float height)
     {
         Sprite sprite = Plate;
@@ -24,7 +17,6 @@ public static class BTMButtonSkin
             background.sprite = sprite;
             background.type = Image.Type.Sliced;
             background.fillCenter = true;
-            // A borda da arte tem ~140 px: encolhe para ~35% da altura do botão.
             float border = Mathf.Max(1f, sprite.border.x);
             background.pixelsPerUnitMultiplier = border / Mathf.Max(8f, height * 0.36f);
             background.color = Color.white;
@@ -57,7 +49,6 @@ public static class BTMButtonSkin
         hover.label = label;
     }
 
-    /// <summary>Texto dourado e leve aumento da placa quando o botão está em foco.</summary>
     public sealed class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
     {
         public TMP_Text label;

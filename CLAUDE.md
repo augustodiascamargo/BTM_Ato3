@@ -1,6 +1,6 @@
 # Beyond The Mirror — contexto para o Claude Code
 
-Jogo 3D em Unity feito em equipe. **Este projeto cuida só do Ato 3.** Responda e comente código em português.
+Jogo 3D em Unity feito em equipe. **Este projeto cuida só do Ato 3.** Responda em português. **Não escreva comentários nos scripts** (foram todos removidos a pedido do autor).
 
 ## Ambiente
 - Unity **6000.5.6f1**, **URP 17.5**, Windows.

@@ -4,9 +4,6 @@ using UnityEngine.Rendering;
 using Unity.AI.Navigation;
 using UnityEngine.AI;
 
-// Coordinates follow the supplied Maya plan, with north toward the first R.I. room.
-// Keep the authored proportions; a small uniform conversion provides clearance
-// under the original rotunda arch for the two-unit character.
 public sealed class OfficialMuseumLayout : MonoBehaviour
 {
     public const float Scale = 1.2f;
@@ -51,13 +48,11 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
 
     public void PrepareNavigation()
     {
-        // Match the museum character capsule without reshaping the original arches.
         var surface = gameObject.AddComponent<NavMeshSurface>();
-        surface.agentTypeID = 1603; // MuseumEthan in ProjectSettings/NavMeshAreas.asset.
+        surface.agentTypeID = 1603;
         surface.collectObjects = CollectObjects.Children;
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         surface.overrideVoxelSize = true;
-        // Keep the original 90 cm security doorway walkable for the 80 cm agent.
         surface.voxelSize = .04f;
         surface.BuildNavMesh();
         foreach (var patrol in GetComponentsInChildren<MuseumGuardPatrol>())
@@ -167,8 +162,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         SecurityDoor.gameObject.SetActive(false);
     }
 
-    // A sala de segurança recebida tem 3,5 m × 3,5 m e ficava apertada. Ela é ampliada em
-    // largura e profundidade (a porta continua no mesmo lugar) se o espaço atrás da parede estiver livre.
     static readonly float[] SecurityRoomScales = { 1.6f, 1.45f, 1.3f, 1.15f };
     const string EnlargedFurnitureName = "Moveis_Sala_Ampliada";
 
@@ -178,8 +171,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         var model = room != null ? room.Find("Modelo_Recebido") : null;
         if (model == null || room.Find(EnlargedFurnitureName) != null) return;
 
-        // A porta do corredor (A1MuseumServiceRooms, centro x = 2,72) fica fora do eixo da sala:
-        // a ampliação é feita em torno dela para o vão da sala continuar alinhado com a porta.
         float doorX = room.InverseTransformPoint(transform.TransformPoint(new Vector3(2.72f, 0f, SecurityRoomEntrance.z))).x;
 
         Physics.SyncTransforms();
@@ -201,7 +192,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
             if (shell.Contains(child.name)) continue;
             Vector3 world = PieceCenter(child);
             Vector3 center = room.InverseTransformPoint(world);
-            // Peças encostadas numa parede continuam encostadas nela; as do meio acompanham a proporção.
             float x = center.x < -.55f ? center.x + leftShift : center.x > .55f ? center.x + rightShift
                 : doorX + (center.x - doorX) * scale;
             float z = center.z > 2.1f ? center.z + (scale - 1f) * SecurityRoomSide : center.z < 1f ? center.z : center.z * scale;
@@ -214,7 +204,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         var console = room.Find("Acionar_Console");
         Vector3 consoleTarget = console != null ? console.position + monitorShift : Vector3.zero;
 
-        // Os móveis ficam num filho com escala inversa: a casca cresce, os móveis mantêm o tamanho real.
         for (int i = 0; i < pieces.Count; i++)
             pieces[i].SetParent(furniture, true);
         room.localPosition -= room.localRotation * new Vector3((scale - 1f) * doorX, 0f, 0f);
@@ -224,8 +213,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
             pieces[i].position += targets[i] - PieceCenter(pieces[i]);
 
         if (console != null) console.position = consoleTarget;
-        // A casca esticada esticava junto a textura (tábuas do piso enormes, parede borrada): repete a textura
-        // na mesma proporção. Piso e teto crescem nos dois eixos; as paredes só no comprimento.
         RetileShell(model.Find("Floor"), new Vector2(scale, scale));
         RetileShell(model.Find("Ceiling"), new Vector2(scale, scale));
         RetileShell(model.Find("Walls"), new Vector2(scale, 1f));
@@ -243,7 +230,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         if (part == null) return;
         foreach (var renderer in part.GetComponentsInChildren<Renderer>())
         {
-            // Cópias só desta sala (também fora do Play, sem o aviso de "renderer.materials" no Editor).
             var materials = renderer.sharedMaterials;
             for (int i = 0; i < materials.Length; i++)
             {
@@ -269,7 +255,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
 
     static bool SecurityRoomSpaceIsFree(Transform room, float scale, float doorX)
     {
-        // Só o espaço novo atrás da parede do corredor; ignora a própria sala, o piso e o teto.
         float zMin = .45f, zMax = SecurityRoomSide * scale + .08f;
         var halfExtents = new Vector3(SecurityRoomSide * .5f * scale + .06f, 1.05f, (zMax - zMin) * .5f);
         Vector3 center = room.TransformPoint(new Vector3(doorX * (1f - scale), 1.35f, (zMin + zMax) * .5f));
@@ -293,9 +278,7 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
         {
             string n = renderer.name;
-            // These four wall segments duplicate 27–30 with an offset that seals the bathroom doorway.
             bool duplicate = !combined && (n == "polySurface31" || n == "polySurface32" || n == "polySurface33" || n == "polySurface34");
-            // Interior leaves are held open during the closed-to-public staff shift.
             bool interiorDoor = !combined && n.StartsWith("Door") && renderer.bounds.center.z > -20;
             if (!combined && (duplicate || interiorDoor || n == "pCube14"))
             {
@@ -324,7 +307,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
             bool galleryBench = gallery != null && renderer.transform.parent == firstWing && (n == "Bench4" || n == "Bench6");
             if (galleryCase || galleryBench)
             {
-                // Fill the glass enclosure and the low furniture with solid collision fitted to the original mesh.
                 var box = renderer.gameObject.AddComponent<BoxCollider>();
                 box.center = mesh.sharedMesh.bounds.center;
                 box.size = mesh.sharedMesh.bounds.size;
@@ -375,7 +357,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         return material;
     }
 
-    // Names and UV transforms come from the supplied FBX connections, not fuzzy name matching.
     public static bool ApplySuppliedTexture(Material material, string original)
     {
         string texture;
@@ -426,7 +407,6 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         p.Shape("Seguranca_Verga", P(security, 4.04f, -7.625f), new Vector3(.2f, 3.0f, 2.7f), p.Wall);
         Physics.SyncTransforms();
         var mounts = GetComponentsInChildren<Collider>();
-        // Place the sign against the front face of the security lintel.
         p.Sign("SEGURANÇA", P(security, 2.95f, -7.625f) + Vector3.right * .138f, 270, new Vector2(1.5f, .3f));
         MountedSign("CORREDOR 3", P(.24f, 2.75f, 7.0f), 270, new Vector2(1.5f, .3f));
         MountedSign("CORREDOR 2", P(-3.7f, 2.75f, 8.6f), 180, new Vector2(1.5f, .3f));

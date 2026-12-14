@@ -3,11 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Cartão de comandos de combate igual nos Atos 1 e 3: título, teclas em "teclinhas" douradas e a ação de cada uma.
-/// Substitui a faixa escura com uma linha só ("Mouse esq. · Atacar ...") do Ato 1, e o Ato 3, que não mostrava
-/// os comandos em lugar nenhum.
-/// </summary>
 public static class BTMCombatControls
 {
     public static readonly (string key, string action)[] Act1 =
@@ -22,7 +17,6 @@ public static class BTMCombatControls
         ("F", "Golpe especial"), ("BOTÃO DO MEIO", "Travar mira"), ("R", "Fúria (barra cheia)")
     };
 
-    /// <summary>Monta o cartão dentro de <paramref name="parent"/>. Devolve o grupo (para sumir) e a barra de tempo.</summary>
     public static (CanvasGroup group, RectTransform timer) Create(Transform parent, string title, (string key, string action)[] rows)
     {
         const float width = 1180f, height = 196f;
@@ -36,7 +30,6 @@ public static class BTMCombatControls
         var background = root.GetComponent<Image>();
         background.color = GamePalette.Alpha(GamePalette.Ink, .94f);
         background.raycastTarget = false;
-        // Fio dourado em cima e embaixo, como as réguas das folhas de inventário.
         Line(rect, 1f, GamePalette.Alpha(GamePalette.Gold, .8f));
         Line(rect, 0f, GamePalette.Alpha(GamePalette.Gold, .35f));
 
@@ -82,7 +75,6 @@ public static class BTMCombatControls
         return (group, barRect);
     }
 
-    /// <summary>Mostra o cartão por alguns segundos (tela própria, sem travar o jogo) e some sozinho.</summary>
     public static void ShowFor(float seconds, string title, (string key, string action)[] rows)
     {
         var canvas = BTMPaperUI.CreateCanvas("Comandos_Combate_Tela", 850);

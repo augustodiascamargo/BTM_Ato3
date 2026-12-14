@@ -2,11 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Placa de descrição de uma peça do museu, no estilo da HUD do jogo: caixa de madeira (HUD/Caixa_Grande),
-/// a era em bronze, o nome na fonte de título (IM Fell) e o texto na fonte de leitura (Source Serif).
-/// O jogo pausa enquanto a placa está aberta; E ou Esc fecham.
-/// </summary>
 public sealed class MuseumExhibitUI : MonoBehaviour
 {
     static readonly Color Paper = new Color(0.93f, 0.9f, 0.82f);
@@ -23,7 +18,6 @@ public sealed class MuseumExhibitUI : MonoBehaviour
     float openedAt;
     float previousTimeScale = 1f;
 
-    /// <summary>Aberta, ou fechada há instantes (o mesmo E que fecha não pode abrir de novo nem acionar outra coisa).</summary>
     public static bool IsOpen => (instance != null && instance.open) || Time.unscaledTime < closedAt + 0.25f;
 
     public static void Show(MuseumExhibitCatalog.Entry entry)
@@ -86,7 +80,6 @@ public sealed class MuseumExhibitUI : MonoBehaviour
         b.offsetMin = new Vector2(96f, 104f);
         b.offsetMax = new Vector2(-96f, -196f);
 
-        // Rodapé como o selo de interação: tecla redonda + palavra.
         TMP_Text hint = Label("Fechar", box, Act3Fonts.Body, 18f, new Color(Paper.r, Paper.g, Paper.b, 0.75f), TextAlignmentOptions.Center);
         hint.text = "<font-weight=700>E</font-weight>   ·   fechar";
         RectTransform h = hint.rectTransform;
@@ -130,7 +123,6 @@ public sealed class MuseumExhibitUI : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    // ------------------------------------------------------------------ peças de interface
     static Image Panel(string name, Transform parent, Sprite sprite, Color color)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(Image));

@@ -1,14 +1,11 @@
 using UnityEngine;
 
-/// <summary>Cria o bilhete narrativo no ponto de carga do pátio.</summary>
 public class CollectibleDemoSpawner : MonoBehaviour
 {
     [SerializeField] private Vector3 worldPosition = new Vector3(14.25f, 1.69f, -10.5f);
 
     private void Start()
     {
-        // O bilhete fica no caminho entre o posto de controle e os inimigos,
-        // apoiado sobre as caixas de carga em vez de surgir junto ao jogador.
         Vector3 position = worldPosition;
 
         GameObject note = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -24,7 +21,6 @@ public class CollectibleDemoSpawner : MonoBehaviour
         if (noteCollider != null)
             noteCollider.size = new Vector3(0.88f, 0.1f, 0.68f);
 
-        // Aumenta o papel e cria uma borda escura para destacá-lo das caixas do pátio.
         Transform paperArt = new GameObject("Arte ampliada do bilhete").transform;
         paperArt.SetParent(note.transform, false);
         paperArt.localScale = Vector3.one * 1.6f;

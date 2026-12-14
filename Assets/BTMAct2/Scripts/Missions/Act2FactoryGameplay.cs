@@ -8,11 +8,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Unity.AI.Navigation;
 
-/// <summary>
-/// Missão das cartas na fábrica têxtil, fuga da área dos guardas junto ao portão de carga e transição
-/// narrativa de Elisa. O prédio é o mapa oficial da fábrica do Ato 1 (Resources/OfficialFactory/FabricaTextil):
-/// é o mesmo modelo do mapa antigo do Ato 2, só deslocado, então as coordenadas abaixo continuam valendo.
-/// </summary>
 public sealed class Act2FactoryGameplay : MonoBehaviour
 {
     private PlayerController player;
@@ -35,20 +30,16 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private bool ended;
     private bool endingSequence;
     private bool officialMap;
-    // Mapa oficial do Ato 1 = mapa antigo do Ato 2 + (40,385; 0; 0,67) (medido peça a peça nos dois FBX).
     public static readonly Vector3 OfficialMapOffset = new Vector3(-40.385f, 0f, -0.67f);
     public bool UsesOfficialMap => officialMap;
     public bool Ended => ended;
     public bool FirstDeliveriesComplete => delivered.Contains(0) && delivered.Contains(1);
-    // Corredor do fundo, entre as salas e o portão de carga: área dos guardas (antes era o mezanino).
     public bool PlayerInRestrictedArea => player != null && InRestrictedArea(player.transform.position);
     public static bool InRestrictedArea(Vector3 p) => p.z > 4.3f && p.x > -55.5f && p.x < -33.5f;
 
-    // Coordenadas do mapa FabricaTextil (piso em y = 0).
     public static readonly Vector3 Spawn = new Vector3(-45.3f, 0f, -8.6f);
     public static readonly Vector3 GuardAreaEntrance = new Vector3(-53.8f, 0f, 1.5f);
     public static readonly Vector3 ExitPoint = new Vector3(-44.6f, 0f, -11.3f);
-    // 0: sala das máquinas • 1: sala das linhas • 2: outras fábricas (portão de carga)
     public static readonly Vector3[] WorkerSpots = { new Vector3(-42.2f, 0, 1.0f), new Vector3(-47.0f, 0, 0.2f), new Vector3(-41.8f, 0, 7.7f) };
     public static readonly Vector3[] GuardRoute =
     {
@@ -59,13 +50,12 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     {
         Time.timeScale = 1f;
         BuildFactory();
-        // O mapa do Ato 1 já tem luminárias próprias: só entra o som das máquinas.
         gameObject.AddComponent<Act2FactoryAtmosphere>().Build(transform, !officialMap);
         var rig = Instantiate(playerPrefab, transform);
         rig.name = "Elisa_Controles_Reutilizados";
         player = rig.GetComponentInChildren<PlayerController>();
         var body = player.GetComponent<CharacterController>();
-        BTMSkirtClearance.Ensure(player.gameObject); // barris e caixotes não entram na saia da Elisa
+        BTMSkirtClearance.Ensure(player.gameObject);
         body.enabled = false;
         player.transform.position = Spawn + Vector3.up * (body.height * 0.5f - body.center.y + 0.08f);
         player.transform.rotation = Quaternion.identity;
@@ -77,9 +67,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         orbit.transform.rotation = Quaternion.Euler(15, 0, 0);
         ConfigureCamera();
         orbit.SyncOrbitToCurrentTransform();
-        // Mesma atmosfera da fábrica do Ato 1 (luz ambiente, neblina e pós-processamento na câmera da Elisa).
         if (officialMap) SceneVisualPolish.ApplyInterior(gameObject, false);
-        // Não há inimigos de combate nesta missão de cartas.
         player.attackDamage = 0;
         player.combatEnabled = false;
         Tint(player.gameObject, new Color(0.3f, 0.48f, 0.43f));
@@ -97,7 +85,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         }
         resumeAtGuardArea = false;
         BuildHud();
-        // Mesmos modelos da fábrica do Ato 1 (Resources/FactoryStoryArt), com o tom da roupa variando.
         CreateWorker(0, "Trabalhadora — sala das máquinas", WorkerSpots[0], 200f, npcController, "OperariaFabrica", new Color(.69f, .79f, .93f));
         CreateWorker(1, "Trabalhadora — sala das linhas", WorkerSpots[1], 270f, npcController, "OperariaTextil", new Color(.98f, .83f, .73f));
         CreateWorker(2, "Trabalhadora — outras fábricas", WorkerSpots[2], 180f, npcController, "OperariaTextil", new Color(.82f, .95f, .79f));
@@ -105,7 +92,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         Act2DistractionProps.Create(transform, new Vector3(-53.9f, 0.25f, -1.0f), null);
         Act2DistractionProps.Create(transform, new Vector3(-35.6f, 0.25f, -3.0f), null);
         Act2DistractionProps.Create(transform, new Vector3(-49.0f, 0.25f, 4.9f), null);
-        // Trabalhadoras paradas longe de barris e caixotes (a saia atravessava os objetos).
         Physics.SyncTransforms();
         foreach (var recipient in recipients) BTMNpcClearance.PushOutOfProps(recipient.transform);
         CreateStation("Diario_Consulta", DiaryPosition(), false);
@@ -140,7 +126,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     {
         if (recipient == null || !CanDeliver(recipient.Id) || PickupToastUI.IsOpen || Act2Inventory.IsOpen ||
             !CanReach(recipient.GetComponent<Collider>())) return;
-        // Não permite iniciar a leitura modal para escapar de um flagrante no mesmo frame.
         foreach (var sensor in GetComponentsInChildren<Act2FactoryGuard>())
             if (sensor.DetectsPlayer()) { Fail(); return; }
         if (!inventory.Contains(Letter(recipient.Id))) return;
@@ -153,7 +138,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         var direction = player.transform.position - recipient.transform.position; direction.y = 0;
         if (direction.sqrMagnitude > 0.01f) recipient.transform.rotation = Quaternion.LookRotation(direction);
         string[] titles = { "ELISA", "TRABALHADORA", "ELISA" };
-        // Falas dramatizam apenas intenções já presentes no roteiro, sem definir o plano do ataque.
         string[][] exchanges = {
             new[] { "Escrevi esta carta para quem quer mudar as coisas. Precisamos nos unir.",
                 "Eu também quero mudança. Vou ficar com a carta.",
@@ -167,7 +151,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         };
         for (int i = 0; i < 3; i++)
         {
-            // Conversa no balão de diálogo (nome na aba), como nos Atos 1 e 3.
             PickupToastUI.ShowSpeech(titles[i], exchanges[recipient.Id][i]);
             while (PickupToastUI.IsOpen) yield return null;
             if (ended) { conversation = false; yield break; }
@@ -206,7 +189,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void CreateStation(string name, Vector3 position, bool exit)
     {
-        // Diário: um livro de capa de couro. Saída: área invisível ao pé da escada da entrada.
         var go = Block(name, position, exit ? new Vector3(3.4f, 2, 0.3f) : new Vector3(0.36f, 0.08f, 0.26f),
             Material(exit ? new Color(0.28f, 0.4f, 0.32f) : new Color(0.33f, 0.16f, 0.09f)));
         if (exit) go.GetComponent<Renderer>().enabled = false;
@@ -227,7 +209,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         ended = true;
         LockControls();
         PickupToastUI.DismissImmediately();
-        // Tela de derrota comum aos três atos (antes: texto solto com [R] / [BACKSPACE]).
         BTMDefeatScreen.Show("Elisa foi vista",
             "Um guarda encontrou Elisa na área restrita.\nObserve as pausas da ronda e use as coberturas para atravessar.",
             () => Retry(FirstDeliveriesComplete), false,
@@ -259,12 +240,9 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private void Update()
     {
         var keyboard = Keyboard.current;
-        // Esc agora abre o menu de pausa comum aos três atos (BTMPauseMenu).
         if (paused) return;
         if (!ended && stealth != null)
         {
-            // "DISCRETO / SENDO OBSERVADO" fica no orbe da HUD, igual aos outros atos (BTMHudStatus).
-            // Este aviso só aparece dentro da área dos guardas.
             bool restricted = PlayerInRestrictedArea;
             var panel = stealth.transform.parent.gameObject;
             if (panel.activeSelf != restricted) panel.SetActive(restricted);
@@ -272,7 +250,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
             stealth.color = new Color(1f, 0.78f, 0.52f);
         }
         if (ended && !endingSequence && !PickupToastUI.IsOpen && keyboard != null && keyboard.backspaceKey.wasPressedThisFrame)
-            Retry(false); // R fica com a tela de derrota (BTMDefeatScreen)
+            Retry(false);
     }
 
     private void TogglePause()
@@ -324,7 +302,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void BuildFactory()
     {
-        // Mapa oficial da fábrica (o mesmo do Ato 1). O mapa antigo do Ato 2 fica só como reserva.
         var official = Resources.Load<GameObject>("OfficialFactory/FabricaTextil");
         officialMap = official != null;
         if (officialMap) BuildOfficialFactory(official);
@@ -360,11 +337,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private readonly Dictionary<string, Vector3> mapPoints = new Dictionary<string, Vector3>();
 
-    /// <summary>
-    /// Monta o mapa oficial como a fábrica do Ato 1 monta (A1FactoryScene): paredes "Solid_" com colisão da malha,
-    /// máquinas "Block_" com caixas e objetos do chão "Vis_" com caixas um pouco menores. As folhas das portas das
-    /// salas ficam abertas e sem colisão (como no mapa antigo do Ato 2) e as portas da fachada são fechadas.
-    /// </summary>
     private void BuildOfficialFactory(GameObject model)
     {
         var layout = Instantiate(model, transform);
@@ -390,14 +362,12 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         }
         AddFloorPropColliders(layout);
 
-        // A escada levava ao andar de cima, que não existe: vira só a saída da fábrica (como no mapa antigo).
         var stairs = new GameObject("Bloqueio_Escada", typeof(BoxCollider));
         stairs.transform.SetParent(layout.transform, false);
         stairs.transform.position = new Vector3(-44.6f, 2f, -13f);
         stairs.GetComponent<BoxCollider>().size = new Vector3(4.4f, 4f, 1.9f);
-        stairs.layer = 2; // Ignore Raycast: segura a Elisa sem empurrar a câmera
+        stairs.layer = 2;
 
-        // Portas da fachada: lá fora não há nada. Fecha o vão e põe um fundo escuro atrás, como no Ato 1.
         var facade = new Bounds();
         bool hasFacade = false;
         foreach (string frame in new[] { "Solid_frame1", "Solid_frame" })
@@ -437,7 +407,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         return null;
     }
 
-    /// <summary>Peças "Vis_" apoiadas no chão ganham uma caixa um pouco menor (igual ao Ato 1), longe dos pontos da missão.</summary>
     private void AddFloorPropColliders(GameObject layout)
     {
         var mission = new List<Vector3>(WorkerSpots) { Spawn, GuardAreaEntrance, ExitPoint, new Vector3(-50.6f, 0f, -8.0f) };
@@ -469,7 +438,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         }
     }
 
-    /// <summary>Luzes da fábrica do Ato 1 (mesmas posições e cores) e um reforço quente no corredor do portão de carga.</summary>
     private void BuildOfficialLighting()
     {
         var amber = new Color(1f, .77f, .53f);
@@ -480,7 +448,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         Lamp("LuzLinha", 2.95f, 8.8f, 7.8f, amber, true);
         Lamp("LuzCorredor", 3.15f, 7.8f, 6.6f, workLight, true);
         Lamp("LuzEscada", 3.20f, 5.8f, 5.7f, steel, false);
-        // O mapa antigo tinha luminárias em todas as salas; aqui elas só completam onde o Ato 1 não ilumina.
         foreach (var p in Act2FactoryLamps.Points)
         {
             bool covered = false;
@@ -509,10 +476,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         lamp.shadowStrength = .56f; lamp.shadowNormalBias = .22f;
     }
 
-    /// <summary>
-    /// Câmera como na fábrica do Ato 1: perto do ombro da Elisa e com colisão fina nos corredores. Antes ficava a
-    /// 4,5 m e mirava 1,2 m acima do centro da cápsula de 3 m (quase 3 m do chão): parecia voar por cima dela.
-    /// </summary>
     private void ConfigureCamera()
     {
         float feet = float.MaxValue, head = float.MinValue;
@@ -527,7 +490,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
             var body = player.GetComponent<CharacterController>();
             feet = body.bounds.min.y; height = 1.75f;
         }
-        // Act2TeamCharacters troca o boneco pela Elisa com 92% da altura dele; a câmera mira na altura do ombro.
         float shoulder = feet + height * 0.92f * 0.79f;
         orbit.heightOffset = shoulder - player.transform.position.y;
         orbit.distance = 2.8f;
@@ -541,7 +503,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         orbit.transform.rotation = Quaternion.LookRotation(target - orbit.transform.position);
     }
 
-    /// <summary>O diário fica em cima dos caixotes perto da entrada (ou no chão, se o mapa mudar).</summary>
     private static Vector3 DiaryPosition()
     {
         var top = new Vector3(-50.6f, 3.5f, -8.0f);
@@ -571,10 +532,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         return go;
     }
 
-    /// <summary>
-    /// Modelo da fábrica do Ato 1 (Resources/FactoryStoryArt) como filho, com Animator próprio e pés no chão
-    /// (a raiz fica 1,5 m acima do chão, no centro da cápsula). Sem o modelo, cai no boneco antigo.
-    /// </summary>
     private static bool OfficialModel(GameObject root, string modelName, RuntimeAnimatorController controller, Color? clothing)
     {
         if (string.IsNullOrEmpty(modelName)) return false;
@@ -664,7 +621,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         listRect.anchoredPosition = new Vector2(-24, -442); listRect.sizeDelta = new Vector2(420, 150);
         list.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.06f, 0.85f);
         checklist = Text(list.transform, 23);
-        // A lista faz parte do mesmo aviso temporário; o objetivo completo fica no Tab.
         list.transform.SetParent(panel.transform, true);
     }
 
@@ -673,7 +629,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         var go = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)); go.transform.SetParent(parent, false);
         var rect = go.GetComponent<RectTransform>(); rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
         rect.offsetMin = new Vector2(20, 16); rect.offsetMax = new Vector2(-20, -16);
-        // Fonte de texto do jogo (a mesma das HUDs dos Atos 1 e 3); a caixa de madeira entra pelo Act2UiStyle.
         var text = go.GetComponent<TMP_Text>(); text.font = Act3Fonts.Body;
         text.fontSize = size; text.color = Color.white; text.raycastTarget = false;
         return text;

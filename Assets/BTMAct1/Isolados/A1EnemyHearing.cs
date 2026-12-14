@@ -46,7 +46,6 @@ public class A1EnemyHearing : MonoBehaviour
         {
             LastNoisePosition = InvestigationPosition;
             ReachedNoisePosition = false;
-            // Continua acompanhando a caixa durante o voo, os quique e o rolamento.
             if (!trackedThrowable.IsSleeping())
                 return;
             trackedThrowable = null;

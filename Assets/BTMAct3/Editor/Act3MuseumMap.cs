@@ -5,13 +5,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Mapa antigo do museu ("Segundo Ato final.fbx"). A cutscene usa hoje o museu do Ato 2 (Act3MuseumCutsceneBuilder.MapPath).
-/// O FBX traz 54 imagens embutidas, mas a Unity importava os 85 materiais sem textura (o "museu cinza").
-/// Aqui as texturas são extraídas e cada material vira um URP Lit ligado por remap, com a textura que o
-/// próprio FBX indica (lida pelo Act3CharacterMaterialProbe). Vidros e vitrines ficam transparentes.
-/// Pode rodar de novo quando o time mandar outra versão do mapa (mesmo nome de arquivo).
-/// </summary>
 public static class Act3MuseumMap
 {
     public const string ModelPath = "Assets/BTMAct3/Modelos/Museu/SegundoAtoFinal.fbx";
@@ -30,7 +23,7 @@ public static class Act3MuseumMap
         importer.importCameras = false;
         importer.importAnimation = false;
         importer.animationType = ModelImporterAnimationType.None;
-        importer.addCollider = false; // cutscene: ninguém anda com física
+        importer.addCollider = false;
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
         foreach (var remap in importer.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).ToArray())
             importer.RemoveRemap(remap);
@@ -44,7 +37,6 @@ public static class Act3MuseumMap
             importer.ExtractTextures(TextureFolder);
             AssetDatabase.Refresh();
         }
-        // Reimporta para anotar material → textura.
         AssetDatabase.ImportAsset(ModelPath, ImportAssetOptions.ForceUpdate);
         Act3CharacterMaterialProbe.Found.TryGetValue(ModelPath, out var probe);
         probe ??= new Dictionary<string, Act3CharacterMaterialProbe.Info>();
@@ -94,7 +86,6 @@ public static class Act3MuseumMap
         bool glass = key.Contains("glass") || key.Contains("vidro") || key.Contains("vitrin") || key.Contains("lens");
         if (glass)
         {
-            // Vidro: transparente e liso (as peças dentro da vitrine aparecem).
             m.SetFloat("_Surface", 1f);
             m.SetFloat("_Blend", 0f);
             m.SetFloat("_ZWrite", 0f);

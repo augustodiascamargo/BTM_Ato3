@@ -1,7 +1,6 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Short effects stay decoded; compact ambience is decompressed on load for seamless looping.</summary>
 public sealed class GameAudioImporter : AssetPostprocessor
 {
     private void OnPreprocessAudio()

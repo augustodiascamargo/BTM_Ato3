@@ -119,7 +119,6 @@ public sealed class DialoguePresentationProbe : MonoBehaviour
             var flow = A1Sequence.Active;
             var beats = (A1Sequence.Beat[])typeof(A1Sequence).GetField("beats", Private).GetValue(flow);
             var dialogue = flow.GetComponent<MuseumDialogueUI>();
-            // Controla a revelação para que quadros lentos de captura não avancem a fala do teste.
             typeof(MuseumDialogueUI).GetField("charactersPerSecond", Private).SetValue(dialogue, 0f);
             var marker = FindAnyObjectByType<ObjectiveMarker>();
             if (marker != null)
@@ -181,7 +180,6 @@ public sealed class DialoguePresentationProbe : MonoBehaviour
                             if (speaker.gameObject.activeInHierarchy)
                                 speaker.ForceMeshUpdate();
                             fits &= !line.isTextOverflowing && (!speaker.gameObject.activeSelf || !speaker.isTextOverflowing);
-                            // Toda fala e narração fica no balão; só a aba do nome depende de haver personagem.
                             layoutMatches &= IsFramed(line) && speaker.gameObject.activeSelf == beat.Lines[i].Contains(" — ");
                         }
                     });

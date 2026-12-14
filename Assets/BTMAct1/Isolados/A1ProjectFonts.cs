@@ -10,7 +10,6 @@ public static class A1ProjectFonts
     private static TMP_FontAsset handwriting;
     private static TMP_FontAsset body;
     private static bool fontEngineInitialized;
-    // Keep the handwritten display face for headings, use a readable face for longer text.
     public static TMP_FontAsset Body => body != null ? body : (body = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF") ?? TMP_Settings.defaultFontAsset);
     public static TMP_FontAsset Title => Load(ref title, "Fonts/MenuTitleFont", "Fonts/Source/IMFellFrenchCanonSC-Regular");
     public static TMP_FontAsset Display => Load(ref display, "Fonts/MenuUiFont", "Fonts/Source/AmaticSC-Regular");

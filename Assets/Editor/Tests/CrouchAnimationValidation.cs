@@ -125,7 +125,6 @@ public sealed class CrouchAnimationProbe : MonoBehaviour
         }
 
         Capture("crouch-idle");
-        // Sample full walking cycles on both target avatars, without input simulation.
         foreach (var player in players)
         {
             player.enabled = false;

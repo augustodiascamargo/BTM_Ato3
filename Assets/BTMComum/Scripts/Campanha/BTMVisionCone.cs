@@ -1,18 +1,10 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>
-/// Visual comum do campo de visão das câmeras de segurança (Atos 1 e 2):
-/// um feixe vermelho translúcido que nasce quase invisível na lente, fica mais
-/// denso com a distância e termina numa borda mais clara onde a câmera "enxerga".
-/// </summary>
 public static class BTMVisionCone
 {
-    // Vermelho calmo: a câmera está só varrendo a sala.
     public static readonly Color Calm = new Color(0.95f, 0.16f, 0.12f, 0.26f);
-    // Laranja-avermelhado: a câmera está vendo o jogador.
     public static readonly Color Watching = new Color(1f, 0.36f, 0.1f, 0.38f);
-    // Vermelho forte: alarme.
     public static readonly Color Alert = new Color(1f, 0.04f, 0.03f, 0.52f);
 
     private static Texture2D gradient;
@@ -45,7 +37,6 @@ public static class BTMVisionCone
         return material;
     }
 
-    /// <summary>UV do cone: u = distância relativa (0 na lente, 1 na ponta do alcance).</summary>
     public static Vector2[] BuildUVs(int segments, int rings)
     {
         Vector2[] uv = new Vector2[1 + segments * rings];
@@ -76,7 +67,6 @@ public static class BTMVisionCone
         for (int x = 0; x < width; x++)
         {
             float u = x / (width - 1f);
-            // Some perto da lente, cresce com a distância e acende na borda final.
             float body = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.35f, u)) * Mathf.Lerp(0.45f, 0.85f, u);
             float rim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.86f, 0.97f, u));
             float alpha = Mathf.Clamp01(Mathf.Max(body, rim));

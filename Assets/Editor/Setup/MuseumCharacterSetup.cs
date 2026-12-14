@@ -109,7 +109,6 @@ public static class MuseumCharacterSetup
         Color baseColor = texture != null ? Color.white : untexturedColor.Value;
         if (character == "Guarda2" && source.name == "Ethan_clothes2")
         {
-            // The original FBX uses a Lambert diffuse factor of 0.8 for the uniform.
             baseColor = new Color(.8f, .8f, .8f).gamma;
         }
         material.SetColor("_BaseColor", baseColor);

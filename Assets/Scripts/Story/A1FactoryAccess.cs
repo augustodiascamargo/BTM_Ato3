@@ -54,7 +54,6 @@ internal static class A1FactoryAccess
         interaction.size = new Vector3(max - min, height, .32f);
         root.gameObject.AddComponent<A1Interactable>();
 
-        // The leaves swing into the rooms. The fixed blocker holds the passage closed until both settle.
         var lower = MountLeaf(layout.Find(lowerLeaf), root, min, middle - .012f, min, z, lowerAlignment);
         var upper = MountLeaf(layout.Find(upperLeaf), root, middle + .012f, max, max, z, upperAlignment);
         var blocker = AddBox(root, "Vao_Fechado", root.position, new Vector3(max - min + .18f, height + .08f, .23f));
@@ -80,7 +79,6 @@ internal static class A1FactoryAccess
         hinge.position = new Vector3(pivot, 0f, z);
         leaf.SetParent(hinge, true);
 
-        // Scale along the frame before the hinge turns, so the original panels meet in the middle.
         var fitting = new GameObject("Encaixe_Folha").transform;
         fitting.SetParent(hinge, false);
         leaf.SetParent(fitting, true);

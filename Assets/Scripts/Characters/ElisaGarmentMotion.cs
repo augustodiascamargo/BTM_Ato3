@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// A saia usa poses corretivas; não há simulação de tecido.
 [DefaultExecutionOrder(100)]
 public sealed class ElisaGarmentMotion : MonoBehaviour
 {
@@ -28,7 +27,6 @@ public sealed class ElisaGarmentMotion : MonoBehaviour
             return;
         }
 
-        // Jogadora: barris e caixotes não entram na saia (a cápsula é mais fina que o vestido).
         if (GetComponentInParent<CharacterController>() != null)
             BTMSkirtClearance.Ensure(gameObject);
         upright = Quaternion.Inverse(animator.transform.rotation) * dress.rotation;
@@ -64,8 +62,6 @@ public sealed class ElisaGarmentMotion : MonoBehaviour
     {
         bool dead = animator.GetBool("IsDead");
         crouch = Mathf.MoveTowards(crouch, !dead && animator.GetBool("IsCrouching") ? 1 : 0, Time.deltaTime * 6);
-        // Keep the skirt vertical without locking its heading. Cancelling the
-        // hip's yaw twisted the skirt against the waist during combo attacks.
         Quaternion animated = dress.parent.rotation * localRest;
         Quaternion rest = animator.transform.rotation * upright;
         Quaternion delta = animated * Quaternion.Inverse(rest);
@@ -80,15 +76,11 @@ public sealed class ElisaGarmentMotion : MonoBehaviour
         float drop = standingDressHeight - animator.transform.InverseTransformPoint(dress.position).y;
         if (crouchShape >= 0)
         {
-            // Match the vertical compression to the actual animated pelvis,
-            // including walking/running hip bob, crouch walking and standing up.
             float correction = !dead ? Mathf.Clamp01(drop / .75f) : 0;
             skin.SetBlendShapeWeight(crouchShape, correction * 100);
         }
         if (poolShape >= 0)
         {
-            // Pool only during a real crouch. Small hip bobs while walking
-            // need ground clearance, without opening the skirt into a fan.
             float depth = Mathf.Clamp01((drop - .12f) / .5f);
             float pooling = depth * depth * (3 - 2 * depth);
             skin.SetBlendShapeWeight(poolShape, dead ? 0 : pooling * crouch * 100);

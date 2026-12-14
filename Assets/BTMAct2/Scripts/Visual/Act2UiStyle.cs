@@ -5,13 +5,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Jogo completo: deixa a interface do Ato 2 com a cara do Ato 3, sem mexer na lógica do time.
-/// - Textos na fonte padrão (LiberationSans) passam para a fonte de texto do Ato 3 (Act3Fonts.Body).
-/// - Painéis cinza-escuros de objetivo/aviso viram a caixa de madeira da arte do time (HUD/Caixa_Grande),
-///   com margem interna para o texto não encostar na moldura. Telas cheias (pausa, fracasso) ficam escuras.
-/// Os scripts do Ato 2 criam a interface aos poucos, então a busca se repete enquanto a cena está aberta.
-/// </summary>
 public sealed class Act2UiStyle : MonoBehaviour
 {
     static readonly string[] Scenes = { "Primeira Parte", "Segunda Parte" };
@@ -80,14 +73,13 @@ public sealed class Act2UiStyle : MonoBehaviour
         }
     }
 
-    /// <summary>Painel de HUD sem arte (cinza-escuro, opaco), do tamanho de uma caixa de aviso — não tela cheia.</summary>
     static bool IsDarkPanel(Image image)
     {
         if (image.sprite != null && image.sprite.name != "UISprite" && image.sprite.name != "Background") return false;
         Color c = image.color;
         if (c.a < 0.6f || c.r > 0.16f || c.g > 0.16f || c.b > 0.16f) return false;
         RectTransform r = image.rectTransform;
-        if (r.anchorMin != r.anchorMax) return false; // esticado (tela cheia ou faixa)
+        if (r.anchorMin != r.anchorMax) return false;
         Vector2 size = r.sizeDelta;
         return size.x >= 150f && size.x <= 1000f && size.y >= 40f && size.y <= 420f &&
                image.GetComponentInChildren<TMP_Text>(true) != null;

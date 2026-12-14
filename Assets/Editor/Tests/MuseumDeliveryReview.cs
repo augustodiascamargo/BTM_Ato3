@@ -5,7 +5,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// Requests run in the existing editor, preserving its scene and save through the test suites.
 [InitializeOnLoad]
 public static class MuseumDeliveryReview
 {

@@ -20,7 +20,6 @@ public sealed class ObjectiveCardPolish : MonoBehaviour
         popup.transform.SetParent(parent, false);
         var rect = popup.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-        // The mirror ends at y=244 in the reference canvas; keep the popup below it.
         rect.anchoredPosition = new Vector2(-64, -270);
         rect.sizeDelta = new Vector2(530, 104);
         var text = new GameObject("TextoObjetivo", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
@@ -61,8 +60,6 @@ public sealed class ObjectiveCardPolish : MonoBehaviour
             elapsed = 0;
         }
 
-        // Keep new notifications pending while the player reads a dialogue or inventory.
-        // Opening Tab after a notification expires must not replay it.
         if (A1PlayerController.IsGameplayBlocked)
         {
             group.alpha = 0f;

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// As interações só ficam disponíveis na etapa correspondente da história.
 public class A1NarrativePoint : MonoBehaviour
 {
     public string Id { get; private set; }

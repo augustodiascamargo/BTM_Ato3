@@ -24,7 +24,6 @@ public static class AudioIntegrationValidation
         EditorApplication.delayCall += RunRequestedReview;
     }
 
-    // A one-shot local trigger lets a running Editor execute checks after script import.
     private static void RunRequestedReview()
     {
         const string request = "Logs/AudioReview/run.request";
@@ -199,7 +198,6 @@ public sealed class AudioValidationRunner : MonoBehaviour
         Check(!Source("Conversas_A").isPlaying && !Source("Conversas_B").isPlaying, "Infiltration has no phantom crowd");
         SceneManager.LoadScene("A1_Fabrica_Turno");
         yield return new WaitForSecondsRealtime(2);
-        // Close the scripted intro before evaluating normal ambience and walking.
         for (int i = 0; i < 40 && MuseumDialogueUI.IsOpen; i++)
         {
             FindAnyObjectByType<MuseumDialogueUI>()?.Advance();

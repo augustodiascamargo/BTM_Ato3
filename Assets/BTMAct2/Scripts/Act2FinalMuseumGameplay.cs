@@ -5,11 +5,6 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using Unity.AI.Navigation;
 
-/// <summary>
-/// Instala a gameplay da primeira parte no mapa final do museu.
-/// O cenário vem do FBX; este componente só cria os pontos de missão,
-/// guardas, patrulhas, câmeras e distrações necessários para jogar.
-/// </summary>
 public static class Act2FinalMuseumGameplay
 {
     private const string SceneName = "Primeira Parte";
@@ -26,7 +21,6 @@ public static class Act2FinalMuseumGameplay
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != SceneName) return;
-        // Um erro aqui não pode derrubar os outros scripts que esperam o carregamento da cena.
         try { Ensure(); }
         catch (System.Exception e) { Debug.LogException(e); }
     }
@@ -35,7 +29,6 @@ public static class Act2FinalMuseumGameplay
     {
         if (GameObject.Find(MapName) == null || GameObject.Find(RuntimeName) != null) return;
 
-        // O museu do Ato 1 entra no lugar do mapa antigo (mesmo nome: o resto da montagem o encontra igual).
         Act2MuseumOfficialMap.Install();
         bool official = Act2MuseumOfficialMap.Active;
 
@@ -85,7 +78,6 @@ public static class Act2FinalMuseumGameplay
             "conversar_elisa_pistas", "espelho_pistas_final", "CONVERSAR PELO ESPELHO DE MÃO", "ELISA",
             "ETHAN — Elisa, você encontrou a minha lista?\n\nELISA — Encontrei. As pistas começam nesta sala e apontam para a segunda R.I.");
 
-        // A faxineira ficava na ala oeste do mapa antigo; no museu do Ato 1 ela fica na galeria do meio.
         Vector3 cleanerFeet = official ? Act2MuseumOfficialMap.Ato1(-11.3f, 0f, 0.8f) : new Vector3(-8.85f, -0.52f, 6.45f);
         Vector3 cleanerInteraction = cleanerFeet + Vector3.up * 0.87f;
         AddCleaner(root, cleanerFeet);
@@ -94,15 +86,12 @@ public static class Act2FinalMuseumGameplay
             "ouvir_faxineira", "faxineira_final", "FALAR COM A FAXINEIRA", "FAXINEIRA",
             "A faxineira cobra a ajuda que deu a Ethan e ameaça falar com os superiores. Ela pede um objeto pessoal de um guarda.");
 
-        // O pertence era um bloco marrom solto no chão: agora é o quepe do guarda sobre uma mesinha de apoio.
         float capHeight = AddGuardBelonging(root, new Vector3(23.67f, 0f, 1.09f));
 
         Act2MissionInteractable item = AddMissionNode(root, "Interacao_Objeto_Guarda_Final", new Vector3(23.67f, capHeight, 1.09f),
             "conseguir_objeto_guarda", "pertence_guarda_final", "PEGAR OBJETO PESSOAL", "OBJETO DO GUARDA",
             "Ethan recolhe o pertence na Sala das Revoltas sem chamar a atenção dos guardas.", Act2MissionFlow.GuardBelonging);
 
-        // O quepe é filho da mesinha (Transform.Find só olha os filhos diretos: antes dava erro aqui e a
-        // Primeira Parte parava de montar no meio, sem guardas, câmeras nem HUD).
         Transform cap = root.Find("Mesinha_Pertence_Guarda/Objeto_Pessoal_Guarda_Final");
         if (cap != null) item.collectedVisual = cap.gameObject;
 
@@ -119,13 +108,10 @@ public static class Act2FinalMuseumGameplay
             "Ethan volta ao posto e age normalmente enquanto Elisa prepara a mobilização dos trabalhadores.");
 
         AddThrowable(root, "Distração_Entrada", official ? OnFloor(Act2MuseumOfficialMap.Ato1(1.6f, 0f, 6.0f)) : new Vector3(-5.5f, 0.45f, -6.5f));
-        // Antes ficava a 1 m do espelho (15,8; -4,8): o "PEGAR" da caixa disputava com o do espelho.
         AddThrowable(root, "Distração_Rotunda", new Vector3(19.4f, 0.45f, -1.6f));
         AddThrowable(root, "Distração_Segunda_RI", official ? OnFloor(Act2MuseumOfficialMap.Ato1(-9.0f, 0f, 13.3f)) : new Vector3(-3.5f, 0.45f, 12.2f));
 
-        // O posto do Ethan era só um ponto no ar ("ASSUMIR SEU POSTO" flutuando): agora há uma mesa com a lista.
         AddPostDesk(root, new Vector3(17.2f, 0f, 14.0f));
-        // O espelho de mão do mapa ficava solto na parede: um aparador embaixo segura o espelho.
         AddMirrorStand(root);
 
         EnsureGuardNavigation();
@@ -136,12 +122,9 @@ public static class Act2FinalMuseumGameplay
         InstallCaptions(root);
         BindExhibitMarkers(root);
         PlacePlayerAtCorridor3();
-        // Mesma atmosfera do museu do Ato 1 (tonemapping, cor, névoa e luz ambiente): os dois atos
-        // se passam no mesmo museu e antes pareciam jogos diferentes.
         SceneVisualPolish.ApplyInterior(root.gameObject, museum: true);
     }
 
-    /// <summary>Altura das caixinhas de distração (a mesma do mapa antigo).</summary>
     private static Vector3 OnFloor(Vector3 point) => new Vector3(point.x, 0.45f, point.z);
 
     private static Act2MissionInteractable AddMissionNode(Transform parent, string name, Vector3 position,
@@ -161,10 +144,8 @@ public static class Act2FinalMuseumGameplay
 
     private static void AttachInventory()
     {
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
         if (player == null) return;
-        // O museu do Ato 2 é furtividade: sem socos (o clique esquerdo dava golpes no meio do salão).
-        // A fábrica (Segunda Parte) já fazia o mesmo em Act2FactoryGameplay.
         player.combatEnabled = false;
         Act2Inventory inventory = player.GetComponent<Act2Inventory>();
         if (inventory == null) inventory = player.gameObject.AddComponent<Act2Inventory>();
@@ -258,13 +239,8 @@ public static class Act2FinalMuseumGameplay
         Object.Destroy(mop.GetComponent<Collider>());
     }
 
-    /// <summary>
-    /// Mesinha de apoio com o quepe de um guarda em cima (o "objeto pessoal" da faxineira). O quepe se chama
-    /// "Objeto_Pessoal_Guarda_Final" porque é ele que some ao ser pego (collectedVisual). Retorna a altura do quepe.
-    /// </summary>
     private static float AddGuardBelonging(Transform root, Vector3 at)
     {
-        // Chão de verdade embaixo do ponto (o piso dessa sala não fica em y = 0).
         float floor = 0.28f;
         if (Physics.Raycast(new Vector3(at.x, 1.4f, at.z), Vector3.down, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore) &&
             hit.point.y > -0.6f && hit.point.y < 0.9f)
@@ -305,7 +281,6 @@ public static class Act2FinalMuseumGameplay
 
     private static void AddThrowable(Transform root, string name, Vector3 position)
     {
-        // Caixinha de madeira menor (antes um cubo de 38 cm que, carregado, cobria o corpo do Ethan).
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
         go.tag = "Throwable";
@@ -331,7 +306,6 @@ public static class Act2FinalMuseumGameplay
         go.AddComponent<NoiseEmitter>();
     }
 
-    /// <summary>Chão embaixo de um ponto (primeiro colisor sólido), ou a altura padrão do piso do mapa.</summary>
     private static float FloorBelow(Vector3 point, float fallback = -0.48f)
     {
         foreach (RaycastHit hit in Physics.RaycastAll(point + Vector3.up * 1.5f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
@@ -352,10 +326,6 @@ public static class Act2FinalMuseumGameplay
         return go;
     }
 
-    /// <summary>
-    /// Mesa do posto do Ethan ao lado de onde ele começa (sem invadir parede: testa atrás, à esquerda, à direita
-    /// e à frente). Os pontos "assumir posto", "ler a lista" e "encerrar o dia" passam para cima dela.
-    /// </summary>
     private static void AddPostDesk(Transform root, Vector3 spawn)
     {
         float floor = FloorBelow(new Vector3(spawn.x, 0.5f, spawn.z));
@@ -384,7 +354,6 @@ public static class Act2FinalMuseumGameplay
         }
         if (!found)
         {
-            // O objetivo manda ler a lista "sobre a mesa": a mesa precisa existir mesmo sem um encaixe perfeito.
             Debug.LogWarning("Act2: sem espaço livre ao lado do posto; a mesa foi colocada à frente do ponto inicial.");
             center = new Vector3(spawn.x, floor, spawn.z) + Vector3.back * 1.1f;
             rotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
@@ -396,7 +365,6 @@ public static class Act2FinalMuseumGameplay
         Material wood = NewMaterial(new Color(0.34f, 0.2f, 0.11f));
         Material dark = NewMaterial(new Color(0.18f, 0.1f, 0.06f));
         Material paper = NewMaterial(new Color(0.93f, 0.9f, 0.8f));
-        // Tampo e painel sólidos (o jogador não atravessa); pernas só visuais. O painel fica do lado do Ethan.
         Part(desk, "Tampo", new Vector3(0f, height - 0.025f, 0f), new Vector3(1.7f, 0.05f, 0.7f), wood, true);
         Part(desk, "Painel_Frontal", new Vector3(0f, height * 0.55f, -0.31f), new Vector3(1.6f, height * 0.7f, 0.03f), dark, true);
         foreach (float x in new[] { -0.8f, 0.8f })
@@ -406,7 +374,6 @@ public static class Act2FinalMuseumGameplay
         GameObject list = Part(desk, "Lista_Ethan", new Vector3(0.5f, height + 0.004f, 0.05f), new Vector3(0.21f, 0.004f, 0.29f), paper);
         list.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
 
-        // Pontos de interação em cima do que eles representam.
         MoveNode(root, "Posto_Ethan_Final", book.transform.position);
         MoveNode(root, "Encerrar_Dia_Final", book.transform.position);
         MoveNode(root, "Lista_Ethan_Final", list.transform.position);
@@ -418,7 +385,6 @@ public static class Act2FinalMuseumGameplay
         if (node != null) node.position = position + Vector3.up * 0.05f;
     }
 
-    /// <summary>Aparador encostado na parede embaixo do espelho de mão do mapa (sem colisor: não corta a visão do espelho).</summary>
     private static void AddMirrorStand(Transform root)
     {
         GameObject map = GameObject.Find(MapName);
@@ -428,7 +394,6 @@ public static class Act2FinalMuseumGameplay
             if (Act2MuseumOfficialMap.IsPiece(part.name, "Vishhhh:pDisc2")) { disc = part; break; }
         if (disc == null) return;
 
-        // Peças pequenas em volta do disco (vidro, moldura e cabo) formam o espelho.
         Bounds mirror = disc.bounds;
         foreach (Renderer part in map.GetComponentsInChildren<Renderer>())
         {
@@ -438,7 +403,6 @@ public static class Act2FinalMuseumGameplay
             if (d.magnitude < 0.45f) mirror.Encapsulate(b);
         }
 
-        // Parede mais próxima: dela sai o aparador.
         Vector3 center = mirror.center;
         Vector3 normal = Vector3.zero;
         float best = 1.2f;
@@ -473,7 +437,6 @@ public static class Act2FinalMuseumGameplay
                 Part(stand, "Perna", new Vector3(x, (height - 0.04f) * 0.5f, z), new Vector3(0.045f, height - 0.04f, 0.045f), dark);
     }
 
-    // Pontos por onde os guardas andam (saídas e rotas de InstallGuards).
     private static readonly Vector3[] GuardNavigationProbes =
     {
         new Vector3(-8f, -0.52f, -5f), new Vector3(19f, -0.52f, -5f), new Vector3(-7f, -0.52f, 9f),
@@ -482,11 +445,6 @@ public static class Act2FinalMuseumGameplay
         new Vector3(-10f, -0.52f, -7f), new Vector3(-3f, -0.52f, -3f)
     };
 
-    /// <summary>
-    /// Os guardas ficavam "parados girando": a malha de navegação salva na cena não
-    /// cobria o mapa atual, o NavMeshAgent ficava fora dela e a ronda nunca começava.
-    /// Se a malha salva não alcança as rotas, gera outra em jogo a partir das colisões do mapa.
-    /// </summary>
     private static void EnsureGuardNavigation()
     {
         int reachable = CountReachableProbes();
@@ -495,7 +453,7 @@ public static class Act2FinalMuseumGameplay
         GameObject map = GameObject.Find(MapName);
         if (map == null) return;
 
-        foreach (NavMeshSurface old in Object.FindObjectsByType<NavMeshSurface>(FindObjectsSortMode.None))
+        foreach (NavMeshSurface old in Object.FindObjectsByType<NavMeshSurface>())
             old.enabled = false;
 
         NavMeshSurface surface = map.GetComponent<NavMeshSurface>();
@@ -503,8 +461,7 @@ public static class Act2FinalMuseumGameplay
         surface.enabled = true;
         surface.collectObjects = CollectObjects.Children;
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-        // Mesmo tipo de agente dos guardas da cena.
-        MuseumGuard anyGuard = Object.FindFirstObjectByType<MuseumGuard>(FindObjectsInactive.Include);
+        MuseumGuard anyGuard = Object.FindAnyObjectByType<MuseumGuard>(FindObjectsInactive.Include);
         NavMeshAgent guardAgent = anyGuard != null ? anyGuard.GetComponent<NavMeshAgent>() : null;
         if (guardAgent != null) surface.agentTypeID = guardAgent.agentTypeID;
         surface.BuildNavMesh();
@@ -514,7 +471,6 @@ public static class Act2FinalMuseumGameplay
             CountReachableProbes() + " depois.");
     }
 
-    // Mesmos pontos no museu do Ato 1 (rotunda, Corredor 3, galeria da R.I., entrada e galeria do meio).
     private static Vector3[] OfficialNavigationProbes => new[]
     {
         new Vector3(22f, -0.52f, -2f), new Vector3(17f, -0.52f, 1f), new Vector3(16f, -0.52f, -4f), new Vector3(19f, -0.52f, -5f),
@@ -536,7 +492,7 @@ public static class Act2FinalMuseumGameplay
 
     private static void InstallGuards(Transform root)
     {
-        MuseumGuard[] guards = Object.FindObjectsByType<MuseumGuard>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        MuseumGuard[] guards = Object.FindObjectsByType<MuseumGuard>(FindObjectsInactive.Include);
         int index = 0;
 
         foreach (MuseumGuard guard in guards)
@@ -551,9 +507,9 @@ public static class Act2FinalMuseumGameplay
 
             Vector3[] starts = Act2MuseumOfficialMap.Active
                 ? new[] {
-                    Act2MuseumOfficialMap.Ato1(-5.0f, 0f, 11.2f),   // entrada do museu
-                    new Vector3(19f, -0.51f, -5f),                  // Sala das Revoltas
-                    Act2MuseumOfficialMap.Ato1(-17.2f, 0f, 10.0f)   // galeria da R.I.
+                    Act2MuseumOfficialMap.Ato1(-5.0f, 0f, 11.2f),
+                    new Vector3(19f, -0.51f, -5f),
+                    Act2MuseumOfficialMap.Ato1(-17.2f, 0f, 10.0f)
                 }
                 : new[] {
                     new Vector3(-8f, -0.51f, -5f),
@@ -631,10 +587,6 @@ public static class Act2FinalMuseumGameplay
         }
     }
 
-    /// <summary>
-    /// Rondas no museu do Ato 1: a do guarda da entrada no saguão (entre a vitrine da parede e o banco) e a do
-    /// guarda da R.I. em volta da vitrine central da galeria, pelos corredores entre as vitrines.
-    /// </summary>
     private static Vector3[] OfficialRoute(int role)
     {
         Vector3[] ato1 = role == 2
@@ -678,7 +630,7 @@ public static class Act2FinalMuseumGameplay
     {
         MuseumGuard original = null;
 
-        foreach (MuseumGuard guard in Object.FindObjectsByType<MuseumGuard>(FindObjectsSortMode.None))
+        foreach (MuseumGuard guard in Object.FindObjectsByType<MuseumGuard>())
             if (guard.GuardName.ToLowerInvariant().Contains("revoltas")) { original = guard; break; }
 
         if (original == null) return;
@@ -725,8 +677,6 @@ public static class Act2FinalMuseumGameplay
 
         GameObject mount = new GameObject("Vigilancia_" + housing.name);
 
-        // O eixo "forward" das carcaças do FBX nem sempre aponta para a sala:
-        // várias ficavam viradas para a parede e o cone sumia (alcance zero).
         Vector3 direction = ChooseCameraDirection(housing, range);
 
         Vector3 lensPosition = housing.bounds.ClosestPoint(
@@ -750,11 +700,6 @@ public static class Act2FinalMuseumGameplay
             4.2f);
     }
 
-    /// <summary>
-    /// Escolhe para onde a câmera do museu olha: a direção horizontal mais livre
-    /// (preferindo o forward da carcaça), inclinada para baixo até o feixe
-    /// alcançar o chão perto do fim do alcance.
-    /// </summary>
     private static Vector3 ChooseCameraDirection(Renderer housing, float range)
     {
         Transform housingTransform = housing.transform;
@@ -803,7 +748,7 @@ public static class Act2FinalMuseumGameplay
 
     private static void PlacePlayerAtCorridor3()
     {
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
         if (player == null) return;
 
         Vector3 spawn = player.transform.position;
@@ -863,7 +808,6 @@ public static class Act2FinalMuseumGameplay
 
         if (Act2MuseumOfficialMap.Active)
         {
-            // Salas do museu do Ato 1 (limites medidos no FBX e convertidos para esta cena).
             AddCaptionRegion(caption, "CORREDOR 3", 14.9f, 19.9f, 6.9f, 23.9f);
             AddCaptionRegion(caption, "GALERIA DA PRIMEIRA ERA", 20.0f, 30.8f, 9.2f, 13.8f);
             AddCaptionRegion(caption, "SEGUNDA PARTE DA R.I.", 30.7f, 40.1f, 7.0f, 18.0f);
@@ -912,8 +856,6 @@ public static class Act2FinalMuseumGameplay
     }
 }
 
-/// <summary>Mantém o root do guarda no mesmo plano do piso do NavMesh.</summary>
-/// <summary>Aumenta a altura apenas onde a parede interna já permite passagem agachada.</summary>
 public static class Act2InnerDoorClearance
 {
     public static void Apply(Transform map)
@@ -1243,7 +1185,7 @@ public sealed class Act2MapMirrorInteraction : MonoBehaviour
              node.StepId != "conversar_elisa_fim_dia"))
             return true;
 
-        mirror = Object.FindFirstObjectByType<Act2MapMirrorInteraction>();
+        mirror = Object.FindAnyObjectByType<Act2MapMirrorInteraction>();
 
         return mirror == null || mirror.CanReach(player);
     }

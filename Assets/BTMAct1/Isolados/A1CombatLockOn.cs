@@ -16,8 +16,6 @@ public sealed class A1CombatLockOn : MonoBehaviour
     private A1EnemyHealth target;
     private bool locked;
     private float obstructedTime;
-    // Trocar de alvo movendo o mouse para o lado (igual ao Ato 3): soma o movimento horizontal e,
-    // passando do limite, trava no inimigo mais próximo daquele lado.
     [SerializeField, Min(0.5f)]
     private float flickAmount = 6f;
     [SerializeField, Min(0f)]
@@ -38,7 +36,6 @@ public sealed class A1CombatLockOn : MonoBehaviour
     public bool CanControl => isActiveAndEnabled && CanFight && !A1PlayerController.IsGameplayBlocked;
 
     private void Awake() => player = GetComponent<A1PlayerController>();
-    // Called before movement/attacks, so the rotation and hit selection use the same target.
     public void Tick()
     {
         if (!CanFight)
@@ -68,7 +65,6 @@ public sealed class A1CombatLockOn : MonoBehaviour
             flick = 0f;
     }
 
-    /// <summary>Trava no inimigo mais perto, na tela, do lado indicado (1 = direita, -1 = esquerda) do alvo atual.</summary>
     private bool SwitchToSide(int side)
     {
         if (!CanControl || !locked || target == null)
@@ -178,7 +174,6 @@ public sealed class A1CombatLockOn : MonoBehaviour
         Camera view = Camera.main;
         if (view == null)
             return;
-        // Only queried on acquire/switch/loss, not a global scene search every frame.
         foreach (Collider body in Physics.OverlapSphere(transform.position, range, ~0, QueryTriggerInteraction.Ignore))
         {
             A1EnemyHealth enemy = body.GetComponentInParent<A1EnemyHealth>();

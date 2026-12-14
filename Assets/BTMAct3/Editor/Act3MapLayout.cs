@@ -5,19 +5,6 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-/// <summary>
-/// Monta a metalurgia com o modelo do time (Metalurgia.fbx) e o martelo a vapor (MarteloVapor.fbx).
-///
-/// O mapa foi modelado em miniatura (teto a 0,93 m), então é ampliado até o teto ficar a ~3,8 m,
-/// proporcional à Elisa (1,18 m). As posições de jogo abaixo estão em metros do MODELO (como no Maya)
-/// e são convertidas para a cena usando duas peças de referência (Forge1 e um armazém), o que já
-/// resolve escala e espelhamento de eixo da importação.
-///
-/// Mapa visto de cima (coordenadas do modelo):
-///   x 5,5 (parede oeste, com a porta dos fundos) ... 12,3 (parede leste, forjas)
-///   z -2,2 (parede sul, armazéns) ... 1,95 (parede norte, bancada)
-///   colunas de madeira em (7,64;-0,83) (10,79;-0,68) (10,64;0,89) (7,52;0,70) (9,20;-0,12)
-/// </summary>
 public static class Act3MapLayout
 {
     public const string MapModel = "Assets/BTMAct3/Modelos/Metalurgia/Metalurgia.fbx";
@@ -26,10 +13,9 @@ public static class Act3MapLayout
     const string MapMaterials = "Assets/BTMAct3/Materials/Mapa";
     const string HammerMaterial = "Assets/BTMAct3/Materials/Act3_MarteloVapor.mat";
 
-    const float CeilingHeight = 3.8f;   // ~3,2 × a altura da Elisa
-    const float HammerHeight = 3.0f;    // martelo a vapor proporcional à Elisa
+    const float CeilingHeight = 3.8f;
+    const float HammerHeight = 3.0f;
 
-    // Peças de referência e onde estão no modelo (centro, em metros do modelo).
     const string AnchorA = "Forge1";
     static readonly Vector2 AnchorAModel = new Vector2(12.177f, 0.253f);
     const string AnchorB = "ind_wooden_crates_01_tarp1";
@@ -38,7 +24,6 @@ public static class Act3MapLayout
     public static bool Available => File.Exists(MapModel);
     public static bool HammerAvailable => File.Exists(HammerModel);
 
-    /// <summary>Converte posições do modelo (x,z em metros do Maya) para a cena.</summary>
     public sealed class Mapper
     {
         public float sx, sz, ox, oz, scale;
@@ -46,16 +31,13 @@ public static class Act3MapLayout
         public float Yaw(float dx, float dz) => Quaternion.LookRotation(new Vector3(sx * dx, 0f, sz * dz)).eulerAngles.y;
     }
 
-    // ==================================================================
-    // Posições do jogo no modelo
-    // ==================================================================
     public static readonly Vector2[] Hammers = { new Vector2(8.45f, 1.10f), new Vector2(9.95f, 0.42f), new Vector2(8.45f, -0.85f), new Vector2(10.15f, -1.15f) };
     public static readonly Vector2 PlayerSpawn = new Vector2(6.70f, 1.15f);
     public static readonly Vector2[,] GuardRoutes =
     {
-        { new Vector2(7.05f, -1.05f), new Vector2(7.05f, -0.20f) },  // corredor oeste (armazéns); termina longe do início da Elisa (6,70; 1,15)
-        { new Vector2(7.95f, -0.42f), new Vector2(11.35f, -0.42f) }, // corredor central (martelos)
-        { new Vector2(11.55f, -1.10f), new Vector2(11.55f, 0.45f) }, // frente das forjas
+        { new Vector2(7.05f, -1.05f), new Vector2(7.05f, -0.20f) },
+        { new Vector2(7.95f, -0.42f), new Vector2(11.35f, -0.42f) },
+        { new Vector2(11.55f, -1.10f), new Vector2(11.55f, 0.45f) },
     };
     public static readonly Vector2[] Workers = { new Vector2(11.25f, 1.35f), new Vector2(11.55f, 1.15f), new Vector2(11.15f, 1.08f) };
     public static readonly Vector2[] WaveSpawns = { new Vector2(9.00f, 1.50f), new Vector2(11.65f, -0.20f), new Vector2(6.95f, -0.20f), new Vector2(9.30f, -1.75f) };
@@ -73,16 +55,13 @@ public static class Act3MapLayout
     static readonly Vector2[] AlarmLamps = { new Vector2(7.6f, 0.0f), new Vector2(9.4f, 0.4f), new Vector2(11.0f, -0.3f) };
     static readonly Vector2[] Fires = { new Vector2(11.95f, 0.253f), new Vector2(11.95f, -0.468f) };
 
-    // ==================================================================
-    // Importação
-    // ==================================================================
     public static void ConfigureImporters()
     {
         if (AssetImporter.GetAtPath(MapModel) is ModelImporter map)
         {
             bool changed = !map.addCollider || map.importAnimation || map.importCameras || map.importLights ||
                            map.materialImportMode != ModelImporterMaterialImportMode.ImportViaMaterialDescription;
-            map.addCollider = true;          // paredes, colunas e móveis bloqueiam o jogador e a NavMesh
+            map.addCollider = true;
             map.importAnimation = false;
             map.importCameras = false;
             map.importLights = false;
@@ -92,7 +71,7 @@ public static class Act3MapLayout
 
         if (AssetImporter.GetAtPath(HammerModel) is ModelImporter hammer)
         {
-            hammer.animationType = ModelImporterAnimationType.Legacy; // o martelo sobe e desce sozinho
+            hammer.animationType = ModelImporterAnimationType.Legacy;
             hammer.importAnimation = true;
             hammer.materialImportMode = ModelImporterMaterialImportMode.None;
             ModelImporterClipAnimation[] clips = hammer.defaultClipAnimations;
@@ -109,7 +88,6 @@ public static class Act3MapLayout
         Texture(HammerFolder + "MarteloVapor_Normal.png", true, false);
         Texture(HammerFolder + "MarteloVapor_MetallicSmoothness.png", false, false);
 
-        // Texturas embutidas do mapa → materiais URP (o importador sozinho deixa tudo sem textura).
         Act3MapMaterials.Apply();
     }
 
@@ -122,9 +100,6 @@ public static class Act3MapLayout
         t.SaveAndReimport();
     }
 
-    // ==================================================================
-    // Mapa
-    // ==================================================================
     public static Mapper PlaceMap(Transform parent)
     {
         GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(MapModel);
@@ -156,7 +131,6 @@ public static class Act3MapLayout
         return mapper;
     }
 
-    /// <summary>Troca materiais que o URP não entendeu (rosa/sem shader) por URP Lit com a mesma cor e textura.</summary>
     static void FixMaterials(GameObject map)
     {
         Directory.CreateDirectory(MapMaterials);
@@ -202,9 +176,6 @@ public static class Act3MapLayout
 
     static string Safe(string name) => string.Join("_", name.Split(Path.GetInvalidFileNameChars()));
 
-    // ==================================================================
-    // Martelos a vapor (as 4 máquinas da sabotagem)
-    // ==================================================================
     public static BreakableMachine[] BuildHammers(Transform env, Mapper mp)
     {
         GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(HammerModel);
@@ -229,7 +200,6 @@ public static class Act3MapLayout
             foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
                 r.sharedMaterials = Enumerable.Repeat(material, Mathf.Max(1, r.sharedMaterials.Length)).ToArray();
 
-            // Colisor da máquina inteira (o golpe de objeto arremessado precisa acertar a raiz).
             b = Bounds(model);
             BoxCollider box = root.AddComponent<BoxCollider>();
             box.center = root.transform.InverseTransformPoint(b.center);
@@ -243,7 +213,6 @@ public static class Act3MapLayout
             light.intensity = 2f;
             light.range = 4f;
 
-            // O comprimento do martelo fica no eixo x do modelo, como na planta.
             root.transform.rotation = Quaternion.Euler(0f, mp.Yaw(1f, 0f) - 90f, 0f);
 
             BreakableMachine machine = root.AddComponent<BreakableMachine>();
@@ -288,10 +257,6 @@ public static class Act3MapLayout
         return material;
     }
 
-    // ==================================================================
-    // Porta dos fundos, luzes e peças soltas
-    // ==================================================================
-    /// <summary>Porta na parede oeste: some na escolta e deixa o vão escuro por onde os trabalhadores fogem.</summary>
     public static GameObject BuildDoor(Transform env, Mapper mp, Material wood, Material dark)
     {
         Transform group = new GameObject("Porta_dos_Fundos").transform;
@@ -351,7 +316,7 @@ public static class Act3MapLayout
         light.color = color;
         light.intensity = intensity;
         light.range = range;
-        light.shadows = shadows ? LightShadows.Soft : LightShadows.None; // poucas luzes com sombra (evita o aviso de atlas)
+        light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
         return light;
     }
 
@@ -373,9 +338,6 @@ public static class Act3MapLayout
         }
     }
 
-    // ==================================================================
-    // Utilidades
-    // ==================================================================
     static IEnumerable<Renderer> Named(GameObject root, params string[] names) =>
         root.GetComponentsInChildren<Renderer>(true).Where(r => names.Contains(r.gameObject.name));
 

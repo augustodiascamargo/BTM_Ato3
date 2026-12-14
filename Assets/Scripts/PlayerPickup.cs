@@ -4,9 +4,7 @@ using UnityEngine.UI;
 
 public class PlayerPickup : MonoBehaviour
 {
-    /// <summary>True enquanto há um objeto na mão (usado pela defesa do Ato 3).</summary>
     public bool IsHolding => heldBody != null;
-    /// <summary>Mesmo que IsHolding (nome usado pelo Ato 2).</summary>
     public bool IsHoldingObject => heldBody != null;
 
     [Header("Referências")]
@@ -43,7 +41,6 @@ public class PlayerPickup : MonoBehaviour
 
     [Tooltip("Mostra o aviso \"[ E ] PEGAR OBJETO\" no centro da tela. O Ato 3 desliga e usa o próprio selo.")]
     public bool showCenterPrompt = true;
-    /// <summary>Objeto que seria pego ao apertar E agora (null se não houver ou se já está segurando algo).</summary>
     public Rigidbody PickupTarget => heldBody == null ? targetBody : null;
 
     private Rigidbody heldBody;
@@ -143,7 +140,6 @@ public class PlayerPickup : MonoBehaviour
         }
     }
 
-    /// <summary>Altura do personagem (pé até a cabeça), para as medidas acompanharem a escala.</summary>
     private float BodyHeight()
     {
         if (playerHead != null && playerFoot != null)
@@ -151,7 +147,6 @@ public class PlayerPickup : MonoBehaviour
         return 1.6f;
     }
 
-    /// <summary>Metade do tamanho do objeto na mão (mundo), para encaixar mãos e altura.</summary>
     private Vector3 HeldExtents()
     {
         if (heldBody == null)
@@ -176,7 +171,6 @@ public class PlayerPickup : MonoBehaviour
             heldBody != null ? 1f : 0f,
             armPoseBlendSpeed * Time.deltaTime);
 
-        // Dedos agarrando o objeto (camada "Maos" do Ato 3). Quem cuida do punho é o Act3Combat.
         if (hasHandPose && heldBody != null)
             playerAnimator.SetInteger(handPoseHash, 2);
 
@@ -223,9 +217,6 @@ public class PlayerPickup : MonoBehaviour
         if (holdPosition == null || playerHead == null || playerRoot == null)
             return;
 
-        // Usa a cabeça real do modelo como referência, inclusive durante o agachamento.
-        // Tudo proporcional à altura do personagem: antes eram metros fixos e, na Elisa (escala 0,6),
-        // o objeto flutuava meio corpo acima da cabeça.
         float h = BodyHeight();
         float headTop = playerNeck != null
             ? Mathf.Max(0.05f, (playerHead.position.y - playerNeck.position.y) * 1.6f)
@@ -235,7 +226,6 @@ public class PlayerPickup : MonoBehaviour
             + playerRoot.up * (headTop + carryGapRatio * h + halfHeight)
             + playerRoot.forward * (carryForwardRatio * h);
 
-        // O objeto já está no lugar deste quadro: agora os braços vão até ele.
         PoseArmsOnHeldObject();
     }
 
@@ -322,12 +312,6 @@ public class PlayerPickup : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Braços erguidos sustentando o objeto pelas quinas de baixo, cotovelos abertos.
-    /// (Pelas laterais não dava: os objetos são largos para o braço da Elisa e a mão não alcançava.)
-    /// Aplicado direto nos ossos (ArmPose): o IK do Animator não funciona no rig do jogador e os braços
-    /// ficavam caídos enquanto o objeto flutuava sobre a cabeça.
-    /// </summary>
     private void PoseArmsOnHeldObject()
     {
         if (playerAnimator == null || !playerAnimator.isHuman || playerRoot == null || heldBody == null)
@@ -342,7 +326,6 @@ public class PlayerPickup : MonoBehaviour
         Vector3 right = playerRoot.right;
         Vector3 up = playerRoot.up;
         Vector3 forward = playerRoot.forward;
-        // Quinas de baixo, um pouco para dentro da lateral; a mão sobe pela lateral a partir dali.
         float side = Mathf.Max(extents.x, extents.z) * 0.85f;
         Vector3 low = -up * (extents.y * 0.9f);
 
@@ -396,11 +379,8 @@ public class PlayerPickup : MonoBehaviour
         body.useGravity = true;
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
-        // Sai de onde o objeto está (acima da cabeça), só que à frente da cápsula do jogador,
-        // para não nascer dentro dela e levar um tranco ao religar as colisões.
         body.position = body.position + flatDirection * ClearanceFromCapsule();
 
-        // Sincroniza o novo ponto de saída antes de reativar colisões com o jogador.
         Physics.SyncTransforms();
         RestoreCollisions();
         body.AddForce(direction * throwForce, ForceMode.Impulse);
@@ -437,7 +417,6 @@ public class PlayerPickup : MonoBehaviour
 
     private Vector3 GetDropPosition(Vector3 flatDirection)
     {
-        // Larga logo à frente da cápsula, na altura do peito. throwSpawnOffset vira o máximo (metros).
         Vector3 origin = playerRoot != null ? playerRoot.position : transform.position;
         float distance = Mathf.Min(throwSpawnOffset, ClearanceFromCapsule());
         Vector3 position = origin + flatDirection * distance;
@@ -446,7 +425,6 @@ public class PlayerPickup : MonoBehaviour
         return position;
     }
 
-    /// <summary>Distância do centro do jogador até fora da cápsula, somando o tamanho do objeto.</summary>
     private float ClearanceFromCapsule()
     {
         float radius = 0.3f;
@@ -614,7 +592,6 @@ public class PlayerPickup : MonoBehaviour
             return;
 
         bool hasTarget = showCenterPrompt && heldBody == null && targetBody != null;
-        // Jogo completo: em vez do aviso no centro da tela, o selo do Ato 3 em cima do objeto.
         if (hasTarget)
         {
             Vector3 top = targetBody.position;

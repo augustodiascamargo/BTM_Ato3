@@ -153,7 +153,6 @@ public sealed class Act3IntegrationProbe : MonoBehaviour
         float chargeAfterDamage = fury.Charge;
         yield return new WaitForSeconds(0.6f);
         Check(Mathf.Approximately(fury.Charge, chargeAfterDamage), "Fury does not fill by itself over time");
-        // O clip real de dano pode durar mais que o intervalo mínimo de verificação acima.
         yield return new WaitUntil(() => !actor.GetComponent<CombatAnimationDriver>().IsReacting);
         fury.AddHitBonus();
         Check(Mathf.Abs(fury.Charge - chargeAfterDamage - 0.1f) < 0.001f, "Actual hit adds ten percent (same as Act 3)");
@@ -162,7 +161,6 @@ public sealed class Act3IntegrationProbe : MonoBehaviour
         fury.AddStealthBonus(1f);
         yield return null;
         yield return null;
-        // Igual ao Ato 3: cheia, a fúria espera o jogador (R) e não desce sozinha.
         Check(fury.IsReady && !fury.IsEmpowered && fury.Charge >= 1f, "Full fury waits for the player instead of activating by itself");
         Check(fury.TryActivate() && fury.IsEmpowered && player.IsFuryBuffActive, "Activating full fury empowers the punches");
         float activeCharge = fury.Charge;

@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Introdução narrativa curta da chegada de Ethan ao museu no Ato 2.</summary>
 public sealed class Act2OpeningCutscene : MonoBehaviour
 {
     CanvasGroup group;
@@ -26,11 +25,9 @@ public sealed class Act2OpeningCutscene : MonoBehaviour
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != "Primeira Parte") return;
-        // O cabeçalho legado não deve reaparecer quando a introdução é pulada no reinício.
         foreach (var root in scene.GetRootGameObjects())
             foreach (var child in root.GetComponentsInChildren<Transform>(true))
                 if (child.name == "Ato2_Abertura") child.gameObject.SetActive(false);
-        // A Primeira Parte começa diretamente no Corredor 3.
         return;
     }
 
@@ -38,8 +35,8 @@ public sealed class Act2OpeningCutscene : MonoBehaviour
     {
         GameObject oldHeading = GameObject.Find("Ato2_Abertura");
         if (oldHeading != null) oldHeading.SetActive(false);
-        player = FindObjectOfType<PlayerController>();
-        cameraController = FindObjectOfType<CameraController>();
+        player = FindAnyObjectByType<PlayerController>();
+        cameraController = FindAnyObjectByType<CameraController>();
         if (player != null) player.enabled = false;
         if (cameraController != null) cameraController.enabled = false;
         BuildOverlay();
@@ -98,7 +95,7 @@ public sealed class Act2OpeningCutscene : MonoBehaviour
         narration.rectTransform.anchorMin = narration.rectTransform.anchorMax = new Vector2(0.5f, 0.42f);
         narration.rectTransform.sizeDelta = new Vector2(1320f, 150f);
         narration.alignment = TextAlignmentOptions.Center;
-        narration.enableWordWrapping = true;
+        narration.textWrappingMode = TextWrappingModes.Normal;
         narration.color = new Color(0.93f, 0.92f, 0.87f);
     }
 
@@ -123,7 +120,6 @@ public sealed class Act2OpeningCutscene : MonoBehaviour
             yield return null;
         }
         narration.alpha = 1f;
-        // Cada toque de Espaço encerra apenas esta descrição e avança para a próxima.
         advanceRequested = false;
         yield return WaitOrAdvance(duration);
     }

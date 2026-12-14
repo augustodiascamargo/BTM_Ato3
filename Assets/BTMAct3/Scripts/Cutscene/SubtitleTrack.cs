@@ -3,10 +3,6 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
-/// <summary>
-/// Trilha de legendas da Timeline. Ligue a trilha a um CutsceneUI da cena.
-/// Cada clip é uma fala: personagem (vazio = narração) e texto, editáveis no Inspector do clip.
-/// </summary>
 [Serializable]
 [TrackColor(0.91f, 0.79f, 0.55f)]
 [TrackClipType(typeof(SubtitleClip))]
@@ -22,7 +18,6 @@ public sealed class SubtitleTrack : TrackAsset
     }
 }
 
-/// <summary>Mostra a fala ativa no CutsceneUI, com entrada e saída suaves; sem fala ativa, apaga a legenda.</summary>
 public sealed class SubtitleMixer : PlayableBehaviour
 {
     CutsceneUI ui;
@@ -45,7 +40,6 @@ public sealed class SubtitleMixer : PlayableBehaviour
             float fade = Mathf.Max(0.01f, b.fadeSeconds);
             float alpha = Mathf.Clamp01(Mathf.Min((float)t / fade, (float)(d - t) / fade));
             ui.SetSubtitle(b.speaker, b.text, alpha);
-            // Boca de quem fala: mexe durante a fala, para no último trecho (respiração antes da próxima).
             if (talking != null && talking != b.falante) talking.SetTalking(0f);
             talking = b.falante;
             if (talking != null) talking.SetTalking(t < d - 0.35 ? 1f : 0f);

@@ -2,11 +2,6 @@ using System;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>
-/// Lugar onde Ethan tenta falar com Elisa pelo espelho no fim da fábrica (tecla E).
-/// O espelho fica na cena desde o começo (parte do cenário, apagado) e só "acorda" quando a missão chama
-/// <see cref="SetReady"/>: antes ele surgia do nada no fim da fuga, no meio do caminho da porta.
-/// </summary>
 public sealed class Act3MirrorPoint : MonoBehaviour
 {
     [SerializeField] float radius = 2.2f;
@@ -25,7 +20,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
     {
         if (!UseOfficialModel())
         {
-            // Sem o modelo oficial (arquivo faltando): fica o espelho de pé montado pelo construtor.
             Transform g = transform.Find("Espelho");
             if (g != null) glass = g.GetComponent<Renderer>();
             Transform frame = transform.Find("Moldura");
@@ -46,16 +40,11 @@ public sealed class Act3MirrorPoint : MonoBehaviour
     const float SupportHeight = 0.55f, MirrorHeight = 0.62f;
     Renderer[] official;
 
-    /// <summary>
-    /// Troca as peças primitivas pelo espelho de mão oficial do jogo (o mesmo da fábrica do Ato 1,
-    /// <c>FactoryStoryArt/EspelhoDeMao</c>), em pé sobre um apoio de madeira, virado para quem chega.
-    /// </summary>
     bool UseOfficialModel()
     {
         var holder = new GameObject("Espelho_Oficial").transform;
         holder.SetParent(transform, false);
         holder.localPosition = Vector3.up * SupportHeight;
-        // Como no Ato 1: o vidro do modelo olha para o -Z dele.
         holder.localRotation = Quaternion.Euler(0f, 180f, 0f);
         GameObject model = A1OfficialItems.Create(A1OfficialItems.Mirror, holder);
         if (model == null)
@@ -65,7 +54,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
         }
         foreach (Collider c in model.GetComponentsInChildren<Collider>()) Destroy(c);
         official = model.GetComponentsInChildren<Renderer>();
-        // Cópias dos materiais (r.materials) com emissão ligada: o asset original fica intacto.
         foreach (Renderer r in official)
             foreach (Material mat in r.materials)
             {
@@ -77,12 +65,10 @@ public sealed class Act3MirrorPoint : MonoBehaviour
         {
             model.transform.localScale *= MirrorHeight / b.size.y;
             b = BoundsOf(official);
-            // Base do cabo encostada no tampo do apoio, centrado nele.
             Vector3 top = holder.position;
             model.transform.position += new Vector3(top.x - b.center.x, top.y - b.min.y, top.z - b.center.z);
         }
 
-        // A antiga moldura vira o apoio de madeira; o resto do espelho de pé some.
         Transform frame = transform.Find("Moldura");
         if (frame != null)
         {
@@ -112,7 +98,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
         return b;
     }
 
-    /// <summary>Liga/desliga o espelho: apagado ele é só cenário (sem marcador nem tecla).</summary>
     public void SetReady(bool value)
     {
         ready = value;
@@ -125,7 +110,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
     {
         if (official != null)
         {
-            // Modelo oficial: um brilho azulado leve em todo o espelho (sem trocar a cor da arte).
             block ??= new MaterialPropertyBlock();
             Color e = Color.Lerp(Color.black, new Color(0.16f, 0.22f, 0.36f), lit);
             foreach (Renderer r in official)
@@ -146,10 +130,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
         glass.SetPropertyBlock(block);
     }
 
-    /// <summary>
-    /// Encosta o espelho numa parede ao lado da porta de saída, virado para dentro do galpão,
-    /// fora da linha porta → saída por onde os trabalhadores passam. Mantém o lugar atual se nada servir.
-    /// </summary>
     public void PlaceBesideDoor(Vector3 door, Vector3 outward)
     {
         outward.y = 0f;
@@ -165,7 +145,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
                 Vector3 c = floor - outward * 0.45f + side * (s * off);
                 Quaternion rot = Quaternion.LookRotation(-outward, Vector3.up);
                 if (!FreeSpot(c, rot)) continue;
-                // Precisa de chão andável na frente (o jogador tem de chegar até ele).
                 if (!NavMesh.SamplePosition(c - outward * 0.9f, out _, 0.7f, NavMesh.AllAreas)) continue;
                 transform.SetPositionAndRotation(c, rot);
                 return;
@@ -174,7 +153,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
 
     static bool FreeSpot(Vector3 at, Quaternion rot)
     {
-        // Caixa do tamanho do espelho (largura x altura x profundidade), já virada como ele vai ficar.
         Vector3 center = at + Vector3.up * 0.8f;
         Collider[] hits = Physics.OverlapBox(center, new Vector3(0.38f, 0.65f, 0.2f), rot, ~0, QueryTriggerInteraction.Ignore);
         foreach (Collider h in hits)
@@ -187,7 +165,6 @@ public sealed class Act3MirrorPoint : MonoBehaviour
     {
         if (!ready)
             return;
-        // Acende aos poucos quando a missão libera o espelho.
         float lit = Mathf.Clamp01((Time.time - readyTime) / 0.8f);
         SetGlass(lit);
         if (glow != null)
@@ -203,7 +180,7 @@ public sealed class Act3MirrorPoint : MonoBehaviour
 
         bool near = (player.position - transform.position).sqrMagnitude <= radius * radius;
         if (near)
-            Act3InteractMarker.Request(transform.position + Vector3.up * (official != null ? SupportHeight + MirrorHeight + 0.25f : 1.6f), "Chamar Elisa"); // logo acima do espelho
+            Act3InteractMarker.Request(transform.position + Vector3.up * (official != null ? SupportHeight + MirrorHeight + 0.25f : 1.6f), "Chamar Elisa");
         if (near && Input.GetKeyDown(KeyCode.E))
         {
             used = true;

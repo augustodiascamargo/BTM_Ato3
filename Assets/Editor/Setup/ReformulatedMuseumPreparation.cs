@@ -45,7 +45,6 @@ public static class ReformulatedMuseumPreparation
 
             var model = Object.Instantiate(asset, holder);
             model.name = "Part1Reformulado";
-            // Align the unchanged surveillance camera mounts and display-case row to gameplay coordinates.
             model.transform.SetLocalPositionAndRotation(new Vector3(.607f, .614f, -30.029f), Quaternion.Euler(0, -90, 0));
             model.transform.localScale = Vector3.one * OfficialMuseumLayout.Scale;
             holder.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);

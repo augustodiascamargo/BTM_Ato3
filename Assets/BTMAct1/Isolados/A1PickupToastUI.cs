@@ -84,7 +84,7 @@ public class A1PickupToastUI : MonoBehaviour
         messageText = CreateText("Conteúdo", panel.transform, 32f, FontStyles.Normal, new Vector2(0.09f, 0.2f), new Vector2(0.91f, 0.73f));
         messageText.color = GamePalette.PaperInk;
         messageText.alignment = TextAlignmentOptions.TopLeft;
-        messageText.enableWordWrapping = true;
+        messageText.textWrappingMode = TextWrappingModes.Normal;
         messageText.paragraphSpacing = 8f;
         closeText = CreateText("InstruçãoFechar", panel.transform, 22f, FontStyles.Bold, new Vector2(0.5f, 0.055f), new Vector2(0.91f, 0.14f));
         closeText.text = "PRESSIONE [E] PARA VOLTAR";

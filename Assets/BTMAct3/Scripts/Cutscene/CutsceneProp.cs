@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Objeto de cena com dois estados (ex.: diário fechado/aberto). O CutsceneActor abre quando começa a ler.
-/// </summary>
 public sealed class CutsceneProp : MonoBehaviour
 {
     [SerializeField] GameObject closed;

@@ -4,14 +4,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Jogo completo: alivia as peças pesadíssimas do mapa do museu do Ato 2 (SegundoAtoReformulado.fbx).
-/// As vitrines de vidro "DisplayCase" do modelo têm ~108 mil vértices cada (11 delas somam 1,2 dos 1,5 milhão
-/// de vértices do mapa) e travavam o jogo perto delas:
-/// - deixam de projetar sombra (cada luz com sombra redesenhava a malha inteira, até 6 vezes por luz pontual);
-/// - o MeshCollider da malha cheia vira uma BoxCollider do mesmo tamanho (vitrine é um bloco sólido).
-/// Não mexe nos arquivos do time; a busca se repete porque o Ato 2 cria colisores do mapa durante o jogo.
-/// </summary>
 public sealed class Act2HeavyMeshOptimizer : MonoBehaviour
 {
     static readonly string[] Scenes = { "Primeira Parte" };
@@ -62,7 +54,6 @@ public sealed class Act2HeavyMeshOptimizer : MonoBehaviour
             if (!seen.Add(filter)) continue;
             Mesh mesh = filter.sharedMesh;
             if (mesh == null || mesh.vertexCount < HeavyVertexCount) continue;
-            // Só peças do cenário (sem personagens e objetos com Rigidbody).
             if (filter.GetComponentInParent<Animator>() != null || filter.GetComponentInParent<Rigidbody>() != null) continue;
             heavy.Add(filter);
             added++;

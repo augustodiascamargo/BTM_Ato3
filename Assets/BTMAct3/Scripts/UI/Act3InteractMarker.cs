@@ -2,13 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Aviso de interação discreto: um selo redondo com a tecla ("E") flutuando em cima do objeto,
-/// uma palavra curta embaixo (ex.: "Sabotar") e um anel que enche quando a ação é de segurar.
-/// Quem quer mostrar o aviso chama <see cref="Request"/> a cada quadro; vence o pedido mais perto do jogador.
-/// Sem pedidos no quadro, o selo some suavemente.
-/// </summary>
-// Depois da câmera, da colisão (50) e do tremor (Act3Juice, 1000): projeta com a câmera final do quadro.
 [DefaultExecutionOrder(1100)]
 public sealed class Act3InteractMarker : MonoBehaviour
 {
@@ -25,20 +18,15 @@ public sealed class Act3InteractMarker : MonoBehaviour
     TMP_Text key;
     TMP_Text label;
 
-    // Pedido escolhido neste quadro.
     bool hasRequest;
     Vector3 point;
     string text;
     string keyText;
     float fill;
     float bestDistance;
-    // O que está sendo mostrado (continua no lugar enquanto o selo some).
     Vector3 shownPoint;
     float pop;
 
-    /// <summary>
-    /// Pede o aviso neste quadro. <paramref name="hold"/> entre 0 e 1 desenha o anel de "segurar"; negativo, sem anel.
-    /// </summary>
     public static void Request(Vector3 worldPoint, string action, float hold = -1f, string keyName = "E")
     {
         if (Act3Cards.IsPlaying || Act3CombatIntro.IsPlaying)
@@ -58,7 +46,6 @@ public sealed class Act3InteractMarker : MonoBehaviour
         m.fill = hold;
     }
 
-    /// <summary>Tecla do selo à mostra no último quadro (null sem selo). Usado pelos validadores.</summary>
     public static string ShownKey { get; private set; }
 
     static GameObject cachedPlayer;
@@ -153,7 +140,6 @@ public sealed class Act3InteractMarker : MonoBehaviour
         if (cam != null && group.alpha > 0f)
         {
             Vector3 sp = cam.WorldToScreenPoint(shownPoint);
-            // Objeto fora da tela (ou atrás da câmera): o selo não gruda na borda, só some.
             bool onScreen = sp.z > 0.1f && sp.x > 0f && sp.x < Screen.width && sp.y > 0f && sp.y < Screen.height;
             if (!onScreen)
                 group.alpha = 0f;
@@ -162,7 +148,6 @@ public sealed class Act3InteractMarker : MonoBehaviour
                 float s = root.lossyScale.x > 0f ? root.lossyScale.x : 1f;
                 sp.x = Mathf.Clamp(sp.x, 60f * s, Screen.width - 60f * s);
                 sp.y = Mathf.Clamp(sp.y, 70f * s, Screen.height - 50f * s);
-                // Leve balanço vertical para chamar o olho sem piscar.
                 sp.y += Mathf.Sin(Time.unscaledTime * 2.2f) * 3f * s;
                 root.position = new Vector3(sp.x, sp.y, 0f);
             }
@@ -198,7 +183,6 @@ public sealed class Act3InteractMarker : MonoBehaviour
         return t;
     }
 
-    /// <summary>Círculo cheio (inner = 0) ou anel (inner = fração do raio onde começa), com borda suave.</summary>
     static Sprite CircleSprite(int size, float inner)
     {
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);

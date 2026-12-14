@@ -16,7 +16,6 @@ public class PlayerInteraction : MonoBehaviour
 
     private CharacterController characterController;
 
-    // Indicador de interação 3D
     private GameObject worldPromptObject;
     private TextMeshPro worldPromptText;
     private Transform promptTarget;
@@ -44,7 +43,6 @@ public class PlayerInteraction : MonoBehaviour
         controls.Player.Interact.performed += OnInteract;
     }
 
-    // "?." porque, se a Unity recompilar durante o Play, OnEnable/OnDisable rodam sem passar pelo Awake.
     private void OnEnable() => controls?.Enable();
     private void OnDisable() => controls?.Disable();
 
@@ -59,11 +57,9 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Start()
     {
-        // Desativa a antiga interface central
         if (interactionUI != null)
             interactionUI.SetActive(false);
 
-        // Cria o novo indicador [E]
         CreateWorldPrompt();
     }
 
@@ -74,7 +70,6 @@ public class PlayerInteraction : MonoBehaviour
 
     private void CheckForInteractables()
     {
-        // Esconde o indicador enquanto o jogador está ocupado
         if ((JournalUI.Instance != null &&
             JournalUI.Instance.IsReading)
             || PickupToastUI.IsOpen
@@ -159,7 +154,6 @@ public class PlayerInteraction : MonoBehaviour
             {
                 float distance;
 
-                // Triggers não aumentam o alcance real
                 if (col.isTrigger)
                 {
                     Transform candidateTarget =
@@ -196,12 +190,10 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
 
-        // Atualiza o alvo mais próximo
         currentInteractable = closestInteractable;
         currentCollectible = closestCollectible;
         currentKey = closestKey;
 
-        // Define o objeto que receberá o [E]
         Transform promptTransform = null;
 
         if (currentInteractable != null)
@@ -219,16 +211,13 @@ public class PlayerInteraction : MonoBehaviour
 
         promptTarget = promptTransform;
 
-        // O texto 3D "[E]" ficou só como reserva: o jogo inteiro usa o selo do Ato 3 (Act3InteractMarker).
         if (worldPromptObject != null)
             worldPromptObject.SetActive(false);
 
-        // Mantém a antiga interface central desativada
         if (interactionUI != null)
             interactionUI.SetActive(false);
     }
 
-    // Cria o indicador [E] no mundo 3D
     private void CreateWorldPrompt()
     {
         worldPromptObject = new GameObject(
@@ -242,7 +231,6 @@ public class PlayerInteraction : MonoBehaviour
 
         worldPromptText.font = ProjectFonts.DisplayBold;
 
-        // TAMANHO MAIOR
         worldPromptText.fontSize = 8f;
 
         worldPromptText.fontStyle = FontStyles.Bold;
@@ -253,25 +241,22 @@ public class PlayerInteraction : MonoBehaviour
         worldPromptText.color =
             new Color(0.96f, 0.95f, 0.89f, 1f);
 
-        // Contorno para melhorar a visibilidade
         worldPromptText.outlineWidth = 0.18f;
 
         worldPromptText.outlineColor =
             new Color(0.08f, 0.07f, 0.06f, 1f);
 
-        worldPromptText.enableWordWrapping = false;
+        worldPromptText.textWrappingMode = TextWrappingModes.NoWrap;
 
         worldPromptText.rectTransform.sizeDelta =
             new Vector2(4f, 1.5f);
 
-        // ESCALA MAIOR
         worldPromptObject.transform.localScale =
             Vector3.one * 0.2f;
 
         worldPromptObject.SetActive(false);
     }
 
-    // Mantém o [E] acima do NPC ou objeto
     private void LateUpdate()
     {
         if (promptTarget == null)
@@ -286,7 +271,6 @@ public class PlayerInteraction : MonoBehaviour
 
         foreach (Renderer renderer in renderers)
         {
-            // O losango do objetivo (Act2MissionInteractable) não é o objeto: fica de fora da altura do selo.
             if (!renderer.enabled || renderer.transform.parent != null &&
                 renderer.transform.parent.name == "Indicador_Objetivo_Atual")
                 continue;
@@ -308,7 +292,6 @@ public class PlayerInteraction : MonoBehaviour
         {
             promptHeight = bounds.max.y + 0.35f;
 
-            // Evita que o indicador suba demais
             promptHeight = Mathf.Min(
                 promptHeight,
                 promptTarget.position.y + 2.8f
@@ -316,8 +299,6 @@ public class PlayerInteraction : MonoBehaviour
         }
         else
         {
-            // Ponto sem malha (ex.: "Assumir seu posto"): antes ficava 2,3 m acima do ponto e parecia voando.
-            // Agora fica na altura de uma mesa/balcão, medida a partir do chão embaixo do ponto.
             float floor = promptTarget.position.y;
             if (Physics.Raycast(promptTarget.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit ground, 3f,
                     ~0, QueryTriggerInteraction.Ignore))
@@ -332,7 +313,6 @@ public class PlayerInteraction : MonoBehaviour
             PromptLabel());
     }
 
-    /// <summary>Palavra curta embaixo do selo, como no Ato 3 ("Pegar", "Assumir seu posto").</summary>
     private string PromptLabel()
     {
         string prompt = currentInteractable != null ? currentInteractable.GetInteractionPrompt() : "Pegar";
@@ -341,7 +321,6 @@ public class PlayerInteraction : MonoBehaviour
         return char.ToUpperInvariant(prompt[0]) + prompt.Substring(1);
     }
 
-    // Executa a interação ao pressionar E
     private void OnInteract(
         InputAction.CallbackContext context)
     {
@@ -352,7 +331,6 @@ public class PlayerInteraction : MonoBehaviour
             || MuseumExhibitUI.IsOpen)
             return;
 
-        // Atualiza o alcance antes da interação
         CheckForInteractables();
 
         if (currentKey != null)

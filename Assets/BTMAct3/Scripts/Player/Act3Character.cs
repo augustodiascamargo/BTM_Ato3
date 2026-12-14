@@ -1,10 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Quem está controlando o corpo de Elisa no Ato 3.
-/// Elisa: mais ágil e silenciosa. Ethan: mais lento e barulhento (a fúria é o bônus de dano dele).
-/// </summary>
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3Character : MonoBehaviour
 {
@@ -52,15 +48,11 @@ public sealed class Act3Character : MonoBehaviour
         baseWalk = controller.walkSpeed;
         baseSprint = controller.sprintSpeed;
         baseCrouch = controller.crouchSpeed;
-        controller.canJump = false; // o Ato 3 não tem pulo
-        BTMSkirtClearance.Ensure(gameObject); // barris e caixotes não entram na saia da Elisa
-        // O aviso "[ E ] PEGAR OBJETO" no centro da tela vira o selo em cima do objeto (Act3InteractMarker).
+        controller.canJump = false;
+        BTMSkirtClearance.Ensure(gameObject);
         pickup = GetComponent<PlayerPickup>();
         if (pickup != null)
             pickup.showCenterPrompt = false;
-        // A câmera do time (versão do Ato 2) já tem colisão própria: o Act3CameraCollision não entra mais.
-        // Ela também cria um CombatLockOn (mira do Ato 2, botão do meio) no jogador. No Ato 3 a mira é o
-        // Act3LockOn, que usa o botão do meio (o Tab é do objetivo): o do Ato 2 fica desligado para não haver duas miras.
         CombatLockOn act2LockOn = GetComponent<CombatLockOn>();
         if (act2LockOn == null) act2LockOn = gameObject.AddComponent<CombatLockOn>();
         act2LockOn.enabled = false;
@@ -69,7 +61,6 @@ public sealed class Act3Character : MonoBehaviour
         controller.attackArc = punchArc;
         controller.attackCooldown = punchCooldown;
         controller.attackLunge = punchLunge;
-        // Defesa e mira travada entram junto, sem precisar recriar a cena.
         if (GetComponent<Act3Defense>() == null) gameObject.AddComponent<Act3Defense>();
         if (GetComponent<Act3LockOn>() == null) gameObject.AddComponent<Act3LockOn>();
         if (GetComponent<Act3Combat>() == null) gameObject.AddComponent<Act3Combat>();
@@ -105,7 +96,6 @@ public sealed class Act3Character : MonoBehaviour
         if (announce)
         {
             Act3Hud.Flash(who == Who.Ethan ? "Ethan assumiu o controle" : "Elisa está de volta", 3f);
-            // O modelo continua o da Elisa: um brilho rápido mostra que outra pessoa assumiu o corpo.
             StartCoroutine(SwapGlow(who == Who.Ethan ? EthanGlow : ElisaGlow));
         }
     }
@@ -147,7 +137,6 @@ public sealed class Act3Character : MonoBehaviour
         Act3Noise.Emit(transform.position, ethanStepNoiseRadius);
     }
 
-    /// <summary>Selo "E · Pegar" em cima da peça que seria pega agora.</summary>
     void ShowPickupMarker()
     {
         if (pickup == null || !pickup.enabled)

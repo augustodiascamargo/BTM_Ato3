@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Interface colours drawn from the game's antique mirror and brass frame.</summary>
 public static class GamePalette
 {
     public static readonly Color Ink = new Color32(16, 28, 24, 255);

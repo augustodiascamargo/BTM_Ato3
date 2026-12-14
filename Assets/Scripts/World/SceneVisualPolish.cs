@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-// O perfil pertence à cena; o asset compartilhado da renderização não é alterado.
 [DisallowMultipleComponent]
 public sealed class SceneVisualPolish : MonoBehaviour
 {

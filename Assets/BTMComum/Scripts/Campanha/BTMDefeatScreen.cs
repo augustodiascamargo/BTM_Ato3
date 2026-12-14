@@ -3,19 +3,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Tela de derrota dos três atos, na moldura do inventário do Ato 1 (antes cada ato tinha um cartão
-/// escuro diferente e o Ato 2 dizia "Reinicie a cena", sem botão). O objeto se chama "TelaGameOver"
-/// porque os validadores procuram esse nome.
-/// </summary>
 public static class BTMDefeatScreen
 {
     public const string ObjectName = "TelaGameOver";
 
-    /// <summary>
-    /// Mostra a derrota e para o jogo. <paramref name="retry"/> nulo recarrega a cena atual.
-    /// Com <paramref name="automaticRetry"/> não há botões: a própria fase recomeça sozinha (furtividade do Ato 1).
-    /// </summary>
     public static Canvas Show(string title, string reason, Action retry = null, bool automaticRetry = false, string retryLabel = "Tentar novamente",
         string extraLabel = null, Action extra = null)
     {
@@ -62,8 +53,7 @@ public static class BTMDefeatScreen
         }
         BTMPaperUI.Rule(sheet, 655f, .45f);
 
-        // Só a derrota fica na tela (HUD, objetivo e avisos somem).
-        foreach (Canvas other in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Canvas other in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include))
             if (other != canvas && other.isRootCanvas) other.enabled = false;
         return canvas;
     }
@@ -74,7 +64,6 @@ public static class BTMDefeatScreen
         SceneManager.LoadScene(SceneManager.GetActiveScene().path);
     }
 
-    /// <summary>R também tenta de novo, como as dicas antigas de cada ato.</summary>
     sealed class RetryKey : MonoBehaviour
     {
         public Action retry;

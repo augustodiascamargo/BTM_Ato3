@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Compartilha a carga de fúria com o FuryMeter.
 [DisallowMultipleComponent, RequireComponent(typeof(FuryMeter))]
 public sealed class A1Act3Fury : MonoBehaviour
 {

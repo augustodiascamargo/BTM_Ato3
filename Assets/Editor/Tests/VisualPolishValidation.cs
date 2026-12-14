@@ -9,7 +9,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>F8: repeatable Play Mode visual smoke test, restoring the scene and campaign checkpoint.</summary>
 [InitializeOnLoad]
 public static class VisualPolishValidation
 {
@@ -39,7 +38,6 @@ public static class VisualPolishValidation
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Key + "Running", false))
             return;
-        // Never discard unsaved edits in the user's scene.
         if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
         {
             Debug.LogWarning("Salve as cenas antes de executar a validação visual.");

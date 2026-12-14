@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Organiza o fio narrativo e mostra o próximo objetivo sem bloquear o jogo.</summary>
 public class GameFlowManager : MonoBehaviour
 {
     public static GameFlowManager Instance { get; private set; }
@@ -135,7 +134,7 @@ public class GameFlowManager : MonoBehaviour
         SetRect(objectiveText.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f),
             new Vector2(0f, 0.5f), new Vector2(24f, -4f), new Vector2(-48f, -58f));
         objectiveText.alignment = TextAlignmentOptions.MidlineLeft;
-        objectiveText.enableWordWrapping = true;
+        objectiveText.textWrappingMode = TextWrappingModes.Normal;
 
         GameObject progressTrack = CreateImage("TrilhoProgresso", objectivePanel.transform,
             new Color(0.28f, 0.3f, 0.37f, 1f));

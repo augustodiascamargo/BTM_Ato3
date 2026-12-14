@@ -1,10 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Desfecho do Ato 1: Ethan esconde o colar e depois sai pela entrada do museu. A saída é o ponto de troca
-/// de ato (antes era só apertar Enter numa tela parada); ao usar, a tela de carregamento leva ao Ato 2.
-/// </summary>
 public class A1MuseumEnding : A1Sequence
 {
     public const string LeaveId = "leave_museum";
@@ -41,7 +37,6 @@ public class A1MuseumEnding : A1Sequence
         base.Start();
         if (StoryProgression.ActOneComplete)
         {
-            // Colar já guardado numa partida anterior: falta só sair do museu.
             step = 0;
             AdvanceAutomatic();
         }
@@ -61,7 +56,6 @@ public class A1MuseumEnding : A1Sequence
         SetObjective("Fim do Ato 1.");
         busy = true;
         Time.timeScale = 1;
-        // Jogo completo: segue para o Ato 2 com a tela de carregamento (o jogo não congela na troca).
         BTMLoadingScreen.Load(StoryProgression.ActTwoEntryScene, "Ato 2", "O dia seguinte no museu");
     }
 }

@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Legenda de chegada; os limites das salas não adicionam colisores.</summary>
 public sealed class Act2LocationCaption : MonoBehaviour
 {
     private readonly List<Bounds> rooms = new List<Bounds>();
@@ -33,7 +32,7 @@ public sealed class Act2LocationCaption : MonoBehaviour
 
     private void Start()
     {
-        player = Object.FindFirstObjectByType<PlayerController>();
+        player = Object.FindAnyObjectByType<PlayerController>();
         GameObject ui = new GameObject("Legenda_Local", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(CanvasGroup));
         ui.transform.SetParent(transform, false);
@@ -51,7 +50,6 @@ public sealed class Act2LocationCaption : MonoBehaviour
         GameObject label = new GameObject("NomeDoLocal", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(Shadow));
         label.transform.SetParent(ui.transform, false);
         RectTransform rect = label.GetComponent<RectTransform>();
-        // Nomes longos ficam abaixo do conjunto de vida, sem alcançar o espelho à direita.
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.84f);
         rect.sizeDelta = new Vector2(850, 120);
         caption = label.GetComponent<TMP_Text>();
@@ -71,7 +69,6 @@ public sealed class Act2LocationCaption : MonoBehaviour
     private void Update()
     {
         if (player == null || group == null) return;
-        // Aguarda a introdução e não consome a legenda durante leituras.
         if (!player.enabled || PickupToastUI.IsOpen || Act2Inventory.IsOpen ||
             (JournalUI.Instance != null && JournalUI.Instance.IsReading))
         {
@@ -79,9 +76,6 @@ public sealed class Act2LocationCaption : MonoBehaviour
             return;
         }
         int inside = -1;
-        // A rotunda sempre vence qualquer faixa de corredor que encoste nela.
-        // Isso evita que a entrada sul apareça como outro corredor antes de
-        // o jogador alcançar o centro da Sala das Revoltas.
         for (int i = 0; i < rooms.Count; i++)
         {
             if (radii[i] <= 0f) continue;
@@ -93,8 +87,6 @@ public sealed class Act2LocationCaption : MonoBehaviour
         }
         if (inside >= 0)
         {
-            // já encontramos a Sala das Revoltas; não deixe uma faixa retangular
-            // de corredor sobrescrever a legenda.
         }
         else
         {
@@ -107,7 +99,6 @@ public sealed class Act2LocationCaption : MonoBehaviour
         }
         if (inside != candidateRoom) { candidateRoom = inside; candidateTime = 0; }
         candidateTime += Time.deltaTime;
-        // Uma margem nas portas e uma breve permanência evitam piscar ao cruzar limites.
         if (inside >= 0 && inside != currentRoom && candidateTime >= 0.25f)
         {
             bool changedName = currentRoom < 0 || labels[currentRoom] != labels[inside];

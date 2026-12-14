@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Constrói o menu vintage do jogo e aplica seus estilos visuais.</summary>
 public static class MenuThemeDirector
 {
     private const string MenuSceneName = "MenuInicial";
@@ -13,14 +12,11 @@ public static class MenuThemeDirector
     private static readonly Color Panel = new Color(0.286f, 0.298f, 0.365f, 0.97f);
     private static readonly Color Gold = new Color(0.835f, 0.753f, 0.529f, 1f);
     private static readonly Color TextBrown = CanvasCream;
-    // Keep secondary copy subdued, but bright enough to read on the slate panels.
     private static readonly Color MutedBrown = new Color(0.93f, 0.91f, 0.82f, 1f);
     private static TMP_FontAsset titleFont;
     private static TMP_FontAsset bodyFont;
     private static Sprite backgroundSprite;
 
-    // Jogo completo: o menu é montado pelo A1MenuThemeDirector (menu do Ato 1, com Novo jogo/Continuar).
-    // Este fica só como referência; não se registra mais.
     private static void RegisterSceneListener()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -216,8 +212,6 @@ public static class MenuThemeDirector
         accent.raycastTarget = false;
 
         bool hasDetail = !string.IsNullOrWhiteSpace(detail);
-        // Keep a deliberate gap between the action and its description. The old
-        // 52%/41% columns overlapped, which became visible with the narrower fonts.
         Vector2 labelPosition = hasDetail ? new Vector2(-size.x * 0.25f, 5f) : Vector2.zero;
         Vector2 labelSize = hasDetail
             ? new Vector2(size.x * 0.44f, 48f)
@@ -365,8 +359,6 @@ public static class MenuThemeDirector
         text.characterSpacing = characterSpacing;
         text.raycastTarget = false;
         text.enableAutoSizing = true;
-        // Permit long localized labels to shrink enough to stay inside their
-        // own field instead of clipping at the old 72% minimum.
         text.fontSizeMin = Mathf.Max(10f, fontSize * 0.64f);
         text.fontSizeMax = fontSize;
         text.textWrappingMode = TextWrappingModes.NoWrap;

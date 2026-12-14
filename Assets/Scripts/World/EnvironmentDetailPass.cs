@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-// Os detalhes não recebem colisores para não alterar as rotas do cenário.
 public sealed class EnvironmentDetailPass : MonoBehaviour
 {
     private readonly List<Object> owned = new List<Object>();
@@ -41,7 +40,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
 
     private void BuildMuseum(bool night)
     {
-        // Panels follow the existing wall bounds, including both sides of the corridors.
         var walls = transform.parent.GetComponentsInChildren<MeshRenderer>();
         foreach (var wall in walls)
         {
@@ -96,7 +94,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
             floor.GetComponent<Renderer>().sharedMaterial = stone;
         }
 
-        // A thin gold rim, with the stone mosaic above it rather than hidden underneath.
         var mosaic = transform.parent.Find("Campo_Mosaico");
         if (mosaic != null)
             mosaic.localPosition = new Vector3(0, .115f, 3);
@@ -105,7 +102,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
             float x = -9 + i * 4.5f;
             if (Mathf.Abs(x) < 2)
                 continue;
-            // Existing canvas sat behind its solid frame; move it to the visible face.
             foreach (Transform item in transform.parent)
                 if (item.name == "Quadro_Galeria" && Mathf.Abs(item.localPosition.x - x) < .1f)
                     item.localPosition = new Vector3(x, 2.9f, -22.35f);
@@ -114,7 +110,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
             Box("Legenda_Obra", new Vector3(x, 1.97f, -22.25f), new Vector3(.5f, .12f, .04f), ivory);
         }
 
-        // Pendants cast shadows from inside the roof, so the ceiling cannot block the key light.
         for (int i = 0; i < 6; i++)
         {
             float x = i % 2 == 0 ? -8f : 8f;
@@ -130,7 +125,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
         Fill(new Vector3(-18.8f, 3.8f, -8f), night ? 3f : 5f, 12f, new Color(1f, .90f, .76f));
         Fill(new Vector3(18.8f, 3.8f, -8f), night ? 3f : 5f, 12f, new Color(1f, .90f, .76f));
         Fill(new Vector3(24f, 4f, 15.5f), night ? 3f : 5f, 11f, new Color(1f, .90f, .76f));
-        // Narrow runners reinforce the paths without covering the central medallion.
         var velvet = Material("Veludo_Vinho", new Color(.19f, .055f, .09f), 0, .12f);
         Box("Passadeira_Recepcao", new Vector3(0, .025f, -12f), new Vector3(3.2f, .025f, 10.5f), velvet);
         for (int side = -1; side <= 1; side += 2)
@@ -167,7 +161,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
             Spot(new Vector3(x, 5.3f, 15), new Vector3(0, -2.5f, 1.9f), night ? 5f : 9f, 10, 65, false);
         }
 
-        // Turn the library blocks into shelves with individually bound volumes.
         for (int shelf = 0; shelf < 4; shelf++)
         {
             float x = 18.65f + shelf % 2 * 8;
@@ -216,7 +209,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
 
         if (dream)
         {
-            // Raised machine housings, flywheels and gauges break up the original solid blocks.
             for (int i = -2; i <= 2; i++)
             {
                 float x = i * 5.4f;
@@ -304,8 +296,6 @@ public sealed class EnvironmentDetailPass : MonoBehaviour
         light.GetUniversalAdditionalLightData().additionalLightsShadowResolutionTier = 1;
     }
 
-    // Broad bounce-light approximation; keep shadows on the existing key lights
-    // rather than allocating another six shadow maps for each point light.
     private void Fill(Vector3 position, float intensity, float range, Color color)
     {
         var go = new GameObject("Luz_Preenchimento");

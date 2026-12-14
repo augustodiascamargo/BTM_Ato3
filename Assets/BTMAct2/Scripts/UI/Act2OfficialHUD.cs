@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Artes oficiais registradas pelas bordas visíveis, sem padding variável.</summary>
 public sealed class Act2OfficialHUD : MonoBehaviour
 {
     private readonly Sprite[] stealth = new Sprite[5];
@@ -33,19 +32,16 @@ public sealed class Act2OfficialHUD : MonoBehaviour
             var off = Resources.Load<Texture2D>("OfficialHUD/CameraOff");
             if (on != null && off != null && on.width == off.width && on.height == off.height)
             {
-                // Mesmo recorte para os dois estados: a luz não desloca a carcaça.
                 Rect a = VisibleRect(on), b = VisibleRect(off);
                 Rect shared = Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin),
                     Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
                 cameraOn = Sprite.Create(on, shared, Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
                 cameraOff = Sprite.Create(off, shared, Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
                 surveillanceImage = CreateImage("Aviso_Camera", group);
-                // Embaixo do orbe, como nos Atos 1 e 3 (o lado direito fica com o texto de estado).
                 Place(surveillanceImage, cameraOff, new Vector2(28f, -stealthImage.rectTransform.sizeDelta.y - 6f), 90f / shared.width);
             }
             else Debug.LogWarning("HUD: confira as duas artes oficiais de câmera e suas dimensões.");
         }
-        // "DISCRETO" / "SENDO OBSERVADO · 40%" / "DETECTADO" ao lado do orbe, igual aos outros atos.
         var status = new GameObject("EstadoDoMedidor", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
         status.transform.SetParent(root.transform, false);
         statusText = status.GetComponent<TMPro.TMP_Text>();
@@ -112,12 +108,10 @@ public sealed class Act2OfficialHUD : MonoBehaviour
         float suspicion = captured ? 1 : Act2StealthMeter.Instance != null ? Act2StealthMeter.Instance.Suspicion : Suspicion;
         suspicion = Mathf.Clamp01(suspicion);
         int stage = Mathf.FloorToInt(suspicion * 4);
-        // A primeira arte parcial avisa assim que a exposição começa. A última exige 100%.
         if (stage == 0 && suspicion > 0f) stage = 1;
         stealthImage.sprite = stealth[stage];
         if (statusText != null)
         {
-            // Fora da parte de furtividade (conversa, posto) o estado fica escondido.
             bool active = captured || (Act2StealthMeter.Instance != null ? Act2StealthMeter.Instance.IsActive : suspicion > 0f) ||
                 gameObject.scene.name == "Segunda Parte";
             statusText.text = active ? BTMHudStatus.Stealth(suspicion) : "";

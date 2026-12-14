@@ -1,12 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Vira a personagem para a mira na hora do soco (e para o guarda mais perto da mira).
-/// Ao andar, quem gira é o PlayerController, para a direção do movimento: andar "para trás" vira de costas
-/// para a câmera e anda de frente (antes ela ficava sempre de frente para a mira e recuava de costas).
-/// Com a mira travada (botão do meio do mouse), quem decide a direção é o Act3LockOn.
-/// Roda antes do PlayerController para o soco já sair na direção certa no mesmo quadro do clique.
-/// </summary>
 [DefaultExecutionOrder(-50)]
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3AimFacing : MonoBehaviour
@@ -40,11 +33,6 @@ public sealed class Act3AimFacing : MonoBehaviour
         if (controller != null) controller.BeforeAttack -= OnBeforeAttack;
     }
 
-    /// <summary>
-    /// Na hora em que o soco sai de verdade (pode ser alguns quadros depois do clique, pelo buffer),
-    /// vira para o guarda mais perto da mira. Antes isso só acontecia no quadro do clique e, como o
-    /// LateUpdate volta a virar para a câmera, o soco guardado no buffer saía torto e errava.
-    /// </summary>
     void OnBeforeAttack()
     {
         if (Act3Cards.IsPlaying || (lockOn != null && lockOn.Target != null))
@@ -64,8 +52,6 @@ public sealed class Act3AimFacing : MonoBehaviour
         if (lockOn != null && lockOn.Target != null)
             return;
 
-        // Na hora do clique, vira de uma vez: o PlayerController usa transform.forward neste mesmo quadro.
-        // Se houver um guarda perto da mira, vira para ele (ajuste leve, como nos jogos de briga).
         if (Input.GetMouseButtonDown(0))
             transform.rotation = AssistTarget(aim, out Quaternion toGuard) ? toGuard : aim;
     }
@@ -94,8 +80,8 @@ public sealed class Act3AimFacing : MonoBehaviour
                 continue;
             float angle = Vector3.Angle(aimForward, to);
             if (angle > assistAngle && distance > assistRange * 0.5f)
-                continue; // fora da mira só vale se estiver colado
-            float score = angle + distance * 20f; // prefere o que está na mira e perto
+                continue;
+            float score = angle + distance * 20f;
             if (score >= best)
                 continue;
             best = score;

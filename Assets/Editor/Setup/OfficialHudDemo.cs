@@ -6,7 +6,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// <summary>Visible, editor-only sandbox using the real HUD and gameplay meters.</summary>
 [InitializeOnLoad]
 public static class OfficialHudDemo
 {
@@ -107,7 +106,6 @@ public sealed class OfficialHudDemoRunner : MonoBehaviour
         health = actor.AddComponent<A1PlayerHealth>();
         health.ApplyCharacterRole();
         fury = actor.GetComponent<FuryMeter>();
-        // Demo pacing only; normal game configuration is untouched.
         Set(fury, "secondsToFill", 100000f);
         Set(fury, "fullChargeHoldSeconds", 2f);
         Set(fury, "furyBuffDuration", 6f);
@@ -125,7 +123,6 @@ public sealed class OfficialHudDemoRunner : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         if (stealth != null && !health.IsDead)
         {
-            // Only the sensor input is simulated. The same runtime HUD reads the actual meter.
             stealth.enabled = false;
             typeof(EthanStealthMeter).GetProperty("Exposure").SetValue(stealth, exposure);
         }
@@ -140,7 +137,6 @@ public sealed class OfficialHudDemoRunner : MonoBehaviour
         }
 
         health.TakeDamage(health.MaxHealth * .25f);
-        // Hold the empty bar for inspection instead of ending the demo with a defeat overlay.
         health.StopAllCoroutines();
         stage = "ELISA · recebeu dano: vida " + Mathf.RoundToInt(health.CurrentHealth / health.MaxHealth * 100) + "%";
     }
@@ -189,7 +185,6 @@ public sealed class OfficialHudDemoRunner : MonoBehaviour
             }
 
             ScreenCapture.CaptureScreenshot(Output + "/FuriaCheia.png");
-            // A fúria cheia espera o R (como no Ato 3); a demonstração aciona por código.
             fury.TryActivate();
             stage = "FÚRIA ATIVA — o bônus entra e a carga diminui até esvaziar";
             yield return new WaitForSecondsRealtime(8);
