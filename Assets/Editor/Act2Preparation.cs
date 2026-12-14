@@ -107,7 +107,7 @@ public static class Act2Preparation
         text.fontSizeMax = 20f;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
-        text.text = "BEYOND THE MIRROR — ATO 2\nLaboratório provisório • WASD: mover • Shift: alternar corrida\nCtrl: agachar • E: interagir • Botão direito: carregar arremesso";
+        text.text = "BEYOND THE MIRROR — ATO 2\nLaboratório provisório • WASD: mover • Shift: correr (segurar)\nCtrl: agachar • E: interagir • Botão direito: carregar arremesso";
 
         EditorSceneManager.SaveScene(lab, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

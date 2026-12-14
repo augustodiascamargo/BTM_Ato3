@@ -87,6 +87,7 @@ public sealed class BTMPauseMenu : MonoBehaviour
     static string BlockReason()
     {
         if (Time.timeScale <= 0f) return "o jogo já está parado (timeScale 0) por outra tela";
+        if (Act3Cards.IsPlaying) return "cartela do Ato 3";
         if (BTMLoadingScreen.IsLoading) return "tela de carregamento";
         if (Act3CombatIntro.IsPlaying) return "apresentação de combate";
         if (GameObject.Find("TelaGameOver") != null || GameObject.Find("Tela_Derrota") != null) return "tela de derrota aberta";
@@ -103,13 +104,9 @@ public sealed class BTMPauseMenu : MonoBehaviour
 
     static bool CanOpen()
     {
-        if (BTMLoadingScreen.IsLoading || Act3CombatIntro.IsPlaying) return false;
+        if (BTMLoadingScreen.IsLoading || Act3CombatIntro.IsPlaying || Act3Cards.IsPlaying) return false;
         if (GameObject.Find("TelaGameOver") != null || GameObject.Find("Tela_Derrota") != null) return false;
-        if (MuseumDialogueUI.IsOpen || PlayerInventory.IsOpen || A1PickupToastUI.IsOpen || MuseumExhibitUI.IsOpen) return false;
-        if ((PickupToastUI.IsOpen && !PickupToastUI.IsLiveConversation) || Act2Inventory.IsOpen) return false;
-        if (A1JournalUI.Instance != null && A1JournalUI.Instance.IsReading) return false;
-        if (JournalUI.Instance != null && JournalUI.Instance.IsReading) return false;
-        return true;
+        return Time.timeScale > 0f;
     }
 
     void SetOpen(bool value)
@@ -142,7 +139,7 @@ public sealed class BTMPauseMenu : MonoBehaviour
     void Build()
     {
         if (canvas != null) return;
-        canvas = BTMPaperUI.CreateCanvas("Tela_Pausa", 1500);
+        canvas = BTMPaperUI.CreateCanvas("Tela_Pausa", 5500);
         canvas.transform.SetParent(transform, false);
         BTMPaperUI.Backdrop(canvas.transform);
         var sheet = BTMPaperUI.Sheet(canvas.transform);

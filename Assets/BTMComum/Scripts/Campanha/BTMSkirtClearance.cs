@@ -4,8 +4,8 @@ using UnityEngine.AI;
 [DefaultExecutionOrder(250)]
 public sealed class BTMSkirtClearance : MonoBehaviour
 {
-    [Tooltip("Raio da saia em relação à altura da cápsula.")]
-    [SerializeField] float radiusRatio = 0.19f;
+    [SerializeField] float skirtRadius = 0.42f;
+    [SerializeField] float skirtTop = 0.95f;
     [Tooltip("Colisores maiores que isso (metros) são do mapa (paredes, pisos, escadas) e não empurram.")]
     [SerializeField] float maxPropSize = 4.5f;
 
@@ -26,13 +26,11 @@ public sealed class BTMSkirtClearance : MonoBehaviour
     void LateUpdate()
     {
         if (body == null || !body.enabled || Time.deltaTime <= 0f) return;
-        float scale = transform.lossyScale.y;
-        float height = body.height * scale;
-        float radius = Mathf.Max(body.radius * transform.lossyScale.x + 0.02f, height * radiusRatio);
+        float radius = Mathf.Max(body.radius * transform.lossyScale.x + 0.02f, skirtRadius);
         float bottom = body.bounds.min.y;
         Vector3 c = new Vector3(body.bounds.center.x, 0f, body.bounds.center.z);
-        Vector3 low = new Vector3(c.x, bottom + 0.12f * height + radius, c.z);
-        Vector3 high = new Vector3(c.x, bottom + 0.5f * height, c.z);
+        Vector3 low = new Vector3(c.x, bottom + 0.06f + radius, c.z);
+        Vector3 high = new Vector3(c.x, bottom + skirtTop, c.z);
         if (high.y < low.y) high.y = low.y;
 
         int count = Physics.OverlapCapsuleNonAlloc(low, high, radius, hits, ~(1 << 2), QueryTriggerInteraction.Ignore);
@@ -48,7 +46,7 @@ public sealed class BTMSkirtClearance : MonoBehaviour
             if (rb != null && (rb.isKinematic ? rb.transform.parent != null : rb.linearVelocity.sqrMagnitude > 1f)) continue;
             Bounds b = h.bounds;
             if (b.size.x > maxPropSize || b.size.z > maxPropSize || b.size.y > maxPropSize) continue;
-            if (b.max.y < bottom + 0.2f * height) continue;
+            if (b.max.y < bottom + 0.1f) continue;
             Vector3 flat = new Vector3(c.x - b.center.x, 0f, c.z - b.center.z);
             Vector3 nearest = h.ClosestPoint(new Vector3(c.x, Mathf.Clamp(b.center.y, low.y, high.y), c.z));
             Vector3 away = new Vector3(c.x - nearest.x, 0f, c.z - nearest.z);

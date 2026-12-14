@@ -40,7 +40,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     public static readonly Vector3 Spawn = new Vector3(-45.3f, 0f, -8.6f);
     public static readonly Vector3 GuardAreaEntrance = new Vector3(-53.8f, 0f, 1.5f);
     public static readonly Vector3 ExitPoint = new Vector3(-44.6f, 0f, -11.3f);
-    public static readonly Vector3[] WorkerSpots = { new Vector3(-42.2f, 0, 1.0f), new Vector3(-47.0f, 0, 0.2f), new Vector3(-41.8f, 0, 7.7f) };
+    public static readonly Vector3[] WorkerSpots = { new Vector3(-40.815f, 0, -0.02f), new Vector3(-48.005f, 0, -3.56f), new Vector3(-41.8f, 0, 7.7f) };
     public static readonly Vector3[] GuardRoute =
     {
         new Vector3(-53.5f, 0f, 6.6f), new Vector3(-47f, 0f, 5.4f), new Vector3(-36f, 0f, 6.6f), new Vector3(-44f, 0f, 7.7f)
@@ -55,6 +55,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         rig.name = "Elisa_Controles_Reutilizados";
         player = rig.GetComponentInChildren<PlayerController>();
         var body = player.GetComponent<CharacterController>();
+        if (officialMap) player.SetStandingCapsule(1.8f, -0.6f, 0.35f);
         BTMSkirtClearance.Ensure(player.gameObject);
         body.enabled = false;
         player.transform.position = Spawn + Vector3.up * (body.height * 0.5f - body.center.y + 0.08f);
@@ -256,7 +257,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private void TogglePause()
     {
         paused = !paused;
-        if (pausePanel == null) pausePanel = Popup("PAUSA\n\nWASD — mover    |    Mouse — olhar\nCtrl — alternar agachamento    |    Shift — alternar corrida\nE — conversar / interagir    |    I — inventário\n\nEntregue as cartas e volte à escada da entrada sem ser vista na área dos guardas.\n\n[ESC] Continuar");
+        if (pausePanel == null) pausePanel = Popup("PAUSA\n\nWASD — mover    |    Mouse — olhar\nCtrl — alternar agachamento    |    Shift — correr (segurar)\nE — conversar / interagir    |    I — inventário\n\nEntregue as cartas e volte à escada da entrada sem ser vista na área dos guardas.\n\n[ESC] Continuar");
         pausePanel.SetActive(paused);
         Time.timeScale = paused ? 0 : 1;
         player.enabled = !paused;
@@ -339,16 +340,22 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
 
     private void BuildOfficialFactory(GameObject model)
     {
-        var layout = Instantiate(model, transform);
+        var props = new GameObject("Fabrica_Ato1").AddComponent<A1SceneProps>();
+        props.transform.SetParent(transform, false);
+        props.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        props.Initialize();
+        var layout = Instantiate(model, props.transform);
         layout.name = "Fabrica_Textil_Oficial";
-        layout.transform.SetPositionAndRotation(OfficialMapOffset, Quaternion.identity);
+        layout.transform.localPosition = Vector3.zero;
+        layout.transform.localRotation = Quaternion.identity;
         layout.transform.localScale = Vector3.one;
+        var localPoints = new Dictionary<string, Vector3>();
         foreach (var node in layout.GetComponentsInChildren<Transform>(true))
-            if (node.name.StartsWith("P_")) mapPoints[node.name.Substring(2)] = node.position;
-        var doorLeaf = new System.Text.RegularExpressions.Regex("^(Solid_|Block_|Vis_)?[LR]_?[0-9]+$");
+            if (node.name.StartsWith("P_")) localPoints[node.name.Substring(2)] = node.position;
+        A1FactoryMachinery.Arrange(layout.transform);
         foreach (var filter in layout.GetComponentsInChildren<MeshFilter>(true))
         {
-            if (filter.sharedMesh == null || doorLeaf.IsMatch(filter.name)) continue;
+            if (filter.sharedMesh == null) continue;
             if (filter.name.StartsWith("Solid_"))
                 filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
             else if (filter.name.StartsWith("Block_") && filter.TryGetComponent<MeshRenderer>(out var renderer))
@@ -360,44 +367,22 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
                 hull.AddComponent<BoxCollider>().size = Vector3.Max(bounds.size, Vector3.one * .07f);
             }
         }
+        Vector3 outside = Vector3.forward;
+        if (localPoints.TryGetValue("Entrada", out var entrance) && localPoints.TryGetValue("OlharEntrada", out var look))
+            outside = (entrance - look).normalized;
+        var doors = A1FactoryAccess.Build(props, layout.transform, outside);
+        foreach (var door in doors)
+        {
+            door.ConfigureAccess(false, true);
+            door.SetImmediateOpen(true);
+            if (door.TryGetComponent<A1Interactable>(out var interactable)) { if (Application.isPlaying) Destroy(interactable); else DestroyImmediate(interactable); }
+            if (door.TryGetComponent<BoxCollider>(out var trigger)) { if (Application.isPlaying) Destroy(trigger); else DestroyImmediate(trigger); }
+        }
+        props.transform.position = OfficialMapOffset;
+        Physics.SyncTransforms();
+        foreach (var node in layout.GetComponentsInChildren<Transform>(true))
+            if (node.name.StartsWith("P_")) mapPoints[node.name.Substring(2)] = node.position;
         AddFloorPropColliders(layout);
-
-        var stairs = new GameObject("Bloqueio_Escada", typeof(BoxCollider));
-        stairs.transform.SetParent(layout.transform, false);
-        stairs.transform.position = new Vector3(-44.6f, 2f, -13f);
-        stairs.GetComponent<BoxCollider>().size = new Vector3(4.4f, 4f, 1.9f);
-        stairs.layer = 2;
-
-        var facade = new Bounds();
-        bool hasFacade = false;
-        foreach (string frame in new[] { "Solid_frame1", "Solid_frame" })
-        {
-            var node = FindDeep(layout.transform, frame);
-            if (node == null || !node.TryGetComponent<Renderer>(out var frameRenderer)) continue;
-            var b = frameRenderer.bounds;
-            var seal = new GameObject("Bloqueio_" + frame, typeof(BoxCollider));
-            seal.transform.SetParent(layout.transform, false);
-            seal.transform.position = new Vector3(b.center.x, b.max.y * .5f, b.center.z);
-            seal.GetComponent<BoxCollider>().size = new Vector3(b.size.x + .12f, b.max.y + .16f, .24f);
-            if (hasFacade) facade.Encapsulate(b); else { facade = b; hasFacade = true; }
-        }
-        if (hasFacade && mapPoints.TryGetValue("Entrada", out var entrance) && mapPoints.TryGetValue("OlharEntrada", out var look))
-        {
-            var outside = (entrance - look).normalized;
-            var backdrop = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            backdrop.name = "Fundo_Exterior_Fachada";
-            backdrop.transform.SetParent(layout.transform, false);
-            var backdropCollider = backdrop.GetComponent<Collider>();
-            if (Application.isPlaying) Destroy(backdropCollider); else DestroyImmediate(backdropCollider);
-            var wall = facade.center + outside * 1.65f; wall.y = 2.5f;
-            backdrop.transform.position = wall;
-            backdrop.transform.rotation = Quaternion.LookRotation(outside);
-            backdrop.transform.localScale = new Vector3(facade.size.x + 5f, 5.2f, .18f);
-            var dark = Material(new Color(.012f, .014f, .017f));
-            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
-            if (unlit != null) { dark.shader = unlit; dark.color = new Color(.012f, .014f, .017f); }
-            backdrop.GetComponent<Renderer>().sharedMaterial = dark;
-        }
     }
 
     private static Transform FindDeep(Transform root, string name)
@@ -428,7 +413,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
             foreach (var point in mission)
             {
                 var flat = new Vector3(point.x, bounds.center.y, point.z);
-                if (bounds.SqrDistance(flat) < .9f * .9f) { nearMission = true; break; }
+                if (bounds.SqrDistance(flat) < .45f * .45f) { nearMission = true; break; }
             }
             if (nearMission) continue;
             var hull = new GameObject("Colisao_" + name);

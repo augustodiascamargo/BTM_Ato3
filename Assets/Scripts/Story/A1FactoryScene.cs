@@ -128,7 +128,7 @@ public class A1FactoryScene : MonoBehaviour
             foreach (var point in points.Values)
             {
                 Vector3 flat = new Vector3(point.x, bounds.center.y, point.z);
-                if (bounds.SqrDistance(flat) < .9f * .9f) { nearMission = true; break; }
+                if (bounds.SqrDistance(flat) < .45f * .45f) { nearMission = true; break; }
             }
             if (nearMission) continue;
             var hull = new GameObject("Colisao_" + name);

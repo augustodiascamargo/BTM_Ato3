@@ -138,9 +138,7 @@ public class PlayerController : MonoBehaviour
 
         originalControllerCenterY = controller.center.y;
 
-        crouchControllerCenterY =
-            originalControllerCenterY -
-            (standingHeight - crouchingHeight) / 2f;
+        RecalculateCrouchCenter();
 
         foreach (Transform child in transform)
         {
@@ -152,6 +150,25 @@ public class PlayerController : MonoBehaviour
             visualBaseRotation = child.localRotation;
             break;
         }
+    }
+
+    public void SetStandingCapsule(float height, float centerY, float radius)
+    {
+        if (controller == null) controller = GetComponent<CharacterController>();
+        standingHeight = height;
+        originalControllerCenterY = centerY;
+        controller.height = height;
+        controller.radius = radius;
+        controller.center = new Vector3(controller.center.x, centerY, controller.center.z);
+        crouchingHeight = Mathf.Min(crouchingHeight, height * 0.72f);
+        RecalculateCrouchCenter();
+    }
+
+    private void RecalculateCrouchCenter()
+    {
+        crouchControllerCenterY =
+            originalControllerCenterY -
+            (standingHeight - crouchingHeight) / 2f;
     }
 
     void Update()
@@ -182,8 +199,7 @@ public class PlayerController : MonoBehaviour
             Input.GetAxisRaw("Vertical")
         );
 
-        if (Input.GetKeyDown(KeyCode.LeftShift))
-            sprintToggled = !sprintToggled;
+        sprintToggled = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
         bool isSprinting = sprintToggled && !isCrouching;
 

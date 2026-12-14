@@ -53,7 +53,7 @@ public class A1SceneTransitionController : MonoBehaviour
         gameObject.AddComponent<GraphicRaycaster>();
         canvasGroup = gameObject.AddComponent<CanvasGroup>();
         canvasGroup.alpha = 0f;
-        canvasGroup.blocksRaycasts = true;
+        canvasGroup.blocksRaycasts = false;
         GameObject background = CreateImage("Escurecimento", transform, Color.black);
         Image backgroundImage = background.GetComponent<Image>();
         backgroundImage.raycastTarget = true;
@@ -140,12 +140,14 @@ public class A1SceneTransitionController : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
             canvasGroup.alpha = Mathf.Lerp(fromAlpha, toAlpha, t);
+            canvasGroup.blocksRaycasts = canvasGroup.alpha > .01f;
             SetBarHeight(topBar, Mathf.Lerp(fromBarHeight, toBarHeight, t), true);
             SetBarHeight(bottomBar, Mathf.Lerp(fromBarHeight, toBarHeight, t), false);
             yield return null;
         }
 
         canvasGroup.alpha = toAlpha;
+        canvasGroup.blocksRaycasts = toAlpha > .01f;
         SetBarHeight(topBar, toBarHeight, true);
         SetBarHeight(bottomBar, toBarHeight, false);
     }

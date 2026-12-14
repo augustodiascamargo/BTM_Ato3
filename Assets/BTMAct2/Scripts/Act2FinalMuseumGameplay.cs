@@ -185,16 +185,12 @@ public static class Act2FinalMuseumGameplay
 
     private static Vector3 FindMapMirrorPosition()
     {
-        Transform map = GameObject.Find(MapName).transform;
-
-        foreach (Renderer part in map.GetComponentsInChildren<Renderer>())
+        Renderer glass = Act2MuseumOfficialMap.MirrorGlass(GameObject.Find(MapName).transform);
+        if (glass != null)
         {
-            if (Act2MuseumOfficialMap.IsPiece(part.name, "Vishhhh:pDisc2"))
-            {
-                Vector3 position = part.bounds.center;
-                position.y = Mathf.Min(position.y, 0.8f);
-                return position;
-            }
+            Vector3 position = glass.bounds.center;
+            position.y = Mathf.Min(position.y, 0.8f);
+            return position;
         }
 
         Debug.LogWarning("Superfície do espelho não encontrada. Usando a posição medida no FBX final.");
@@ -281,6 +277,14 @@ public static class Act2FinalMuseumGameplay
 
     private static void AddThrowable(Transform root, string name, Vector3 position)
     {
+        RaycastHit[] hits = Physics.RaycastAll(position + Vector3.up * 0.6f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider.GetComponentInParent<CharacterController>() != null || hit.normal.y < 0.6f) continue;
+            position.y = hit.point.y + 0.092f;
+            break;
+        }
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
         go.tag = "Throwable";
@@ -335,8 +339,35 @@ public static class Act2FinalMuseumGameplay
         Vector3 center = Vector3.zero;
         Quaternion rotation = Quaternion.identity;
         bool found = false;
+        var walls = new List<RaycastHit>();
+        Vector3 eye = new Vector3(spawn.x, floor + 1.0f, spawn.z);
+        for (int i = 0; i < 16; i++)
+        {
+            Vector3 direction = Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward;
+            if (Physics.Raycast(eye, direction, out RaycastHit wall, 3.5f, ~0, QueryTriggerInteraction.Ignore) &&
+                Mathf.Abs(wall.normal.y) < 0.2f && wall.collider.bounds.size.magnitude > 3f &&
+                wall.collider.GetComponentInParent<CharacterController>() == null)
+                walls.Add(wall);
+        }
+        walls.Sort((a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit wall in walls)
+        {
+            Vector3 normal = Vector3.ProjectOnPlane(wall.normal, Vector3.up).normalized;
+            if (normal.sqrMagnitude < 0.5f) continue;
+            Vector3 c = new Vector3(wall.point.x, floor, wall.point.z) + normal * (half.z + 0.05f);
+            Quaternion r = Quaternion.LookRotation(normal, Vector3.up);
+            bool blocked = false;
+            foreach (Collider hit in Physics.OverlapBox(c + Vector3.up * (half.y + 0.05f), half + new Vector3(0.08f, -0.02f, 0f), r, ~0, QueryTriggerInteraction.Ignore))
+                if (hit.GetComponentInParent<CharacterController>() == null) { blocked = true; break; }
+            if (blocked) continue;
+            center = c;
+            rotation = r;
+            found = true;
+            break;
+        }
         foreach (float distance in new[] { 1.0f, 1.25f, 1.6f, 2.0f })
         {
+            if (found) break;
             foreach (Vector3 offset in offsets)
             {
                 Vector3 c = new Vector3(spawn.x, floor, spawn.z) + offset * distance;
@@ -388,10 +419,8 @@ public static class Act2FinalMuseumGameplay
     private static void AddMirrorStand(Transform root)
     {
         GameObject map = GameObject.Find(MapName);
-        if (map == null) return;
-        Renderer disc = null;
-        foreach (Renderer part in map.GetComponentsInChildren<Renderer>())
-            if (Act2MuseumOfficialMap.IsPiece(part.name, "Vishhhh:pDisc2")) { disc = part; break; }
+        if (map == null || Act2MuseumOfficialMap.MirrorInDisplay) return;
+        Renderer disc = Act2MuseumOfficialMap.MirrorGlass(map.transform);
         if (disc == null) return;
 
         Bounds mirror = disc.bounds;
@@ -1136,13 +1165,7 @@ public sealed class Act2MapMirrorInteraction : MonoBehaviour
         {
             GameObject map = GameObject.Find("Museu_Ato2Novo1");
 
-            if (map != null)
-                foreach (Renderer part in map.GetComponentsInChildren<Renderer>())
-                    if (Act2MuseumOfficialMap.IsPiece(part.name, "Vishhhh:pDisc2"))
-                    {
-                        mirrorSurface = part;
-                        break;
-                    }
+            if (map != null) mirrorSurface = Act2MuseumOfficialMap.MirrorGlass(map.transform);
         }
 
         if (mirrorSurface == null) return false;
@@ -1164,6 +1187,7 @@ public sealed class Act2MapMirrorInteraction : MonoBehaviour
         {
             if (hit.transform == player || hit.transform.IsChildOf(player)) continue;
             if (hit.transform == mirrorSurface.transform || hit.transform.IsChildOf(mirrorSurface.transform)) continue;
+            if (hit.distance > ray.magnitude - 0.4f) continue;
 
             return false;
         }

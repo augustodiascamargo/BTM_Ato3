@@ -44,6 +44,7 @@ public static class Act3MuseumCutsceneBuilder
         Transform props = new GameObject("Objetos_Cutscene").transform;
         if (mirror != null)
         {
+            MirrorPedestal(props, MirrorOnTable);
             LayOnTable(mirror, MirrorOnTable);
             CrackMirror(mirror);
         }
@@ -588,6 +589,21 @@ public static class Act3MuseumCutsceneBuilder
         else
             open.SetActive(false);
         return root;
+    }
+
+    static void MirrorPedestal(Transform parent, Vector3 top)
+    {
+        Transform root = new GameObject("Pedestal_Espelho").transform;
+        root.SetParent(parent, false);
+        Material wood = Mat("Madeira_Movel", new Color(0.32f, 0.2f, 0.12f), 0.35f);
+        Material dark = Mat("Madeira_Escura", new Color(0.18f, 0.11f, 0.07f), 0.3f);
+        Material cloth = Mat("Veludo_Vermelho", new Color(0.42f, 0.05f, 0.06f), 0.15f);
+        float plate = top.y - 0.04f;
+        float column = plate - 0.02f - (Floor + 0.07f);
+        Box(root, "Pedestal_Base", new Vector3(top.x, Floor + 0.035f, top.z), new Vector3(0.6f, 0.07f, 0.6f), dark);
+        Box(root, "Pedestal_Coluna", new Vector3(top.x, Floor + 0.07f + column * 0.5f, top.z), new Vector3(0.44f, column, 0.44f), wood);
+        Box(root, "Pedestal_Tampo", new Vector3(top.x, plate - 0.01f, top.z), new Vector3(0.56f, 0.02f, 0.56f), dark);
+        Box(root, "Pedestal_Almofada", new Vector3(top.x, top.y - 0.02f, top.z), new Vector3(0.44f, 0.04f, 0.44f), cloth);
     }
 
     static void SmallTable(Transform parent, string name, Vector3 floorPoint, Vector3 size)

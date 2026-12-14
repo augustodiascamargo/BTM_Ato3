@@ -86,8 +86,8 @@ public static class Act2FactoryValidation
             check(surface != null && surface.navMeshData != null, "NavMesh do cenário foi gerado.");
 
             var colliders = root.GetComponentsInChildren<Collider>();
-            check(root.transform.Find("Fabrica_Textil_Oficial") != null || root.transform.Find("Fabrica_Textil") != null,
-                "Mapa da fábrica instanciado (oficial do Ato 1: " + (root.transform.Find("Fabrica_Textil_Oficial") != null ? "sim" : "não, mapa antigo") + ").");
+            check(root.transform.Find("Fabrica_Ato1/Fabrica_Textil_Oficial") != null || root.transform.Find("Fabrica_Textil") != null,
+                "Mapa da fábrica instanciado (oficial do Ato 1: " + (root.transform.Find("Fabrica_Ato1/Fabrica_Textil_Oficial") != null ? "sim" : "não, mapa antigo") + ").");
             check(colliders.Count(c => c is MeshCollider && c.enabled && !c.isTrigger) > 100, "Mapa com colisões sólidas.");
             check(Act2FactoryGameplay.InRestrictedArea(Act2FactoryGameplay.WorkerSpots[2]) &&
                   !Act2FactoryGameplay.InRestrictedArea(Act2FactoryGameplay.WorkerSpots[0]) &&

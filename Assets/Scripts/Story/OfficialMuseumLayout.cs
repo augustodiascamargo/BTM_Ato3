@@ -185,20 +185,43 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
         var furniture = new GameObject(EnlargedFurnitureName).transform;
         furniture.SetParent(room, false);
         var pieces = new List<Transform>();
-        var targets = new List<Vector3>();
-        Vector3 monitorShift = Vector3.zero;
+        var local = new List<Bounds>();
         foreach (Transform child in model)
         {
-            if (shell.Contains(child.name)) continue;
-            Vector3 world = PieceCenter(child);
-            Vector3 center = room.InverseTransformPoint(world);
-            float x = center.x < -.55f ? center.x + leftShift : center.x > .55f ? center.x + rightShift
-                : doorX + (center.x - doorX) * scale;
-            float z = center.z > 2.1f ? center.z + (scale - 1f) * SecurityRoomSide : center.z < 1f ? center.z : center.z * scale;
-            Vector3 target = room.TransformPoint(new Vector3(x, center.y, z));
+            if (shell.Contains(child.name) || child.GetComponentsInChildren<Renderer>().Length == 0) continue;
             pieces.Add(child);
+            local.Add(LocalBounds(room, child));
+        }
+        var group = new int[pieces.Count];
+        for (int i = 0; i < group.Length; i++) group[i] = i;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var grown = local[i];
+            grown.Expand(.04f);
+            for (int j = i + 1; j < pieces.Count; j++)
+                if (grown.Intersects(local[j])) group[Root(group, j)] = Root(group, i);
+        }
+        var groupBounds = new Dictionary<int, Bounds>();
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            int root = Root(group, i);
+            if (groupBounds.TryGetValue(root, out var b)) { b.Encapsulate(local[i]); groupBounds[root] = b; }
+            else groupBounds[root] = local[i];
+        }
+        var targets = new List<Vector3>();
+        Vector3 monitorShift = Vector3.zero;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var bounds = groupBounds[Root(group, i)];
+            bool left = bounds.min.x < -half + .35f, right = bounds.max.x > half - .35f;
+            float dx = left && !right ? leftShift : right && !left ? rightShift
+                : doorX + (bounds.center.x - doorX) * scale - bounds.center.x;
+            float dz = bounds.max.z > SecurityRoomSide - .35f ? (scale - 1f) * SecurityRoomSide
+                : bounds.min.z < .5f ? 0f : bounds.center.z * (scale - 1f);
+            Vector3 world = PieceCenter(pieces[i]);
+            Vector3 target = room.TransformPoint(room.InverseTransformPoint(world) + new Vector3(dx, 0f, dz));
             targets.Add(target);
-            if (child.name == "Monitor") monitorShift = target - world;
+            if (pieces[i].name == "Monitor") monitorShift = target - world;
         }
 
         var console = room.Find("Acionar_Console");
@@ -242,6 +265,26 @@ public sealed class OfficialMuseumLayout : MonoBehaviour
             }
             renderer.sharedMaterials = materials;
         }
+    }
+
+    static int Root(int[] group, int i)
+    {
+        while (group[i] != i) i = group[i] = group[group[i]];
+        return i;
+    }
+
+    static Bounds LocalBounds(Transform room, Transform piece)
+    {
+        var renderers = piece.GetComponentsInChildren<Renderer>();
+        var world = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++) world.Encapsulate(renderers[i].bounds);
+        var result = new Bounds(room.InverseTransformPoint(world.center), Vector3.zero);
+        for (int c = 0; c < 8; c++)
+        {
+            var corner = world.center + Vector3.Scale(world.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
+            result.Encapsulate(room.InverseTransformPoint(corner));
+        }
+        return result;
     }
 
     static Vector3 PieceCenter(Transform piece)

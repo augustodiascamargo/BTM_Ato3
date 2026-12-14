@@ -79,7 +79,7 @@ public static class A1MuseumStorySet
         }
     }
 
-    static void PlaceHandMirror(Transform mirror, Transform displayCase, bool reformulated)
+    internal static void PlaceHandMirror(Transform mirror, Transform displayCase, bool reformulated, Transform space = null)
     {
         if (mirror == null || displayCase == null) return;
         var mesh = displayCase.GetComponent<MeshFilter>().sharedMesh;
@@ -96,8 +96,9 @@ public static class A1MuseumStorySet
             Vector3 support = new Vector3(cushion.center.x, cushion.max.y, cushion.center.z);
             if (reformulated)
             {
-                mirror.rotation = Quaternion.Euler(42f, 190f, 0f);
-                support = cushion.center + new Vector3(.008f, -.014f, .062f);
+                var offset = new Vector3(.008f, -.014f, .062f);
+                mirror.rotation = (space != null ? space.rotation : Quaternion.identity) * Quaternion.Euler(42f, 190f, 0f);
+                support = cushion.center + (space != null ? space.TransformVector(offset) : offset);
             }
             var fitted = A1OfficialItems.BoundsOf(mirror.GetComponentsInChildren<MeshRenderer>());
             mirror.position += support - new Vector3(fitted.center.x, fitted.min.y, fitted.center.z);

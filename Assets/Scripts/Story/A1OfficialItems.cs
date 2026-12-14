@@ -39,29 +39,38 @@ internal static class A1OfficialItems
     {
         var animator = player.GetComponent<Animator>();
         if (animator == null || !animator.isHuman) return;
-        var chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+        var chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
+        if (chest == null) chest = animator.GetBoneTransform(HumanBodyBones.Chest);
         var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
         if (chest == null || neck == null) return;
-        var necklace = Create(Necklace, chest);
+        var necklace = Create(Necklace, player.transform);
         if (necklace == null) return;
         necklace.name = "Colar_Elisa_Fabrica";
-        var character = player.transform;
-        necklace.transform.localScale = Vector3.one * (character.lossyScale.y / chest.lossyScale.y);
+        necklace.transform.localScale = Vector3.one;
+        necklace.AddComponent<A1NecklaceFit>().Configure(player, neck, chest);
+    }
 
+    internal static void FitNecklace(A1PlayerController player, Transform necklace, Transform neck, Transform chest)
+    {
+        var character = player.transform;
+        float body = character.lossyScale.y;
+        necklace.SetParent(character, true);
+        necklace.localScale = Vector3.one;
         Vector3 forward = Vector3.ProjectOnPlane(character.forward, Vector3.up).normalized;
-        float scale = necklace.transform.lossyScale.y;
-        float clasp = neck.position.y - .035f * character.lossyScale.y;
+        float scale = necklace.lossyScale.y;
+        float clasp = neck.position.y - .03f * body;
         float pendant = clasp - .23f * scale;
-        float neckFront = .075f * character.lossyScale.y, chestFront = .125f * character.lossyScale.y;
+        float neckFront = .06f * body, chestFront = .1f * body;
         if (FrontOfBody(player.gameObject, neck.position, forward, clasp, out float measuredNeck))
             neckFront = measuredNeck;
         if (FrontOfBody(player.gameObject, neck.position, forward, pendant, out float measuredChest))
             chestFront = measuredChest;
-        neckFront += .008f;
-        chestFront += .012f;
-        float tilt = Mathf.Clamp(Mathf.Atan2(chestFront - neckFront, .23f * scale) * Mathf.Rad2Deg, 0f, 40f);
+        neckFront = Mathf.Clamp(neckFront, .035f * body, .085f * body) + .006f * body;
+        chestFront = Mathf.Clamp(chestFront, neckFront, neckFront + .07f * body) + .008f * body;
+        float tilt = Mathf.Clamp(Mathf.Atan2(chestFront - neckFront, .23f * scale) * Mathf.Rad2Deg, 0f, 32f);
         Vector3 anchor = new Vector3(neck.position.x, clasp, neck.position.z) + forward * neckFront;
-        necklace.transform.SetPositionAndRotation(anchor, character.rotation * Quaternion.Euler(tilt, 180f, 0f));
+        necklace.SetPositionAndRotation(anchor, Quaternion.LookRotation(forward) * Quaternion.Euler(tilt, 180f, 0f));
+        necklace.SetParent(chest, true);
     }
 
     static bool FrontOfBody(GameObject body, Vector3 neck, Vector3 forward, float height, out float distance)
