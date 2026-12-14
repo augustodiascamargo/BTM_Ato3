@@ -7,7 +7,13 @@ using UnityEngine.UI;
 
 public sealed class Act3Cards : MonoBehaviour
 {
-    public static bool IsPlaying { get; private set; }
+    static bool playing;
+    static Act3Cards current;
+    public static bool IsPlaying
+    {
+        get => playing && current != null && current.isActiveAndEnabled;
+        private set { playing = value; }
+    }
 
     string title;
     string[] lines;
@@ -30,6 +36,7 @@ public sealed class Act3Cards : MonoBehaviour
 
     void Start()
     {
+        current = this;
         IsPlaying = true;
         Time.timeScale = 0f;
         PauseGameplay();
@@ -39,7 +46,7 @@ public sealed class Act3Cards : MonoBehaviour
 
     void OnDestroy()
     {
-        if (IsPlaying)
+        if (playing && current == this)
         {
             IsPlaying = false;
             Time.timeScale = 1f;

@@ -95,6 +95,7 @@ public static class Act3CharacterImporter
     }
 
     public const string LibraryPath = "Assets/BTMAct3/Resources/TeamCharacterLibrary.asset";
+    public const string OfficialElisaPath = "Assets/Characters/Elisa/Elisa.prefab";
 
     [MenuItem("Beyond The Mirror/Ato 3/5b. Atualizar biblioteca de personagens", priority = 7)]
     public static void BuildLibrary()
@@ -111,6 +112,8 @@ public static class Act3CharacterImporter
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(spec.Name));
             if (prefab != null) entries.Add(new TeamCharacterLibrary.Entry { name = spec.Name, prefab = prefab });
         }
+        GameObject official = AssetDatabase.LoadAssetAtPath<GameObject>(OfficialElisaPath);
+        if (official != null) entries.Add(new TeamCharacterLibrary.Entry { name = "ElisaOficial", prefab = official });
         library.characters = entries.ToArray();
         EditorUtility.SetDirty(library);
         AssetDatabase.SaveAssets();

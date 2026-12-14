@@ -7,7 +7,13 @@ using UnityEngine.UI;
 
 public sealed class Act3CombatIntro : MonoBehaviour
 {
-    public static bool IsPlaying { get; private set; }
+    static bool playing;
+    static Act3CombatIntro current;
+    public static bool IsPlaying
+    {
+        get => playing && current != null && current.isActiveAndEnabled;
+        private set { playing = value; }
+    }
 
     const float EnemySeconds = 2.0f, HeroSeconds = 1.7f, ReturnSeconds = 0.9f;
 
@@ -68,6 +74,7 @@ public sealed class Act3CombatIntro : MonoBehaviour
             Finish();
             return;
         }
+        current = this;
         IsPlaying = true;
         gameplayPosition = cam.transform.position;
         gameplayRotation = cam.transform.rotation;
@@ -82,7 +89,7 @@ public sealed class Act3CombatIntro : MonoBehaviour
 
     void OnDestroy()
     {
-        if (IsPlaying)
+        if (playing && current == this)
         {
             IsPlaying = false;
             Time.timeScale = previousTimeScale;
@@ -173,7 +180,7 @@ public sealed class Act3CombatIntro : MonoBehaviour
     {
         if (cam != null)
             cam.transform.SetPositionAndRotation(gameplayPosition, gameplayRotation);
-        if (IsPlaying)
+        if (playing && current == this)
         {
             IsPlaying = false;
             Time.timeScale = previousTimeScale;

@@ -15,6 +15,8 @@ MonoBehaviour:
   characters:
   - name: Elisa
     prefab: {fileID: 508408321633569978, guid: 35b345c7da1243b42a3eb150d472663b, type: 3}
+  - name: ElisaOficial
+    prefab: {fileID: 6052270912041282563, guid: bd6582363782f7a4fbb69d77536071bb, type: 3}
   - name: Ethan
     prefab: {fileID: 7208589481303667647, guid: 84c223fa6a3bd5a4d9d7dde3ab42ae22, type: 3}
   - name: GuardaMuseu1

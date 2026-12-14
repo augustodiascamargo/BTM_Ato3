@@ -90,9 +90,6 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         CreateWorker(1, "Trabalhadora — sala das linhas", WorkerSpots[1], 270f, npcController, "OperariaTextil", new Color(.98f, .83f, .73f));
         CreateWorker(2, "Trabalhadora — outras fábricas", WorkerSpots[2], 180f, npcController, "OperariaTextil", new Color(.82f, .95f, .79f));
         CreateGuard(npcController);
-        Act2DistractionProps.Create(transform, new Vector3(-53.9f, 0.25f, -1.0f), null);
-        Act2DistractionProps.Create(transform, new Vector3(-35.6f, 0.25f, -3.0f), null);
-        Act2DistractionProps.Create(transform, new Vector3(-49.0f, 0.25f, 4.9f), null);
         Physics.SyncTransforms();
         foreach (var recipient in recipients) BTMNpcClearance.PushOutOfProps(recipient.transform);
         CreateStation("Diario_Consulta", DiaryPosition(), false);
@@ -334,7 +331,11 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         if (officialMap) { surface.overrideVoxelSize = true; surface.voxelSize = 0.1f; }
         surface.BuildNavMesh();
+        if (guardAgent != null && !MuseumPassiveGuard.PlaceAgent(guardAgent, GuardRoute[0], 4f))
+            Debug.LogWarning("[Ato 2] O guarda da fábrica não encontrou a malha de navegação perto do portão de carga.");
     }
+
+    private NavMeshAgent guardAgent;
 
     private readonly Dictionary<string, Vector3> mapPoints = new Dictionary<string, Vector3>();
 
@@ -570,9 +571,11 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
     private void CreateGuard(RuntimeAnimatorController controller)
     {
         var go = Character("Guarda_Portao_De_Carga", GuardRoute[0], new Color(0.65f, 0.17f, 0.14f), controller, "GuardaFabrica1");
+        go.SetActive(false);
         var guard = go.AddComponent<MuseumGuard>(); guard.SetWatchDirection(90);
         var agent = go.AddComponent<NavMeshAgent>(); agent.baseOffset = 1.5f;
-        if (NavMesh.SamplePosition(GuardRoute[0], out NavMeshHit hit, 1, NavMesh.AllAreas)) agent.Warp(hit.position);
+        agent.enabled = false;
+        guardAgent = agent;
         var points = new List<Transform>();
         foreach (var point in GuardRoute)
         {
@@ -581,6 +584,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         }
         go.AddComponent<MuseumPassiveGuard>().Configure(points.ToArray(), 3f);
         go.AddComponent<Act2FactoryGuard>().Configure(this, guard, player.transform);
+        go.SetActive(true);
     }
 
     private void BuildHud()

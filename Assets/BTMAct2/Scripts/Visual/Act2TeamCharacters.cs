@@ -10,6 +10,7 @@ public sealed class Act2TeamCharacters : MonoBehaviour
 
     static readonly string[] MuseumGuards = { "GuardaMuseu1", "GuardaMuseu2", "GuardaMuseu3" };
     const string ActOnePrefix = "Ato1:";
+    const string OfficialElisa = "ElisaOficial";
     static readonly string[] ActOneMuseumGuards = { "Guarda", "Guarda2" };
     static readonly string[] FactoryGuards = { "GuardaFabrica1", "GuardaFabrica2", "GuardaFabrica3" };
 
@@ -96,7 +97,7 @@ public sealed class Act2TeamCharacters : MonoBehaviour
         bool guard = animator.GetComponentInParent<MuseumGuard>() != null || animator.GetComponentInParent<MuseumPassiveGuard>() != null;
         if (factory)
         {
-            if (player) { ratio = 0.92f; return "Elisa"; }
+            if (player) { ratio = 0.95f; return TeamCharacterLibrary.Get(OfficialElisa) != null ? OfficialElisa : "Elisa"; }
             if (guard) return FactoryGuards[factoryGuardIndex++ % FactoryGuards.Length];
             ratio = 0.94f;
             return animator.name.Contains("máquinas") ? "TrabalhadoraFabrica" : "TrabalhadoraTextil";
@@ -125,6 +126,20 @@ public sealed class Act2TeamCharacters : MonoBehaviour
         GameObject swapped = prefab != null ? TeamModelSwap.Apply(animator, prefab, ratio) : null;
         if (swapped == null) return;
         foreach (Renderer r in swapped.GetComponentsInChildren<Renderer>()) r.SetPropertyBlock(null);
+        if (model == OfficialElisa) UseActOneAnimation(animator, swapped);
+    }
+
+    static void UseActOneAnimation(Animator driver, GameObject swapped)
+    {
+        var controller = Resources.Load<RuntimeAnimatorController>("CombatFemale");
+        Animator animator = swapped.GetComponent<Animator>();
+        if (controller == null || animator == null) return;
+        animator.runtimeAnimatorController = controller;
+        animator.Rebind();
+        animator.Update(0f);
+        var bridge = swapped.GetComponent<Act2EthanAnimatorBridge>();
+        if (bridge != null) Destroy(bridge);
+        swapped.AddComponent<Act2ElisaAnimatorBridge>().Bind(driver.GetComponentInParent<PlayerController>(), animator);
     }
 
     void ReplaceCleaner()

@@ -19,38 +19,52 @@ public sealed class BTMPauseMenu : MonoBehaviour
     float previousTimeScale = 1f;
     bool previousCursorVisible;
     CursorLockMode previousCursorLock;
-    bool runningLastFrame;
+    int blockedFrame = -10;
+    bool inGameplayScene = true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Register()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
     }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AfterFirstScene() => Prepare(SceneManager.GetActiveScene());
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode != LoadSceneMode.Single) return;
-        bool gameplay = System.Array.IndexOf(Scenes, scene.name) >= 0;
+        if (mode == LoadSceneMode.Single) Prepare(scene);
+    }
+
+    static void OnActiveSceneChanged(Scene previous, Scene next) => Prepare(next);
+
+    static bool IsGameplay(string sceneName) => System.Array.IndexOf(Scenes, sceneName) >= 0;
+
+    static void Prepare(Scene scene)
+    {
+        if (!scene.IsValid()) return;
+        bool gameplay = IsGameplay(scene.name);
         if (instance == null)
         {
             if (!gameplay) return;
             var go = new GameObject("Menu_Pausa");
             DontDestroyOnLoad(go);
             go.AddComponent<BTMPauseMenu>();
+            Debug.Log("[Pausa] Menu de pausa pronto em " + scene.name);
         }
         instance.inGameplayScene = gameplay;
         instance.ForceClose();
     }
-
-    bool inGameplayScene = true;
 
     void Awake() => instance = this;
 
     void ForceClose()
     {
         open = false;
-        runningLastFrame = false;
+        blockedFrame = Time.frameCount;
         AudioListener.pause = false;
         if (canvas != null) canvas.gameObject.SetActive(false);
     }
@@ -63,55 +77,68 @@ public sealed class BTMPauseMenu : MonoBehaviour
         if (canvas != null) Destroy(canvas.gameObject);
     }
 
+    static bool EscapePressed()
+    {
+        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) return true;
+        try { return Input.GetKeyDown(KeyCode.Escape); }
+        catch (System.InvalidOperationException) { return false; }
+    }
+
     void Update()
     {
+        if (!inGameplayScene && IsGameplay(SceneManager.GetActiveScene().name)) inGameplayScene = true;
         if (!inGameplayScene) return;
-        bool escape = UnityEngine.InputSystem.Keyboard.current != null
-            ? UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame
-            : Input.GetKeyDown(KeyCode.Escape);
-        if (open)
+        if (!EscapePressed())
         {
-            if (escape) SetOpen(false);
-            else if (canvas != null && (!canvas.enabled || !canvas.gameObject.activeInHierarchy))
+            if (open && canvas != null && (!canvas.enabled || !canvas.gameObject.activeInHierarchy))
             {
                 canvas.gameObject.SetActive(true);
                 Show();
             }
+            return;
         }
-        else if (escape && runningLastFrame && CanOpen())
+        if (open)
         {
-            SetOpen(true);
+            SetOpen(false);
+            return;
         }
-        else if (escape && !open)
+        string reason = BlockReason();
+        if (reason == null && blockedFrame >= Time.frameCount - 1) reason = "outra tela acabou de ser fechada com o mesmo Esc";
+        if (reason != null)
         {
-            string reason = BlockReason();
-            if (reason != null) Debug.Log("[Pausa] Esc ignorado: " + reason);
+            Debug.Log("[Pausa] Esc ignorado em " + SceneManager.GetActiveScene().name + ": " + reason);
+            return;
         }
+        SetOpen(true);
     }
 
     static string BlockReason()
     {
-        if (Time.timeScale <= 0f) return "o jogo já está parado (timeScale 0) por outra tela";
-        if (Act3Cards.IsPlaying) return "cartela do Ato 3";
         if (BTMLoadingScreen.IsLoading) return "tela de carregamento";
-        if (Act3CombatIntro.IsPlaying) return "apresentação de combate";
-        if (GameObject.Find("TelaGameOver") != null || GameObject.Find("Tela_Derrota") != null) return "tela de derrota aberta";
-        if (MuseumDialogueUI.IsOpen) return "diálogo do Ato 1 aberto";
-        if (PlayerInventory.IsOpen || Act2Inventory.IsOpen) return "inventário aberto";
-        if (A1PickupToastUI.IsOpen || (PickupToastUI.IsOpen && !PickupToastUI.IsLiveConversation)) return "cartão de leitura aberto";
-        if (MuseumExhibitUI.IsOpen) return "placa de peça do museu aberta";
+        if (GameObject.Find(BTMDefeatScreen.ObjectName) != null || GameObject.Find("Tela_Derrota") != null) return "tela de derrota aberta";
+        if (Time.timeScale > 0f) return null;
+        if (Act3Cards.IsPlaying) return "o jogo está parado pela cartela do Ato 3";
+        if (Act3CombatIntro.IsPlaying) return "o jogo está parado pela apresentação de combate";
+        if (MuseumDialogueUI.IsOpen) return "o jogo está parado pelo diálogo do Ato 1";
+        if (PlayerInventory.IsOpen || Act2Inventory.IsOpen) return "o jogo está parado pelo inventário";
+        if (A1PickupToastUI.IsOpen || PickupToastUI.IsOpen) return "o jogo está parado pelo cartão de leitura";
+        if (MuseumExhibitUI.IsOpen) return "o jogo está parado pela placa de peça do museu";
         if ((A1JournalUI.Instance != null && A1JournalUI.Instance.IsReading) || (JournalUI.Instance != null && JournalUI.Instance.IsReading))
-            return "diário aberto";
-        return null;
+            return "o jogo está parado pelo diário";
+        return "o jogo está parado (timeScale 0) por outra tela";
     }
 
-    void LateUpdate() => runningLastFrame = !open && Time.timeScale > 0f && CanOpen();
-
-    static bool CanOpen()
+    void LateUpdate()
     {
-        if (BTMLoadingScreen.IsLoading || Act3CombatIntro.IsPlaying || Act3Cards.IsPlaying) return false;
-        if (GameObject.Find("TelaGameOver") != null || GameObject.Find("Tela_Derrota") != null) return false;
-        return Time.timeScale > 0f;
+        if (open)
+        {
+            if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+            if (!Cursor.visible) Cursor.visible = true;
+            if (Time.timeScale != 0f) Time.timeScale = 0f;
+            return;
+        }
+        if (inGameplayScene && BlockReason() != null) blockedFrame = Time.frameCount;
     }
 
     void SetOpen(bool value)
@@ -119,8 +146,19 @@ public sealed class BTMPauseMenu : MonoBehaviour
         if (open == value) return;
         if (value)
         {
-            Build();
-            BTMPaperUI.EnsureEventSystem();
+            try
+            {
+                Build();
+            }
+            catch (System.Exception error)
+            {
+                Debug.LogException(error);
+                if (canvas != null) Destroy(canvas.gameObject);
+                canvas = null;
+                BuildPlain();
+            }
+            try { BTMPaperUI.EnsureEventSystem(); }
+            catch (System.Exception error) { Debug.LogException(error); }
             previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
             previousCursorVisible = Cursor.visible;
             previousCursorLock = Cursor.lockState;
@@ -142,7 +180,50 @@ public sealed class BTMPauseMenu : MonoBehaviour
         {
             Show();
             BTMPaperUI.Select(continueButton);
-            Debug.Log("[Pausa] Menu aberto em " + SceneManager.GetActiveScene().name + " (canvas ativo: " + canvas.isActiveAndEnabled + ", ordem " + canvas.sortingOrder + ")");
+            Debug.Log("[Pausa] Menu aberto em " + SceneManager.GetActiveScene().name + " (canvas ativo: " + canvas.isActiveAndEnabled + ")");
+        }
+    }
+
+    void BuildPlain()
+    {
+        var go = new GameObject("Tela_Pausa", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        go.transform.SetParent(transform, false);
+        canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 5500;
+        var scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        var back = new GameObject("Fundo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        back.transform.SetParent(go.transform, false);
+        back.color = new Color(0.04f, 0.05f, 0.05f, 0.85f);
+        back.rectTransform.anchorMin = Vector2.zero;
+        back.rectTransform.anchorMax = Vector2.one;
+        back.rectTransform.offsetMin = back.rectTransform.offsetMax = Vector2.zero;
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        string[] labels = { "Continuar", "Recomeçar a fase", "Menu inicial", "Sair do jogo" };
+        UnityEngine.Events.UnityAction[] actions = { () => SetOpen(false), Restart, () => Leave("MenuInicial"), Quit };
+        for (int i = 0; i < labels.Length; i++)
+        {
+            var buttonObject = new GameObject("Botao_" + labels[i], typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(go.transform, false);
+            var rect = buttonObject.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(520f, 70f);
+            rect.anchoredPosition = new Vector2(0f, 120f - i * 90f);
+            buttonObject.GetComponent<Image>().color = new Color(0.3f, 0.22f, 0.14f, 0.95f);
+            var button = buttonObject.GetComponent<Button>();
+            button.onClick.AddListener(actions[i]);
+            if (i == 0) continueButton = button;
+            var text = new GameObject("Rotulo", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            text.transform.SetParent(buttonObject.transform, false);
+            text.rectTransform.anchorMin = Vector2.zero;
+            text.rectTransform.anchorMax = Vector2.one;
+            text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
+            text.font = font;
+            text.fontSize = 30;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = new Color(0.95f, 0.91f, 0.82f);
+            text.text = labels[i];
         }
     }
 
