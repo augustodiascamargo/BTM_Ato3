@@ -15,6 +15,9 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
     private bool complete;
     private RectTransform sheet;
     private RectTransform reflection;
+    private Image glassImage;
+    private Sprite elisaMirror, ethanMirror;
+    private float speakerPulse;
     private float mirrorTime;
 
     private readonly string[] speakers = { "ELISA", "ELISA", "ELISA", "ETHAN", "ETHAN", "ELISA", "ELISA" };
@@ -69,6 +72,9 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
         if (art != null) { glass.sprite = art; glass.preserveAspect = true; }
         else { glass.sprite = Oval(); glass.color = new Color(0.25f, 0.4f, 0.48f); }
         reflection = glass.rectTransform;
+        glassImage = glass;
+        elisaMirror = OfficialPlayerHud.LoadSprite("MirrorElisa");
+        ethanMirror = OfficialPlayerHud.LoadSprite("MirrorEthan");
         var caption = BTMPaperUI.Text("Objeto", mirror.transform, "ESPELHO DE MÃO", 19f, GamePalette.Gold, 0f, 30f, 0f, 420f);
         BTMPaperUI.Set(caption.rectTransform, Vector2.one * .5f, Vector2.one * .5f, Vector2.one * .5f, new Vector2(0, -260), new Vector2(420, 30));
         caption.alignment = TextAlignmentOptions.Center;
@@ -120,6 +126,7 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
             title.text = speakers[i]; speech.text = lines[i];
             bool ethan = speakers[i] == "ETHAN";
             title.color = ethan ? new Color(0.65f, 0.82f, 0.94f) : GamePalette.Gold;
+            ShowSpeaker(ethan);
             hint.text = "ESPAÇO  ·  PRÓXIMA FALA   " + (i + 1) + "/" + lines.Length;
             yield return WaitForAdvance();
         }
@@ -133,6 +140,17 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
 
     private const string NextActScene = "Act3_Fabrica_Metalurgia";
 
+    private void ShowSpeaker(bool ethan)
+    {
+        Sprite face = ethan ? ethanMirror : elisaMirror;
+        if (glassImage == null || face == null || glassImage.sprite == face) return;
+        glassImage.sprite = face;
+        glassImage.color = Color.white;
+        glassImage.preserveAspect = true;
+        reflection.sizeDelta = new Vector2(420, 460);
+        speakerPulse = 1f;
+    }
+
     private IEnumerator WaitForAdvance()
     {
         yield return null;
@@ -144,7 +162,9 @@ public sealed class Act2ElisaAfterLetters : MonoBehaviour
         if (mirror != null && mirror.activeSelf)
         {
             mirrorTime += Time.unscaledDeltaTime;
-            reflection.localScale = Vector3.one * (1f + Mathf.Sin(mirrorTime * 1.8f) * 0.012f);
+            speakerPulse = Mathf.MoveTowards(speakerPulse, 0f, Time.unscaledDeltaTime * 3f);
+            reflection.localScale = Vector3.one * (1f + Mathf.Sin(mirrorTime * 1.8f) * 0.012f + speakerPulse * speakerPulse * 0.05f);
+            if (glassImage != null) glassImage.color = Color.Lerp(Color.white, new Color(1f, 1f, 1f, 0.35f), speakerPulse * speakerPulse);
         }
         if (!complete || Keyboard.current == null) return;
         if (Keyboard.current.spaceKey.wasPressedThisFrame && Application.CanStreamedLevelBeLoaded(NextActScene))

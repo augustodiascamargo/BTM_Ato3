@@ -3,9 +3,9 @@ using UnityEngine.Rendering;
 
 public static class BTMVisionCone
 {
-    public static readonly Color Calm = new Color(0.95f, 0.16f, 0.12f, 0.26f);
-    public static readonly Color Watching = new Color(1f, 0.36f, 0.1f, 0.38f);
-    public static readonly Color Alert = new Color(1f, 0.04f, 0.03f, 0.52f);
+    public static readonly Color Calm = new Color(1f, 0.42f, 0.36f, 0.14f);
+    public static readonly Color Watching = new Color(1f, 0.55f, 0.25f, 0.2f);
+    public static readonly Color Alert = new Color(1f, 0.18f, 0.12f, 0.3f);
 
     private static Texture2D gradient;
 
@@ -67,8 +67,8 @@ public static class BTMVisionCone
         for (int x = 0; x < width; x++)
         {
             float u = x / (width - 1f);
-            float body = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.35f, u)) * Mathf.Lerp(0.45f, 0.85f, u);
-            float rim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.86f, 0.97f, u));
+            float body = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.35f, u)) * Mathf.Lerp(0.25f, 0.5f, u);
+            float rim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.88f, 0.98f, u)) * 1.6f;
             float alpha = Mathf.Clamp01(Mathf.Max(body, rim));
             byte light = (byte)Mathf.RoundToInt(Mathf.Lerp(200f, 255f, rim));
             Color32 pixel = new Color32(255, light, light, (byte)Mathf.RoundToInt(alpha * 255f));

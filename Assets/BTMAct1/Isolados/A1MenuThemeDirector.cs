@@ -62,13 +62,17 @@ public static class A1MenuThemeDirector
         matte.color = new Color(0.035f, 0.035f, 0.045f);
         matte.raycastTarget = false;
         viewport.gameObject.AddComponent<RectMask2D>();
-        BuildCityBackdrop(viewport);
-        RectTransform artwork = CreateRect("Composicao", viewport, Vector2.zero, new Vector2(2020f, 1238f));
-        artwork.anchorMin = artwork.anchorMax = new Vector2(0.5f, 1f);
-        artwork.pivot = new Vector2(0.5f, 1f);
-        artwork.gameObject.AddComponent<MirrorMenuLayout>().Refresh();
-        BuildBackdrop(artwork);
-        RectTransform glass = CreateRect("InterfaceEspelho", artwork, Vector2.zero, new Vector2(400f, 700f));
+        RectTransform glass = BuildOfficialArt(viewport);
+        if (glass == null)
+        {
+            BuildCityBackdrop(viewport);
+            RectTransform artwork = CreateRect("Composicao", viewport, Vector2.zero, new Vector2(2020f, 1238f));
+            artwork.anchorMin = artwork.anchorMax = new Vector2(0.5f, 1f);
+            artwork.pivot = new Vector2(0.5f, 1f);
+            artwork.gameObject.AddComponent<MirrorMenuLayout>().Refresh();
+            BuildBackdrop(artwork);
+            glass = CreateRect("InterfaceEspelho", artwork, Vector2.zero, new Vector2(400f, 700f));
+        }
         A1BotaoJogar actions = new GameObject("AcoesMenu").AddComponent<A1BotaoJogar>();
         actions.transform.SetParent(glass, false);
         BuildMainPanel(glass, actions);
@@ -93,6 +97,28 @@ public static class A1MenuThemeDirector
     private static readonly Vector2 GlassOffsetInMirror = new Vector2(0.011f, -0.011f);
     private static readonly Vector2 GlassRadius = new Vector2(309f, 405f);
     private static Sprite glassShadeSprite;
+
+    private static readonly Vector2 OfficialGlassCenter = new Vector2(-9f, 80f);
+    private static readonly Vector2 OfficialGlassSize = new Vector2(538f, 816f);
+
+    private static RectTransform BuildOfficialArt(RectTransform viewport)
+    {
+        Texture2D art = Resources.Load<Texture2D>("MenuOficial");
+        if (art == null) return null;
+        if (backgroundSprite == null || backgroundSprite.texture != art)
+            backgroundSprite = Sprite.Create(art, new Rect(0, 0, art.width, art.height), new Vector2(0.5f, 0.5f));
+        RectTransform composition = CreateRect("Composicao", viewport, Vector2.zero, new Vector2(2020f, 1238f));
+        composition.gameObject.AddComponent<A1MenuArtCover>().Refresh();
+        Image picture = composition.gameObject.AddComponent<Image>();
+        picture.sprite = backgroundSprite;
+        picture.raycastTarget = false;
+        Image shade = CreateImage("VidroEscuro", composition, new Color(0.02f, 0.03f, 0.04f, 0.5f), OfficialGlassCenter,
+            OfficialGlassSize - new Vector2(10f, 10f));
+        shade.sprite = SoftEllipse(false);
+        RectTransform glass = CreateRect("InterfaceEspelho", composition, OfficialGlassCenter, new Vector2(400f, 700f));
+        glass.localScale = Vector3.one * 0.88f;
+        return glass;
+    }
 
     private static void BuildCityBackdrop(RectTransform viewport)
     {

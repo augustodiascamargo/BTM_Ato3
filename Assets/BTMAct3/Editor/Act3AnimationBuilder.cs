@@ -17,6 +17,7 @@ public static class Act3AnimationBuilder
     public const string HandLayer = "Maos";
     const string Clips = "Assets/Kevin Iglesias/Human Animations/Animations/Male/Combat/";
     const string FactoryScene = "Assets/BTMAct3/Scenes/Act3_Fabrica_Metalurgia.unity";
+    const string ActOneController = "Assets/BTMAct1/Isolados/A1_Player Animator.controller";
     const string PlayerRig = "Assets/BTMAct2/Prefabs/Act2_PlayerRig.prefab";
     const string GuardLocomotionGuid = "e84a2a7a6eb2ad1418fd44f775c55dd5";
 
@@ -32,7 +33,10 @@ public static class Act3AnimationBuilder
 
         Build();
         var scene = EditorSceneManager.OpenScene(FactoryScene, OpenSceneMode.Single);
+        foreach (var pc in UnityEngine.Object.FindObjectsByType<global::PlayerController>(FindObjectsInactive.Include))
+            Act3PlayerModel.Apply(pc);
         ApplyToOpenScene();
+        EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("ACT3_ANIM_OK: animações de combate aplicadas no jogador e nos guardas.");
     }
@@ -108,6 +112,7 @@ public static class Act3AnimationBuilder
         AddParameter(c, "AttackIndex", AnimatorControllerParameterType.Int);
         AddParameter(c, "Block", AnimatorControllerParameterType.Bool);
         AddParameter(c, "Hit", AnimatorControllerParameterType.Trigger);
+        AddCrouch(c);
 
         AnimatorStateMachine sm = c.layers[0].stateMachine;
         AnimatorState first = sm.states.Select(s => s.state)
@@ -339,6 +344,31 @@ public static class Act3AnimationBuilder
         if (clip == null)
             throw new Exception("Animação não encontrada: " + path);
         return clip;
+    }
+
+    static void AddCrouch(AnimatorController c)
+    {
+        AddParameter(c, "IsCrouching", AnimatorControllerParameterType.Bool);
+        AddParameter(c, "CrouchSpeed", AnimatorControllerParameterType.Float);
+        AddParameter(c, "IsDead", AnimatorControllerParameterType.Bool);
+        AnimatorController source = AssetDatabase.LoadAssetAtPath<AnimatorController>(ActOneController);
+        BlendTree from = source != null
+            ? source.layers[0].stateMachine.states.Select(s => s.state.motion).OfType<BlendTree>().FirstOrDefault(t => t.blendParameter == "CrouchSpeed")
+            : null;
+        if (from == null)
+            throw new Exception("Não achei o agachar do Ato 1 em " + ActOneController + ".");
+        AnimatorStateMachine sm = c.layers[0].stateMachine;
+        AnimatorState movement = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == "Movement") ?? sm.defaultState;
+        if (movement == null)
+            throw new Exception("O controller do jogador não tem o estado Movement.");
+        AnimatorState crouch = c.CreateBlendTreeInController("Agachado", out BlendTree tree, 0);
+        tree.blendType = BlendTreeType.Simple1D;
+        tree.blendParameter = "CrouchSpeed";
+        tree.useAutomaticThresholds = false;
+        foreach (ChildMotion child in from.children)
+            tree.AddChild(child.motion, child.threshold);
+        Setup(movement.AddTransition(crouch), 0.18f).AddCondition(AnimatorConditionMode.If, 0, "IsCrouching");
+        Setup(crouch.AddTransition(movement), 0.18f).AddCondition(AnimatorConditionMode.IfNot, 0, "IsCrouching");
     }
 
     static AnimatorStateTransition Setup(AnimatorStateTransition t, float duration)

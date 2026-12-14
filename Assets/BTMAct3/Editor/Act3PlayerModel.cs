@@ -9,6 +9,7 @@ public static class Act3PlayerModel
 {
     public const string ModelName = "Elisa_Modelo";
     const string OldModelName = "HumanM_Model";
+    public const string OfficialElisaPath = "Assets/Characters/Elisa/Elisa.prefab";
     const string FactoryScene = "Assets/BTMAct3/Scenes/Act3_Fabrica_Metalurgia.unity";
 
     public const float WorldHeight = 1.18f;
@@ -32,9 +33,15 @@ public static class Act3PlayerModel
 
     public static void Apply(PlayerController player)
     {
-        string modelPath = Act3CharacterImporter.ModelPath("Elisa");
-        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
-        Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<Avatar>().FirstOrDefault();
+        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(OfficialElisaPath);
+        Avatar avatar = asset != null && asset.TryGetComponent(out Animator official) ? official.avatar : null;
+        bool actOne = avatar != null && avatar.isValid && avatar.isHuman;
+        if (!actOne)
+        {
+            string modelPath = Act3CharacterImporter.ModelPath("Elisa");
+            asset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            avatar = AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<Avatar>().FirstOrDefault();
+        }
         if (asset == null || avatar == null || !avatar.isValid)
             throw new Exception("Elisa ainda não importada: rode 'Beyond The Mirror/Ato 3/5. Importar personagens'.");
 
@@ -58,13 +65,20 @@ public static class Act3PlayerModel
         model.transform.localRotation = Quaternion.identity;
 
         Animator inner = model.GetComponent<Animator>();
-        if (inner != null)
+        Transform headBone = inner != null && inner.isHuman ? inner.GetBoneTransform(HumanBodyBones.Head) : null;
+        if (actOne)
+        {
+            PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            if (inner != null)
+                Object.DestroyImmediate(inner);
+        }
+        else if (inner != null)
             inner.enabled = false;
         foreach (SkinnedMeshRenderer r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             r.updateWhenOffscreen = true;
 
         float rootScale = Mathf.Abs(root.lossyScale.y);
-        float modelHeight = ModelHeight(model);
+        float modelHeight = ModelHeight(model, headBone);
         float scale = modelHeight > 0.05f ? WorldHeight / (modelHeight * rootScale) : 1f;
         model.transform.localScale = Vector3.one * scale;
         model.transform.localPosition = new Vector3(0f, bottom, 0f);
@@ -82,9 +96,9 @@ public static class Act3PlayerModel
         EditorUtility.SetDirty(model);
     }
 
-    static float ModelHeight(GameObject model)
+    static float ModelHeight(GameObject model, Transform headBone)
     {
-        Transform head = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith(":Head") || t.name == "Head");
+        Transform head = headBone != null ? headBone : model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith(":Head") || t.name == "Head");
         if (head == null)
             return 0f;
         float rootY = model.transform.position.y;

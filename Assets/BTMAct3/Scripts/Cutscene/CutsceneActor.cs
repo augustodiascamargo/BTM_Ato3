@@ -31,8 +31,6 @@ public sealed class CutsceneActor : MonoBehaviour
 
     Transform lookTarget;
     float lookWeight, appliedWeight;
-    Vector3 headForwardLocal, headUpLocal;
-    bool headForwardReady;
     readonly Quaternion[] handRest = new Quaternion[2];
     readonly Vector3[] palmLocal = new Vector3[2];
     bool handsReady, noFingers;
@@ -497,13 +495,6 @@ public sealed class CutsceneActor : MonoBehaviour
         if (a == null || !a.isHuman)
             return;
         noFingers = a.GetBoneTransform(HumanBodyBones.RightIndexProximal) == null;
-        Transform head = a.GetBoneTransform(HumanBodyBones.Head);
-        if (head != null)
-        {
-            headForwardLocal = Quaternion.Inverse(head.rotation) * transform.forward;
-            headUpLocal = Quaternion.Inverse(head.rotation) * transform.up;
-            headForwardReady = true;
-        }
         for (int i = 0; i < 2; i++)
         {
             Transform hand = a.GetBoneTransform(i == 1 ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
@@ -569,13 +560,24 @@ public sealed class CutsceneActor : MonoBehaviour
 
     static readonly float[] FingerAngles = { 55f, 70f, 45f };
 
-    Quaternion Upright(Transform head, Vector3 wanted)
+    Vector3 BodyForward(Animator a)
     {
-        Vector3 face = head.rotation * headForwardLocal;
-        Vector3 up = head.rotation * headUpLocal;
-        if (wanted.sqrMagnitude < 1e-6f || face.sqrMagnitude < 1e-6f || Vector3.Cross(wanted, Vector3.up).sqrMagnitude < 1e-6f)
-            return Quaternion.identity;
-        return Quaternion.LookRotation(wanted, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(face, up));
+        Transform la = a.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        Transform ra = a.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        Transform ll = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+        Transform rl = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+        Vector3 right = Vector3.zero;
+        if (la != null && ra != null) right += (ra.position - la.position).normalized * 2f;
+        if (ll != null && rl != null) right += (rl.position - ll.position).normalized;
+        right.y = 0f;
+        Vector3 forward = right.sqrMagnitude > 1e-4f ? Vector3.Cross(right.normalized, Vector3.up) : transform.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 1e-4f)
+            forward = Vector3.forward;
+        forward.Normalize();
+        if (Vector3.Dot(forward, transform.forward) < -0.5f)
+            forward = -forward;
+        return forward;
     }
 
     void UpdateLook(Animator a, float dt)
@@ -587,30 +589,21 @@ public sealed class CutsceneActor : MonoBehaviour
         Transform neck = a.GetBoneTransform(HumanBodyBones.Neck);
         if (head == null)
             return;
-        if (!headForwardReady)
-        {
-            headForwardLocal = Quaternion.Inverse(head.rotation) * transform.forward;
-            headUpLocal = Quaternion.Inverse(head.rotation) * transform.up;
-            headForwardReady = true;
-        }
 
         CutsceneActor other = lookTarget.GetComponentInParent<CutsceneActor>();
         Vector3 point = other != null && other != this ? other.HeadPosition : lookTarget.position;
-        Vector3 wanted = Clamp(point - head.position);
+        Vector3 direction = point - head.position;
+        if (direction.sqrMagnitude < 1e-4f)
+            return;
+        Quaternion body = Quaternion.LookRotation(BodyForward(a), Vector3.up);
+        Vector3 local = Quaternion.Inverse(body) * direction.normalized;
+        float yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -maxYaw, maxYaw);
+        float pitch = Mathf.Clamp(Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg, -maxPitch, maxPitch);
+        Quaternion turn = body * Quaternion.Euler(-pitch, yaw, 0f) * Quaternion.Inverse(body);
 
+        Quaternion headRotation = head.rotation;
         if (neck != null && neckShare > 0f)
-            neck.rotation = Quaternion.Slerp(Quaternion.identity, Upright(head, wanted), neckShare * appliedWeight) * neck.rotation;
-        head.rotation = Quaternion.Slerp(Quaternion.identity, Upright(head, wanted), appliedWeight) * head.rotation;
-    }
-
-    Vector3 Clamp(Vector3 direction)
-    {
-        Vector3 local = transform.InverseTransformDirection(direction.normalized);
-        float yaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
-        float flat = new Vector2(local.x, local.z).magnitude;
-        float pitch = Mathf.Atan2(local.y, flat) * Mathf.Rad2Deg;
-        yaw = Mathf.Clamp(yaw, -maxYaw, maxYaw);
-        pitch = Mathf.Clamp(pitch, -maxPitch, maxPitch);
-        return transform.TransformDirection(Quaternion.Euler(-pitch, yaw, 0f) * Vector3.forward);
+            neck.rotation = Quaternion.Slerp(Quaternion.identity, turn, neckShare * appliedWeight) * neck.rotation;
+        head.rotation = Quaternion.Slerp(Quaternion.identity, turn, appliedWeight) * headRotation;
     }
 }

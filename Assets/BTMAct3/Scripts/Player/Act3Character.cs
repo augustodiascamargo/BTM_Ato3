@@ -49,6 +49,8 @@ public sealed class Act3Character : MonoBehaviour
         baseSprint = controller.sprintSpeed;
         baseCrouch = controller.crouchSpeed;
         controller.canJump = false;
+        if (GetComponent<Act3LocomotionSync>() == null)
+            gameObject.AddComponent<Act3LocomotionSync>();
         BTMSkirtClearance.Ensure(gameObject);
         pickup = GetComponent<PlayerPickup>();
         if (pickup != null)
