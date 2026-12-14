@@ -50,6 +50,9 @@ public sealed class CutsceneActor : MonoBehaviour
     bool hasPlace;
     float facingTarget, facingApplied;
     bool facingLogged;
+    bool cameraFocus, cameraCut, hasCameraPosition;
+    Vector3 cameraPoint, lastCameraPosition, lastLookPoint;
+    const float MaxCameraBodyYaw = 60f;
 
     Transform grabObject;
     float grabPhase = -1f;
@@ -136,6 +139,7 @@ public sealed class CutsceneActor : MonoBehaviour
         if (a == null || !a.isHuman)
             return;
         float dt = Application.isPlaying ? Time.deltaTime : 1f;
+        UpdateCameraFocus();
         if (Application.isPlaying && hasPlace)
         {
             TurnTowardLook(dt);
@@ -151,13 +155,54 @@ public sealed class CutsceneActor : MonoBehaviour
     float walkSpeed;
     const float MaxBodyYaw = 30f;
 
+    void UpdateCameraFocus()
+    {
+        cameraFocus = false;
+        cameraCut = false;
+        Camera cam = Application.isPlaying ? Camera.main : null;
+        if (cam == null || !cam.isActiveAndEnabled)
+        {
+            hasCameraPosition = false;
+            return;
+        }
+        Vector3 position = cam.transform.position;
+        cameraCut = hasCameraPosition && (position - lastCameraPosition).sqrMagnitude > 0.36f;
+        lastCameraPosition = position;
+        hasCameraPosition = true;
+        if (walkSpeed > 0.05f || grabPhase >= 0f || attached)
+            return;
+        Animator a = Animator;
+        Transform hips = a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Hips) : null;
+        Transform head = a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head) : null;
+        if (hips == null || head == null || Vector3.Dot(head.position - hips.position, Vector3.up) < 0.35f)
+            return;
+        Vector3 view = cam.WorldToViewportPoint(HeadPosition);
+        if (view.z < 1.8f || view.x < -0.05f || view.x > 1.05f || view.y < -0.1f || view.y > 1.15f)
+            return;
+        cameraFocus = true;
+        cameraPoint = position;
+    }
+
     void TurnTowardLook(float dt)
     {
         float wanted = 0f;
-        if (lookTarget != null && lookWeight >= 0.5f && walkSpeed <= 0.05f && (grabPhase < 0f || attached))
+        float limit = MaxBodyYaw;
+        bool hasPoint = false;
+        Vector3 point = Vector3.zero;
+        if (cameraFocus)
+        {
+            point = cameraPoint;
+            limit = MaxCameraBodyYaw;
+            hasPoint = true;
+        }
+        else if (lookTarget != null && lookWeight >= 0.5f && walkSpeed <= 0.05f && (grabPhase < 0f || attached))
         {
             CutsceneActor other = lookTarget.GetComponentInParent<CutsceneActor>();
-            Vector3 point = other != null && other != this ? other.HeadPosition : lookTarget.position;
+            point = other != null && other != this ? other.HeadPosition : lookTarget.position;
+            hasPoint = true;
+        }
+        if (hasPoint)
+        {
             Vector3 to = point - placePosition;
             to.y = 0f;
             if (to.sqrMagnitude >= 0.04f)
@@ -165,10 +210,10 @@ public sealed class CutsceneActor : MonoBehaviour
                 float yaw = Vector3.SignedAngle(homeRotation * Vector3.forward, to, Vector3.up);
                 if (Mathf.Abs(yaw) > 150f && Mathf.Abs(bodyYaw) > 1f) yaw = Mathf.Sign(bodyYaw) * Mathf.Abs(yaw);
                 float excess = Mathf.Abs(yaw) - Mathf.Min(maxYaw, 55f);
-                if (excess > 0f) wanted = Mathf.Sign(yaw) * Mathf.Min(excess + 8f, MaxBodyYaw);
+                if (excess > 0f) wanted = Mathf.Sign(yaw) * Mathf.Min(excess + 8f, limit);
             }
         }
-        bodyYaw = Mathf.MoveTowards(bodyYaw, wanted, 45f * dt);
+        bodyYaw = cameraCut ? wanted : Mathf.MoveTowards(bodyYaw, wanted, 45f * dt);
         placeRotation = Quaternion.AngleAxis(bodyYaw, Vector3.up) * homeRotation;
     }
 
@@ -633,16 +678,26 @@ public sealed class CutsceneActor : MonoBehaviour
 
     void UpdateLook(Animator a, float dt)
     {
-        appliedWeight = Mathf.MoveTowards(appliedWeight, lookWeight, blendSpeed * dt);
-        if (appliedWeight <= 0.001f || lookTarget == null)
+        float weight = cameraFocus ? 1f : lookWeight;
+        appliedWeight = cameraCut ? weight : Mathf.MoveTowards(appliedWeight, weight, blendSpeed * dt);
+        if (appliedWeight <= 0.001f)
             return;
         Transform head = a.GetBoneTransform(HumanBodyBones.Head);
         Transform neck = a.GetBoneTransform(HumanBodyBones.Neck);
         if (head == null)
             return;
 
-        CutsceneActor other = lookTarget.GetComponentInParent<CutsceneActor>();
-        Vector3 point = other != null && other != this ? other.HeadPosition : lookTarget.position;
+        Vector3 point;
+        if (cameraFocus)
+            point = cameraPoint;
+        else if (lookTarget != null && lookWeight > 0f)
+        {
+            CutsceneActor other = lookTarget.GetComponentInParent<CutsceneActor>();
+            point = other != null && other != this ? other.HeadPosition : lookTarget.position;
+        }
+        else
+            point = lastLookPoint;
+        lastLookPoint = point;
         Vector3 direction = point - head.position;
         if (direction.sqrMagnitude < 1e-4f)
             return;
