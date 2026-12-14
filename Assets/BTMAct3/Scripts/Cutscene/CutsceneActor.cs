@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[DefaultExecutionOrder(10000)]
+[DefaultExecutionOrder(-50)]
 public sealed class CutsceneActor : MonoBehaviour
 {
     [SerializeField] Animator animator;
@@ -247,6 +247,11 @@ public sealed class CutsceneActor : MonoBehaviour
         if (walkSpeed > 0.05f || grabPhase >= 0f || attached)
         {
             focusReason = walkSpeed > 0.05f ? "andando" : "segurando objeto";
+            return;
+        }
+        if (lookTarget != null && lookWeight > 0.05f)
+        {
+            focusReason = "olhando " + lookTarget.name;
             return;
         }
         Animator a = Animator;

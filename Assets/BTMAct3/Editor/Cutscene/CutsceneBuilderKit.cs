@@ -172,6 +172,20 @@ public static class CutsceneBuilderKit
         return brain;
     }
 
+    public static CutsceneActor Actor(GameObject prefab, string name, Vector3 position, float yaw)
+    {
+        GameObject holder = new GameObject(name);
+        holder.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+        GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        model.name = name + "_Modelo";
+        model.transform.SetParent(holder.transform, false);
+        model.transform.localPosition = Vector3.zero;
+        model.transform.localRotation = Quaternion.identity;
+        return holder.AddComponent<CutsceneActor>();
+    }
+
+    public static Animator AnimatorOf(Component actor) => actor.GetComponentInChildren<Animator>();
+
     public static Transform HeadTarget(GameObject character)
     {
         Animator a = character.GetComponentInChildren<Animator>();

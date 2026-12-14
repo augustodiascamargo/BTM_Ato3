@@ -90,7 +90,7 @@ public static class Act3MuseumCutsceneBuilder
             string n = Short(a);
             move[a] = CutsceneBuilderKit.Track<ActorMoveTrack>(c, n + " - Mover", a);
             look[a] = CutsceneBuilderKit.Track<ActorLookTrack>(c, n + " - Olhar", a);
-            anim[a] = CutsceneBuilderKit.Track<AnimationTrack>(c, n + " - Animação", a.GetComponent<Animator>());
+            anim[a] = CutsceneBuilderKit.Track<AnimationTrack>(c, n + " - Animação", CutsceneBuilderKit.AnimatorOf(a));
         }
         ActorGrabTrack ethanGrab = CutsceneBuilderKit.Track<ActorGrabTrack>(c, "Ethan - Pegar objeto", ethan);
         ActorGrabTrack faxGrab = CutsceneBuilderKit.Track<ActorGrabTrack>(c, "Guarda 1 - Pegar objeto", fax);
@@ -110,9 +110,9 @@ public static class Act3MuseumCutsceneBuilder
         CinemachineCamera camUp = CutsceneBuilderKit.Camera(cams, "1b_Levantando",
             new Vector3(16.4f, 0.9f, -6.5f), new Vector3(14.4f, 0.3f, -4.7f), 45f, Head(ethan));
         CinemachineCamera camTable = CutsceneBuilderKit.Camera(cams, "1c_Caixa_Espelho",
-            new Vector3(14.1f, 1.05f, -4.6f), new Vector3(12.45f, 0.4f, -3.3f), 40f, null);
+            new Vector3(11.1f, 1.5f, -5.7f), new Vector3(12.6f, 0.7f, -3.3f), 46f, null);
         CinemachineCamera camInHand = CutsceneBuilderKit.Camera(cams, "1d_Espelho_Na_Mao",
-            new Vector3(12.85f, 1.4f, -4.6f), new Vector3(12.85f, 1.05f, -3.3f), 34f, mirror);
+            new Vector3(11.7f, 1.2f, -3.6f), new Vector3(12.9f, 0.95f, -3.3f), 38f, mirror);
         CutsceneBuilderKit.Shot(c, camTrack, 0, 4.0, camFloor);
         CutsceneBuilderKit.Shot(c, camTrack, 4.0, upEnd + 0.4 - 4.0, camUp);
         double walkToMirror = upEnd + 0.2;
@@ -244,14 +244,14 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Anim(anim[g3], t + 0.2, talkM, g3Line - t);
         double leave = g3Line + 0.2;
         CutsceneBuilderKit.Move(c, move[g3], leave - 0.6, 1.6, g3Room, Mark(marks, "G3_Abre_Passagem", new Vector3(-6.4f, Floor, -1.3f), -60f));
-        Transform eExit1 = Mark(marks, "Ethan_Saida_1", new Vector3(-7.7f, Floor, -1.2f), 180f);
-        Transform eExit2 = Mark(marks, "Ethan_Saida_2", new Vector3(-2.5f, Floor, -1.8f), 90f);
+        Transform eExit1 = Mark(marks, "Ethan_Saida_1", new Vector3(-7.6f, Floor, -1.85f), 180f);
+        Transform eExit2 = Mark(marks, "Ethan_Saida_2", new Vector3(-2.5f, Floor, -1.9f), 90f);
         CutsceneBuilderKit.Move(c, move[ethan], leave, 2.6, eFaceG3, eExit1);
         CutsceneBuilderKit.Move(c, move[ethan], leave + 2.6, 3.6, eExit1, eExit2);
         CinemachineCamera camExit = CutsceneBuilderKit.Camera(cams, "5b_Ethan_Liberado",
             new Vector3(-1.2f, 1.4f, -3.0f), new Vector3(-7.2f, 0.4f, -0.4f), 48f, Head(ethan));
-        g3Shot.duration = g3Line - 0.2 - g3Shot.start;
-        TimelineClip exitShot = CutsceneBuilderKit.Shot(c, camTrack, g3Line - 0.2, 6.8, camExit);
+        g3Shot.duration = leave + 2.2 - g3Shot.start;
+        TimelineClip exitShot = CutsceneBuilderKit.Shot(c, camTrack, leave + 2.2, 6.8, camExit);
         double freed = Speak(lines, leave + 0.6, museum[8], null, c);
         if (mirrorShown != null)
         {
@@ -378,9 +378,7 @@ public static class Act3MuseumCutsceneBuilder
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Act3CharacterImporter.PrefabPath(name));
         if (prefab == null) throw new Exception("Falta o personagem " + name + ": rode '5. Importar personagens'.");
-        GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-        go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
-        return go.TryGetComponent(out CutsceneActor actor) ? actor : go.AddComponent<CutsceneActor>();
+        return CutsceneBuilderKit.Actor(prefab, name, position, yaw);
     }
 
     static string Short(CutsceneActor a) => a.name.Replace("GuardaMuseu", "Guarda ").Replace("Faxineira", "Funcionária");

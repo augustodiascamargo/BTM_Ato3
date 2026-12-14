@@ -65,7 +65,7 @@ public static class Act3CutsceneTestBuilder
         ActorLookTrack ethanLook = CutsceneBuilderKit.Track<ActorLookTrack>(c, "Ethan - Olhar", ethan.GetComponent<CutsceneActor>());
         ActorLookTrack guardLook = CutsceneBuilderKit.Track<ActorLookTrack>(c, "Guarda 1 - Olhar", guard.GetComponent<CutsceneActor>());
         ActorLookTrack fatLook = CutsceneBuilderKit.Track<ActorLookTrack>(c, "Guarda 3 - Olhar", fat.GetComponent<CutsceneActor>());
-        AnimationTrack guardAnim = CutsceneBuilderKit.Track<AnimationTrack>(c, "Guarda 1 - Animação", guard.GetComponent<Animator>());
+        AnimationTrack guardAnim = CutsceneBuilderKit.Track<AnimationTrack>(c, "Guarda 1 - Animação", CutsceneBuilderKit.AnimatorOf(guard.transform));
 
         CutsceneBuilderKit.Shot(c, camTrack, 0, 5, wide);
         CutsceneBuilderKit.Shot(c, camTrack, 5, 4.5, onGuard);
@@ -95,11 +95,7 @@ public static class Act3CutsceneTestBuilder
     static GameObject Actor(string name, Vector3 position, float yaw)
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Act3CharacterImporter.PrefabPath(name));
-        GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-        go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
-        if (go.GetComponent<CutsceneActor>() == null)
-            go.AddComponent<CutsceneActor>();
-        return go;
+        return CutsceneBuilderKit.Actor(prefab, name, position, yaw).gameObject;
     }
 
     static Material Mat(Color color)
