@@ -17,8 +17,10 @@ public static class Act3MuseumCutsceneBuilder
     public const string MapPath = "Assets/BTMAct2/Areas/Area01_CorredoresBiblioteca/Models/SegundoAtoReformulado.fbx";
     const float Floor = -0.5f;
 
-    static readonly Vector3 MirrorOnTable = new Vector3(13.7f, 0.43f, -3.45f);
+    static readonly Vector3 MirrorOnCase = new Vector3(12.35f, 0.46f, -3.3f);
+    const string ClothCase = "Vishhhh:Primeiro_atooooooo:SM_HSHFabricCover_B.mo2";
     static readonly Vector3 HallDoor = new Vector3(10.25f, Floor, -2.35f);
+    static readonly Vector3 NorthOfCase = new Vector3(10.65f, Floor, -1.75f);
 
     public static void Build()
     {
@@ -44,8 +46,7 @@ public static class Act3MuseumCutsceneBuilder
         Transform props = new GameObject("Objetos_Cutscene").transform;
         if (mirror != null)
         {
-            MirrorPedestal(props, MirrorOnTable);
-            LayOnTable(mirror, MirrorOnTable);
+            LayOnTable(mirror, OnCloth(map.transform, MirrorOnCase));
             CrackMirror(mirror);
         }
         SmallTable(props, "Mesinha_Provas", new Vector3(-8.25f, Floor, 3.45f), new Vector3(0.6f, 0.8f, 0.6f));
@@ -101,49 +102,49 @@ public static class Act3MuseumCutsceneBuilder
 
         double t;
         Transform ethanStart = Mark(marks, "Ethan_Chao", ethan.transform.position, 0f);
-        Transform ethanMirror = Mark(marks, "Ethan_Mesa_Espelho", new Vector3(13.7f, Floor, -4.15f), 0f);
+        Transform ethanMirror = Mark(marks, "Ethan_Caixa_Espelho", new Vector3(12.98f, Floor, -3.3f), -90f);
         CutsceneBuilderKit.Anim(anim[ethan], 0, getUp);
         double upEnd = getUp.length;
         CinemachineCamera camFloor = CutsceneBuilderKit.Camera(cams, "1a_Despertar",
             new Vector3(14.4f, 0.2f, -7.4f), new Vector3(14.7f, -0.35f, -5.1f), 40f, Head(ethan));
         CinemachineCamera camUp = CutsceneBuilderKit.Camera(cams, "1b_Levantando",
             new Vector3(16.4f, 0.9f, -6.5f), new Vector3(14.4f, 0.3f, -4.7f), 45f, Head(ethan));
-        CinemachineCamera camTable = CutsceneBuilderKit.Camera(cams, "1c_Mesa_Espelho",
-            new Vector3(12.3f, 1.0f, -5.0f), new Vector3(13.6f, 0.3f, -3.7f), 40f, null);
+        CinemachineCamera camTable = CutsceneBuilderKit.Camera(cams, "1c_Caixa_Espelho",
+            new Vector3(14.1f, 1.05f, -4.6f), new Vector3(12.45f, 0.4f, -3.3f), 40f, null);
         CinemachineCamera camInHand = CutsceneBuilderKit.Camera(cams, "1d_Espelho_Na_Mao",
-            new Vector3(14.55f, 1.15f, -3.55f), new Vector3(13.8f, 0.8f, -4.25f), 34f, mirror);
+            new Vector3(12.85f, 1.4f, -4.6f), new Vector3(12.85f, 1.05f, -3.3f), 34f, mirror);
         CutsceneBuilderKit.Shot(c, camTrack, 0, 4.0, camFloor);
         CutsceneBuilderKit.Shot(c, camTrack, 4.0, upEnd + 0.4 - 4.0, camUp);
         double walkToMirror = upEnd + 0.2;
-        CutsceneBuilderKit.Move(c, move[ethan], walkToMirror, 1.6, ethanStart, ethanMirror, mirror);
-        CutsceneBuilderKit.Shot(c, camTrack, upEnd + 0.4, 3.6, camTable);
+        CutsceneBuilderKit.Move(c, move[ethan], walkToMirror, 2.2, ethanStart, ethanMirror, mirror);
+        CutsceneBuilderKit.Shot(c, camTrack, upEnd + 0.4, 4.2, camTable);
         TimelineClip mirrorGrab = null;
-        double grabAt = walkToMirror + 1.7;
+        double grabAt = walkToMirror + 2.3;
         if (mirror != null)
         {
             CutsceneBuilderKit.Look(c, look[ethan], upEnd - 0.5, 3.5, mirror);
             mirrorGrab = Grab(c, ethanGrab, grabAt, 20.0, mirror, false);
         }
         CutsceneBuilderKit.Line(lines, 1.2, museum[0]);
-        double inHand = upEnd + 4.0;
+        double inHand = upEnd + 4.6;
         double mirrorLine = CutsceneBuilderKit.Line(lines, inHand + 0.3, museum[1]);
         t = Math.Max(mirrorLine + 0.4, inHand + 4.0);
         CutsceneBuilderKit.Shot(c, camTrack, inHand, t - inHand, camInHand);
 
         double arrive = t - 1.5;
         if (mirrorGrab != null) mirrorGrab.duration = t + 2.5 - mirrorGrab.start;
-        Transform g1End = Mark(marks, "Guarda1_Ethan", new Vector3(12.2f, Floor, -3.95f), 90f);
-        Transform g2End = Mark(marks, "Guarda2_Ethan", new Vector3(12.7f, Floor, -5.15f), 60f);
-        Transform g3End = Mark(marks, "Guarda3_Ethan", new Vector3(11.4f, Floor, -4.55f), 80f);
-        WalkVia(c, move[g1], g1, arrive, HallDoor, g1End, ethan.transform);
-        WalkVia(c, move[g2], g2, arrive + 0.5, HallDoor + new Vector3(0f, 0f, -0.2f), g2End, ethan.transform);
-        WalkVia(c, move[g3], g3, arrive + 1.0, HallDoor, g3End, ethan.transform);
-        Transform ethanTurn = Mark(marks, "Ethan_Vira_Guardas", ethanMirror.position, -82f);
+        Transform g1End = Mark(marks, "Guarda1_Ethan", new Vector3(12.45f, Floor, -1.55f), 161f);
+        Transform g2End = Mark(marks, "Guarda2_Ethan", new Vector3(13.5f, Floor, -1.95f), -161f);
+        Transform g3End = Mark(marks, "Guarda3_Ethan", new Vector3(11.5f, Floor, -1.7f), 130f);
+        WalkVia(c, move[g1], g1, arrive, g1End, ethan.transform, HallDoor, NorthOfCase);
+        WalkVia(c, move[g2], g2, arrive + 0.5, g2End, ethan.transform, HallDoor + new Vector3(0f, 0f, -0.2f), NorthOfCase + new Vector3(0.1f, 0f, 0.15f));
+        WalkVia(c, move[g3], g3, arrive + 1.0, g3End, ethan.transform, HallDoor, NorthOfCase);
+        Transform ethanTurn = Mark(marks, "Ethan_Vira_Guardas", ethanMirror.position, -19f);
         TimelineClip turn = CutsceneBuilderKit.Move(c, move[ethan], t + 2.6, 1.2, ethanMirror, ethanTurn, g1End);
         turn.displayName = "Virar para os guardas";
         ((ActorMoveClip)turn.asset).velocidadeAnimacao = 0f;
         CinemachineCamera camArrive = CutsceneBuilderKit.Camera(cams, "2a_Guardas_Chegam",
-            new Vector3(15.6f, 1.5f, -6.0f), new Vector3(10.3f, 0.5f, -2.4f), 50f, null);
+            new Vector3(13.9f, 1.6f, -4.8f), new Vector3(11.4f, 0.6f, -1.8f), 50f, null);
         CutsceneBuilderKit.Shot(c, camTrack, t, 5.0, camArrive);
         double talk1 = t + 5.0;
         CinemachineCamera camG1 = CutsceneBuilderKit.Camera(cams, "2b_Guarda1_Fala",
@@ -164,12 +165,14 @@ public static class Act3MuseumCutsceneBuilder
         t = l3 + 0.4;
         CutsceneBuilderKit.Shot(c, camTrack, l2 + 0.3, t - (l2 + 0.3), camG2);
 
-        CutsceneBuilderKit.Move(c, move[g1], t - 0.2, 2.4, g1End, Mark(marks, "G1_Porta", HallDoor + new Vector3(0.3f, 0f, 0.05f), -90f));
-        CutsceneBuilderKit.Move(c, move[ethan], t, 2.8, ethanTurn, Mark(marks, "Ethan_Porta", new Vector3(11.6f, Floor, -2.6f), -100f));
-        CutsceneBuilderKit.Move(c, move[g2], t + 0.4, 2.8, g2End, Mark(marks, "G2_Porta", new Vector3(12.3f, Floor, -3.9f), -110f));
-        CutsceneBuilderKit.Move(c, move[g3], t + 0.6, 2.6, g3End, Mark(marks, "G3_Porta", new Vector3(11.9f, Floor, -4.6f), -120f));
+        CutsceneBuilderKit.Move(c, move[g3], t - 0.2, 2.4, g3End, Mark(marks, "G3_Porta", HallDoor + new Vector3(0.3f, 0f, 0.05f), -90f));
+        CutsceneBuilderKit.Move(c, move[g1], t + 0.2, 2.6, g1End, Mark(marks, "G1_Porta", new Vector3(11.15f, Floor, -1.6f), -95f));
+        Transform ethanNorth = Mark(marks, "Ethan_Contorna_Caixa", new Vector3(13.05f, Floor, -1.95f), -60f);
+        CutsceneBuilderKit.Move(c, move[ethan], t, 1.3, ethanTurn, ethanNorth);
+        CutsceneBuilderKit.Move(c, move[ethan], t + 1.3, 1.6, ethanNorth, Mark(marks, "Ethan_Porta", new Vector3(11.95f, Floor, -1.85f), -95f));
+        CutsceneBuilderKit.Move(c, move[g2], t + 1.6, 1.8, g2End, Mark(marks, "G2_Porta", new Vector3(12.9f, Floor, -1.6f), -100f));
         CinemachineCamera camLeave = CutsceneBuilderKit.Camera(cams, "3a_Saindo_Salao",
-            new Vector3(14.6f, 1.5f, -0.9f), new Vector3(11.0f, 0.4f, -2.9f), 48f, Head(ethan));
+            new Vector3(14.0f, 1.5f, -0.6f), new Vector3(11.2f, 0.5f, -2.0f), 48f, Head(ethan));
         CutsceneBuilderKit.Shot(c, camTrack, t, 3.6, camLeave);
         double gallery = t + 3.6;
         CutsceneActor[] row = { g1, ethan, g2, g3 };
@@ -232,6 +235,10 @@ public static class Act3MuseumCutsceneBuilder
             CutsceneBuilderKit.OverShoulder(eRoom.position, g3Room.position, 0.7f, 1.3f, 1.62f),
             CutsceneBuilderKit.Eyes(g3Room.position, 1.55f), 34f, Head(g3));
         TimelineClip g3Shot = CutsceneBuilderKit.Shot(c, camTrack, t, 5.4, camG3);
+        Transform eFaceG3 = Mark(marks, "Ethan_Vira_Guarda3", eRoom.position, 180f);
+        TimelineClip faceG3 = CutsceneBuilderKit.Move(c, move[ethan], t - 0.6, 1.0, eRoom, eFaceG3, g3Room);
+        faceG3.displayName = "Virar para o Guarda 3";
+        ((ActorMoveClip)faceG3.asset).velocidadeAnimacao = 0f;
         CutsceneBuilderKit.Look(c, look[ethan], t, 5.0, g3.transform);
         double g3Line = Speak(lines, t + 0.2, museum[7], g3, c);
         CutsceneBuilderKit.Anim(anim[g3], t + 0.2, talkM, g3Line - t);
@@ -239,7 +246,7 @@ public static class Act3MuseumCutsceneBuilder
         CutsceneBuilderKit.Move(c, move[g3], leave - 0.6, 1.6, g3Room, Mark(marks, "G3_Abre_Passagem", new Vector3(-6.4f, Floor, -1.3f), -60f));
         Transform eExit1 = Mark(marks, "Ethan_Saida_1", new Vector3(-7.7f, Floor, -1.2f), 180f);
         Transform eExit2 = Mark(marks, "Ethan_Saida_2", new Vector3(-2.5f, Floor, -1.8f), 90f);
-        CutsceneBuilderKit.Move(c, move[ethan], leave, 2.6, eRoom, eExit1);
+        CutsceneBuilderKit.Move(c, move[ethan], leave, 2.6, eFaceG3, eExit1);
         CutsceneBuilderKit.Move(c, move[ethan], leave + 2.6, 3.6, eExit1, eExit2);
         CinemachineCamera camExit = CutsceneBuilderKit.Camera(cams, "5b_Ethan_Liberado",
             new Vector3(-1.2f, 1.4f, -3.0f), new Vector3(-7.2f, 0.4f, -0.4f), 48f, Head(ethan));
@@ -400,14 +407,20 @@ public static class Act3MuseumCutsceneBuilder
         return clip;
     }
 
-    static void WalkVia(CutsceneDirector c, ActorMoveTrack track, CutsceneActor actor, double start, Vector3 via, Transform end, Transform lookAtEnd)
+    static void WalkVia(CutsceneDirector c, ActorMoveTrack track, CutsceneActor actor, double start, Transform end, Transform lookAtEnd, params Vector3[] vias)
     {
-        Transform a = Mark(end.parent, actor.name + "_Inicio", actor.transform.position, actor.transform.eulerAngles.y);
-        Transform door = Mark(end.parent, actor.name + "_Pela_Porta", via, 100f);
-        float d1 = Vector3.Distance(a.position, door.position), d2 = Vector3.Distance(door.position, end.position);
         const float speed = 1.5f;
-        CutsceneBuilderKit.Move(c, track, start, d1 / speed, a, door);
-        CutsceneBuilderKit.Move(c, track, start + d1 / speed, d2 / speed + 0.3, door, end, lookAtEnd);
+        Transform from = Mark(end.parent, actor.name + "_Inicio", actor.transform.position, actor.transform.eulerAngles.y);
+        double time = start;
+        for (int i = 0; i < vias.Length; i++)
+        {
+            Transform via = Mark(end.parent, actor.name + "_Passagem_" + (i + 1), vias[i], 100f);
+            float d = Vector3.Distance(from.position, via.position);
+            CutsceneBuilderKit.Move(c, track, time, d / speed, from, via);
+            time += d / speed;
+            from = via;
+        }
+        CutsceneBuilderKit.Move(c, track, time, Vector3.Distance(from.position, end.position) / speed + 0.3, from, end, lookAtEnd);
     }
 
     static void Place(CutsceneDirector c, ActorMoveTrack track, double start, Transform at)
@@ -599,19 +612,26 @@ public static class Act3MuseumCutsceneBuilder
         return root;
     }
 
-    static void MirrorPedestal(Transform parent, Vector3 top)
+    static Vector3 OnCloth(Transform map, Vector3 point)
     {
-        Transform root = new GameObject("Pedestal_Espelho").transform;
-        root.SetParent(parent, false);
-        Material wood = Mat("Madeira_Movel", new Color(0.32f, 0.2f, 0.12f), 0.35f);
-        Material dark = Mat("Madeira_Escura", new Color(0.18f, 0.11f, 0.07f), 0.3f);
-        Material cloth = Mat("Veludo_Vermelho", new Color(0.42f, 0.05f, 0.06f), 0.15f);
-        float plate = top.y - 0.04f;
-        float column = plate - 0.02f - (Floor + 0.07f);
-        Box(root, "Pedestal_Base", new Vector3(top.x, Floor + 0.035f, top.z), new Vector3(0.6f, 0.07f, 0.6f), dark);
-        Box(root, "Pedestal_Coluna", new Vector3(top.x, Floor + 0.07f + column * 0.5f, top.z), new Vector3(0.44f, column, 0.44f), wood);
-        Box(root, "Pedestal_Tampo", new Vector3(top.x, plate - 0.01f, top.z), new Vector3(0.56f, 0.02f, 0.56f), dark);
-        Box(root, "Pedestal_Almofada", new Vector3(top.x, top.y - 0.02f, top.z), new Vector3(0.44f, 0.04f, 0.44f), cloth);
+        Transform cloth = FindDeep(map, ClothCase);
+        MeshFilter filter = cloth != null ? cloth.GetComponent<MeshFilter>() : null;
+        Mesh mesh = filter != null ? filter.sharedMesh : null;
+        if (mesh == null)
+        {
+            Debug.LogWarning("Caixa com pano não encontrada (" + ClothCase + "); espelho na altura padrão.");
+            return point;
+        }
+        float best = float.NegativeInfinity;
+        foreach (Vector3 v in mesh.vertices)
+        {
+            Vector3 w = cloth.TransformPoint(v);
+            if (new Vector2(w.x - point.x, w.z - point.z).sqrMagnitude <= 0.15f * 0.15f && w.y > best)
+                best = w.y;
+        }
+        if (float.IsNegativeInfinity(best))
+            return point;
+        return new Vector3(point.x, best + 0.005f, point.z);
     }
 
     static void SmallTable(Transform parent, string name, Vector3 floorPoint, Vector3 size)
