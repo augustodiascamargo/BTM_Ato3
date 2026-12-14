@@ -48,8 +48,8 @@ public sealed class CutsceneActor : MonoBehaviour
     Quaternion homeRotation;
     float bodyYaw;
     bool hasPlace;
-    float facingOffset, facingTarget, facingApplied;
-    bool facingMeasured, facingLogged;
+    float facingTarget, facingApplied;
+    bool facingLogged;
 
     Transform grabObject;
     float grabPhase = -1f;
@@ -577,23 +577,19 @@ public sealed class CutsceneActor : MonoBehaviour
                 Vector3 root = transform.forward;
                 root.y = 0f;
                 float measured = Vector3.SignedAngle(root, visual, Vector3.up);
-                if (!facingMeasured)
-                {
-                    facingOffset = measured;
-                    facingMeasured = true;
-                }
-                else
-                    facingOffset += Mathf.DeltaAngle(facingOffset, measured) * (1f - Mathf.Exp(-dt / 0.6f));
-                if (Mathf.Abs(facingOffset) > 35f)
-                    facingTarget = facingOffset;
-                else if (Mathf.Abs(facingOffset) < 15f)
+                if (Mathf.Abs(measured) > 30f)
+                    facingTarget = measured;
+                else if (Mathf.Abs(measured) < 20f)
                     facingTarget = 0f;
             }
         }
-        facingApplied = Mathf.MoveTowardsAngle(facingApplied, facingTarget, 240f * dt);
+        if (Mathf.Abs(Mathf.DeltaAngle(facingApplied, facingTarget)) > 60f)
+            facingApplied = facingTarget;
+        else
+            facingApplied = Mathf.MoveTowardsAngle(facingApplied, facingTarget, 360f * dt);
         if (Mathf.Abs(facingApplied) < 0.01f)
             return;
-        if (!facingLogged && Mathf.Abs(facingTarget) > 35f)
+        if (!facingLogged && Mathf.Abs(facingTarget) > 30f)
         {
             facingLogged = true;
             Debug.Log("[Cutscene] " + name + " estava virado " + facingTarget.ToString("0") + "° em relação à marca; corrigido.");

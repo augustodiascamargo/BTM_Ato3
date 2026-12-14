@@ -308,9 +308,16 @@ public static class Act3MuseumCutsceneBuilder
 
         var fixedClips = track.GetClips().Select(k => (k.start, k.end)).ToList();
         var walks = new List<(double start, double end, double speed)>();
+        var jumps = new SortedSet<double>();
         foreach (TimelineClip k in moves.GetClips())
         {
             var m = (ActorMoveClip)k.asset;
+            if (m.velocidadeAnimacao <= 0f)
+            {
+                Transform jumpFrom = c.Director.GetReferenceValue(m.origem.exposedName, out bool okFrom) as Transform;
+                Transform jumpTo = c.Director.GetReferenceValue(m.destino.exposedName, out bool okTo) as Transform;
+                if (okFrom && okTo && jumpFrom == jumpTo) jumps.Add(k.start);
+            }
             if (m.velocidadeAnimacao <= 0f || k.duration < 0.35) continue;
             Transform from = c.Director.GetReferenceValue(m.origem.exposedName, out bool okA) as Transform;
             Transform to = c.Director.GetReferenceValue(m.destino.exposedName, out bool okB) as Transform;
@@ -323,6 +330,7 @@ public static class Act3MuseumCutsceneBuilder
         var cuts = new SortedSet<double> { 0, end };
         foreach (var f in fixedClips) { cuts.Add(Math.Max(0, f.start)); cuts.Add(Math.Min(end, f.end)); }
         foreach (var w in walks) { cuts.Add(Math.Max(0, w.start)); cuts.Add(Math.Min(end, w.end)); }
+        foreach (double j in jumps) if (j > 0 && j < end) cuts.Add(j);
         double[] times = cuts.Where(v => v >= 0 && v <= end).ToArray();
         var spans = new List<(double start, double end, int kind, double speed)>();
         for (int i = 0; i + 1 < times.Length; i++)
@@ -332,7 +340,7 @@ public static class Act3MuseumCutsceneBuilder
             int wi = walks.FindIndex(w => mid >= w.start && mid < w.end);
             int kind = wi >= 0 ? 1 : 2;
             double speed = wi >= 0 ? walks[wi].speed : 0;
-            if (spans.Count > 0 && spans[^1].kind == kind && Math.Abs(spans[^1].end - a) < 0.01 && Math.Abs(spans[^1].speed - speed) < 0.05)
+            if (spans.Count > 0 && spans[^1].kind == kind && Math.Abs(spans[^1].end - a) < 0.01 && Math.Abs(spans[^1].speed - speed) < 0.05 && !jumps.Contains(a))
                 spans[^1] = (spans[^1].start, b, kind, speed);
             else
                 spans.Add((a, b, kind, speed));
