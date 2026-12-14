@@ -528,6 +528,8 @@ public static class Act2FinalMuseumGameplay
         {
             if (guard == null || guard.transform.IsChildOf(root)) continue;
 
+            NavMeshAgent existing = guard.GetComponent<NavMeshAgent>();
+            if (existing != null) existing.enabled = false;
             guard.gameObject.SetActive(true);
 
             string guardLabel = guard.GuardName.ToLowerInvariant();
@@ -601,12 +603,8 @@ public static class Act2FinalMuseumGameplay
 
             patrol.Configure(points, 2.5f + index);
 
-            if (NavMesh.SamplePosition(new Vector3(guard.transform.position.x, -0.52f, guard.transform.position.z), out NavMeshHit guardFloor, 1.5f, NavMesh.AllAreas))
-            {
-                float originalOffset = -0.51f - guardFloor.position.y;
-                agent.baseOffset = 0.01f;
-                agent.Warp(guardFloor.position + Vector3.up * originalOffset);
-            }
+            agent.baseOffset = 0.01f;
+            MuseumPassiveGuard.PlaceAgent(agent, new Vector3(guard.transform.position.x, -0.52f, guard.transform.position.z), 4f);
 
             if (guard.GetComponent<Act2GuardGrounding>() == null)
                 guard.gameObject.AddComponent<Act2GuardGrounding>();
@@ -664,8 +662,12 @@ public static class Act2FinalMuseumGameplay
 
         if (original == null) return;
 
+        NavMeshAgent originalAgent = original.GetComponent<NavMeshAgent>();
+        bool originalOn = originalAgent != null && originalAgent.enabled;
+        if (originalAgent != null) originalAgent.enabled = false;
         MuseumGuard second = Object.Instantiate(original, root);
         second.name = "Guarda_Revoltas_Ronda_2";
+        if (originalAgent != null) originalAgent.enabled = originalOn;
 
         MuseumGuard[] pair = { original, second };
 
@@ -692,9 +694,12 @@ public static class Act2FinalMuseumGameplay
             }
 
             NavMeshAgent agent = pair[g].GetComponent<NavMeshAgent>();
-            agent.enabled = false;
-            pair[g].transform.position = points[0].position;
-            agent.enabled = true;
+            if (agent != null)
+            {
+                agent.enabled = false;
+                pair[g].transform.position = points[0].position;
+                MuseumPassiveGuard.PlaceAgent(agent, points[0].position, 4f);
+            }
 
             pair[g].GetComponent<MuseumPassiveGuard>().Configure(points, 2f + g * 3f);
         }

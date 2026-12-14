@@ -72,6 +72,11 @@ public sealed class BTMPauseMenu : MonoBehaviour
         if (open)
         {
             if (escape) SetOpen(false);
+            else if (canvas != null && (!canvas.enabled || !canvas.gameObject.activeInHierarchy))
+            {
+                canvas.gameObject.SetActive(true);
+                Show();
+            }
         }
         else if (escape && runningLastFrame && CanOpen())
         {
@@ -133,7 +138,28 @@ public sealed class BTMPauseMenu : MonoBehaviour
         }
         open = value;
         canvas.gameObject.SetActive(value);
-        if (value) BTMPaperUI.Select(continueButton);
+        if (value)
+        {
+            Show();
+            BTMPaperUI.Select(continueButton);
+            Debug.Log("[Pausa] Menu aberto em " + SceneManager.GetActiveScene().name + " (canvas ativo: " + canvas.isActiveAndEnabled + ", ordem " + canvas.sortingOrder + ")");
+        }
+    }
+
+    void Show()
+    {
+        canvas.enabled = true;
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 5500;
+        canvas.transform.localScale = Vector3.one;
+        foreach (var group in canvas.GetComponentsInChildren<CanvasGroup>(true))
+        {
+            group.alpha = 1f;
+            group.interactable = true;
+            group.blocksRaycasts = true;
+        }
+        foreach (var child in canvas.GetComponentsInChildren<Canvas>(true)) child.enabled = true;
+        foreach (var graphic in canvas.GetComponentsInChildren<Graphic>(true)) graphic.enabled = true;
     }
 
     void Build()

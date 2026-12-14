@@ -54,7 +54,7 @@ public static class BTMDefeatScreen
         BTMPaperUI.Rule(sheet, 655f, .45f);
 
         foreach (Canvas other in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include))
-            if (other != canvas && other.isRootCanvas) other.enabled = false;
+            if (other != canvas && other.isRootCanvas && other.gameObject.scene.name != "DontDestroyOnLoad") other.enabled = false;
         return canvas;
     }
 

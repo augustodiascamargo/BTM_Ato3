@@ -47,6 +47,8 @@ public sealed class CutsceneActor : MonoBehaviour
 
     Vector3 placePosition;
     Quaternion placeRotation;
+    Quaternion homeRotation;
+    float bodyYaw;
     bool hasPlace;
 
     Transform grabObject;
@@ -85,9 +87,10 @@ public sealed class CutsceneActor : MonoBehaviour
     public void Place(Vector3 position, Quaternion rotation)
     {
         placePosition = position;
-        placeRotation = rotation;
+        homeRotation = rotation;
+        placeRotation = Quaternion.AngleAxis(bodyYaw, Vector3.up) * rotation;
         hasPlace = true;
-        transform.SetPositionAndRotation(position, rotation);
+        transform.SetPositionAndRotation(position, placeRotation);
     }
 
     public void SetWalkSpeed(float speed)
@@ -145,28 +148,27 @@ public sealed class CutsceneActor : MonoBehaviour
     }
 
     float walkSpeed;
-    bool turningToLook;
+    const float MaxBodyYaw = 30f;
 
     void TurnTowardLook(float dt)
     {
-        if (lookTarget == null || lookWeight < 0.5f || walkSpeed > 0.05f || (grabPhase >= 0f && !attached))
+        float wanted = 0f;
+        if (lookTarget != null && lookWeight >= 0.5f && walkSpeed <= 0.05f && (grabPhase < 0f || attached))
         {
-            turningToLook = false;
-            return;
+            CutsceneActor other = lookTarget.GetComponentInParent<CutsceneActor>();
+            Vector3 point = other != null && other != this ? other.HeadPosition : lookTarget.position;
+            Vector3 to = point - placePosition;
+            to.y = 0f;
+            if (to.sqrMagnitude >= 0.04f)
+            {
+                float yaw = Vector3.SignedAngle(homeRotation * Vector3.forward, to, Vector3.up);
+                if (Mathf.Abs(yaw) > 150f && Mathf.Abs(bodyYaw) > 1f) yaw = Mathf.Sign(bodyYaw) * Mathf.Abs(yaw);
+                float excess = Mathf.Abs(yaw) - Mathf.Min(maxYaw, 55f);
+                if (excess > 0f) wanted = Mathf.Sign(yaw) * Mathf.Min(excess + 8f, MaxBodyYaw);
+            }
         }
-        CutsceneActor other = lookTarget.GetComponentInParent<CutsceneActor>();
-        Vector3 point = other != null && other != this ? other.HeadPosition : lookTarget.position;
-        Vector3 to = point - placePosition;
-        to.y = 0f;
-        if (to.sqrMagnitude < 0.04f)
-            return;
-        float yaw = Vector3.SignedAngle(placeRotation * Vector3.forward, to, Vector3.up);
-        if (Mathf.Abs(yaw) > 45f) turningToLook = true;
-        else if (Mathf.Abs(yaw) < 12f) turningToLook = false;
-        if (!turningToLook)
-            return;
-        float step = Mathf.Sign(yaw) * Mathf.Min(Mathf.Abs(yaw), 150f * dt);
-        placeRotation = Quaternion.AngleAxis(step, Vector3.up) * placeRotation;
+        bodyYaw = Mathf.MoveTowards(bodyYaw, wanted, 45f * dt);
+        placeRotation = Quaternion.AngleAxis(bodyYaw, Vector3.up) * homeRotation;
     }
 
     void UpdateMouth(float dt)

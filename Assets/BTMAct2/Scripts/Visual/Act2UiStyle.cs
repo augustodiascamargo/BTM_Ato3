@@ -51,7 +51,7 @@ public sealed class Act2UiStyle : MonoBehaviour
         if (box == null) return;
         foreach (Image image in FindObjectsByType<Image>(FindObjectsInactive.Include))
         {
-            if (!done.Add(image) || !IsDarkPanel(image)) continue;
+            if (!done.Add(image) || image.gameObject.scene.name == "DontDestroyOnLoad" || !IsDarkPanel(image)) continue;
             image.sprite = box;
             image.type = Image.Type.Sliced;
             image.pixelsPerUnitMultiplier = 4.5f;

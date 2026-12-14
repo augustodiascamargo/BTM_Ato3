@@ -194,7 +194,8 @@ public sealed class Act3CombatIntro : MonoBehaviour
         if (!visible)
         {
             foreach (Canvas c in FindObjectsByType<Canvas>())
-                if (c != null && c.enabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject != gameObject)
+                if (c != null && c.enabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject != gameObject &&
+                    c.GetComponentInParent<BTMPauseMenu>() == null)
                 {
                     c.enabled = false;
                     hiddenCanvases.Add(c);

@@ -48,7 +48,8 @@ public sealed class BTMSkirtClearance : MonoBehaviour
             if (b.size.x > maxPropSize || b.size.z > maxPropSize || b.size.y > maxPropSize) continue;
             if (b.max.y < bottom + 0.1f) continue;
             Vector3 flat = new Vector3(c.x - b.center.x, 0f, c.z - b.center.z);
-            Vector3 nearest = h.ClosestPoint(new Vector3(c.x, Mathf.Clamp(b.center.y, low.y, high.y), c.z));
+            Vector3 probe = new Vector3(c.x, Mathf.Clamp(b.center.y, low.y, high.y), c.z);
+            Vector3 nearest = h is MeshCollider mesh && !mesh.convex ? b.ClosestPoint(probe) : h.ClosestPoint(probe);
             Vector3 away = new Vector3(c.x - nearest.x, 0f, c.z - nearest.z);
             float dist = away.magnitude;
             if (dist < 0.0001f)

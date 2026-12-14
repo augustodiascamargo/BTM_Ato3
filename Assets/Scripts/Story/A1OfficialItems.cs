@@ -54,51 +54,159 @@ internal static class A1OfficialItems
     {
         var character = player.transform;
         float body = character.lossyScale.y;
-        necklace.SetParent(character, true);
+        necklace.SetParent(character, false);
+        necklace.localPosition = Vector3.zero;
+        necklace.localRotation = Quaternion.identity;
         necklace.localScale = Vector3.one;
+
+        var renderers = necklace.GetComponentsInChildren<MeshRenderer>(true);
+        if (renderers.Length == 0) return;
+        MeshRenderer chain = null;
+        Bounds chainBounds = default;
+        foreach (var renderer in renderers)
+        {
+            Bounds local = LocalBounds(necklace, renderer);
+            if (chain == null || local.size.y > chainBounds.size.y) { chain = renderer; chainBounds = local; }
+        }
+        float pendantBottom = chainBounds.min.y;
+        bool hasPendant = false;
+        foreach (var renderer in renderers)
+        {
+            if (renderer == chain) continue;
+            pendantBottom = Mathf.Min(pendantBottom, LocalBounds(necklace, renderer).min.y);
+            hasPendant = true;
+        }
+
         Vector3 forward = Vector3.ProjectOnPlane(character.forward, Vector3.up).normalized;
-        float scale = necklace.lossyScale.y;
-        float clasp = neck.position.y - .03f * body;
-        float pendant = clasp - .23f * scale;
-        float neckFront = .06f * body, chestFront = .1f * body;
-        if (FrontOfBody(player.gameObject, neck.position, forward, clasp, out float measuredNeck))
-            neckFront = measuredNeck;
-        if (FrontOfBody(player.gameObject, neck.position, forward, pendant, out float measuredChest))
-            chestFront = measuredChest;
-        neckFront = Mathf.Clamp(neckFront, .035f * body, .085f * body) + .006f * body;
-        chestFront = Mathf.Clamp(chestFront, neckFront, neckFront + .07f * body) + .008f * body;
-        float tilt = Mathf.Clamp(Mathf.Atan2(chestFront - neckFront, .23f * scale) * Mathf.Rad2Deg, 0f, 32f);
-        Vector3 anchor = new Vector3(neck.position.x, clasp, neck.position.z) + forward * neckFront;
-        necklace.SetPositionAndRotation(anchor, Quaternion.LookRotation(forward) * Quaternion.Euler(tilt, 180f, 0f));
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        Vector3 axis = new Vector3(neck.position.x, 0f, neck.position.z);
+        var surface = BodySurface(player.gameObject);
+
+        float backY = neck.position.y + .035f * body;
+        float frontY = neck.position.y - .05f * body;
+        float back = Reach(surface, axis, -forward, right, backY, .03f, .12f * body, .05f * body);
+        float front = Reach(surface, axis, forward, right, frontY, .035f, .2f * body, .075f * body);
+        back = Mathf.Clamp(back, .03f * body, .09f * body) + .01f * body;
+        front = Mathf.Clamp(front, .03f * body, .15f * body) + .012f * body;
+        float along = back / (back + front);
+        float crossY = Mathf.Lerp(backY, frontY, along);
+        float side = Mathf.Max(
+            Reach(surface, axis, right, forward, crossY, .03f, .12f * body, .055f * body),
+            Reach(surface, axis, -right, forward, crossY, .03f, .12f * body, .055f * body));
+        side = Mathf.Clamp(side, .035f * body, .085f * body) + .012f * body;
+
+        Vector3 backPoint = axis + Vector3.up * backY - forward * back;
+        Vector3 frontPoint = axis + Vector3.up * frontY + forward * front;
+        float span = (frontPoint - backPoint).magnitude;
+        float ellipse = Mathf.Sqrt(Mathf.Max(.3f, 1f - (2f * along - 1f) * (2f * along - 1f)));
+        float widthScale = Mathf.Clamp(2f * side / ellipse / Mathf.Max(.001f, chainBounds.size.x * body), .8f, 2.6f);
+        float lengthScale = Mathf.Clamp(span / Mathf.Max(.001f, chainBounds.size.y * body), .6f, 2.6f);
+        frontPoint = backPoint + (frontPoint - backPoint).normalized * chainBounds.size.y * body * lengthScale;
+
+        Transform ring = necklace;
+        if (chain.transform != necklace)
+        {
+            ring = new GameObject("Corrente").transform;
+            ring.SetParent(necklace, false);
+            chain.transform.SetParent(ring, true);
+        }
+        Transform pendant = null;
+        if (hasPendant && ring != necklace)
+        {
+            pendant = new GameObject("Pingente").transform;
+            pendant.SetParent(necklace, false);
+            pendant.localPosition = new Vector3(chainBounds.center.x, chainBounds.min.y, chainBounds.center.z);
+            foreach (var renderer in renderers)
+                if (renderer != chain && renderer.transform != necklace && !renderer.transform.IsChildOf(chain.transform))
+                    renderer.transform.SetParent(pendant, true);
+        }
+
+        Vector3 up = (backPoint - frontPoint).normalized;
+        Quaternion ringRotation = Quaternion.LookRotation(Vector3.Cross(right, up), up);
+        Vector3 ringScale = new Vector3(widthScale, lengthScale, 1f);
+        Vector3 top = new Vector3(chainBounds.center.x, chainBounds.max.y, chainBounds.center.z);
+        if (ring == necklace)
+        {
+            necklace.localScale = ringScale;
+            necklace.SetPositionAndRotation(backPoint - ringRotation * Vector3.Scale(top, ringScale) * body, ringRotation);
+        }
+        else
+        {
+            ring.localScale = ringScale;
+            ring.SetPositionAndRotation(backPoint - ringRotation * Vector3.Scale(top, ringScale) * body, ringRotation);
+        }
+
+        if (pendant != null)
+        {
+            float length = Mathf.Max(.01f * body, (chainBounds.min.y - pendantBottom) * body);
+            float low = Reach(surface, axis, forward, right, frontPoint.y - length, .035f, .25f * body, front - .012f * body);
+            float lean = Mathf.Clamp((low + .012f * body - front) / length, 0f, Mathf.Sin(55f * Mathf.Deg2Rad));
+            pendant.SetPositionAndRotation(frontPoint,
+                Quaternion.LookRotation(-forward, Vector3.up) * Quaternion.Euler(Mathf.Asin(lean) * Mathf.Rad2Deg, 0f, 0f));
+        }
         necklace.SetParent(chest, true);
     }
 
-    static bool FrontOfBody(GameObject body, Vector3 neck, Vector3 forward, float height, out float distance)
+    static Bounds LocalBounds(Transform root, MeshRenderer renderer)
     {
-        distance = 0f;
-        bool found = false;
-        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        var filter = renderer.GetComponent<MeshFilter>();
+        Bounds mesh = filter != null && filter.sharedMesh != null ? filter.sharedMesh.bounds : new Bounds();
+        Matrix4x4 toRoot = root.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
+        var result = new Bounds(toRoot.MultiplyPoint3x4(mesh.center), Vector3.zero);
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 corner = mesh.center + Vector3.Scale(mesh.extents,
+                new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+            result.Encapsulate(toRoot.MultiplyPoint3x4(corner));
+        }
+        return result;
+    }
+
+    static System.Collections.Generic.List<Vector3> BodySurface(GameObject body)
+    {
+        var points = new System.Collections.Generic.List<Vector3>();
         var baked = new Mesh();
         foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
-            if (!skin.enabled || skin.sharedMesh == null || skin.GetComponentInParent<A1PlayerController>() == null) continue;
-            if (skin.name.IndexOf("hair", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-                skin.name.IndexOf("cabelo", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
+            if (!skin.enabled || skin.sharedMesh == null || NotBody(skin.name)) continue;
             skin.BakeMesh(baked, true);
             var toWorld = Matrix4x4.TRS(skin.transform.position, skin.transform.rotation, Vector3.one);
-            foreach (var vertex in baked.vertices)
+            var vertices = baked.vertices;
+            var materials = skin.sharedMaterials;
+            var used = new bool[vertices.Length];
+            for (int s = 0; s < baked.subMeshCount; s++)
             {
-                Vector3 point = toWorld.MultiplyPoint3x4(vertex);
-                if (Mathf.Abs(point.y - height) > .025f) continue;
-                Vector3 offset = point - neck;
-                if (Mathf.Abs(Vector3.Dot(offset, right)) > .035f) continue;
-                float front = Vector3.Dot(offset, forward);
-                if (front < -.05f || front > .35f) continue;
-                if (!found || front > distance) { distance = front; found = true; }
+                if (s < materials.Length && materials[s] != null && NotBody(materials[s].name)) continue;
+                foreach (int index in baked.GetIndices(s)) used[index] = true;
             }
+            for (int i = 0; i < vertices.Length; i++)
+                if (used[i]) points.Add(toWorld.MultiplyPoint3x4(vertices[i]));
         }
         Object.Destroy(baked);
-        return found;
+        return points;
+    }
+
+    static bool NotBody(string name)
+    {
+        string lower = name.ToLowerInvariant();
+        return lower.Contains("hair") || lower.Contains("cabelo") || lower.Contains("franja") || lower.Contains("eye") || lower.Contains("lash");
+    }
+
+    static float Reach(System.Collections.Generic.List<Vector3> points, Vector3 axis, Vector3 direction, Vector3 across,
+        float height, float band, float limit, float fallback)
+    {
+        bool found = false;
+        float best = 0f;
+        foreach (var point in points)
+        {
+            if (Mathf.Abs(point.y - height) > .025f) continue;
+            Vector3 offset = new Vector3(point.x - axis.x, 0f, point.z - axis.z);
+            if (Mathf.Abs(Vector3.Dot(offset, across)) > band) continue;
+            float distance = Vector3.Dot(offset, direction);
+            if (distance < -.02f || distance > limit) continue;
+            if (!found || distance > best) { best = distance; found = true; }
+        }
+        return found ? best : fallback;
     }
 
     internal static Bounds BoundsOf(MeshRenderer[] renderers)

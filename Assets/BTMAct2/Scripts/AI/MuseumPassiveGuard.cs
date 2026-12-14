@@ -80,6 +80,38 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
     }
     public bool ControlsFacing => initialized && agent != null && agent.isOnNavMesh;
 
+    public static bool PlaceAgent(NavMeshAgent agent, Vector3 near, float radius)
+    {
+        if (agent == null) return false;
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = NavMesh.AllAreas };
+        bool found = NavMesh.SamplePosition(near, out NavMeshHit hit, radius, filter);
+        if (!found)
+        {
+            for (int i = 0; i < NavMesh.GetSettingsCount() && !found; i++)
+            {
+                int type = NavMesh.GetSettingsByIndex(i).agentTypeID;
+                if (type == agent.agentTypeID) continue;
+                filter.agentTypeID = type;
+                if (NavMesh.SamplePosition(near, out hit, radius, filter))
+                {
+                    found = true;
+                    agent.enabled = false;
+                    agent.agentTypeID = type;
+                }
+            }
+        }
+        if (!found)
+        {
+            agent.enabled = false;
+            return false;
+        }
+        if (agent.enabled && agent.isOnNavMesh) return agent.Warp(hit.position);
+        agent.enabled = false;
+        agent.transform.position = hit.position;
+        agent.enabled = true;
+        return agent.isOnNavMesh;
+    }
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -118,15 +150,14 @@ public sealed class MuseumPassiveGuard : MonoBehaviour
     private void Update()
     {
         if (agent == null || route == null || route.Length == 0) return;
-        if (!agent.isOnNavMesh)
+        if (!agent.enabled || !agent.isOnNavMesh)
         {
-            if (Time.time >= routeRetry && agent.enabled)
+            if (Time.time < routeRetry) return;
+            if (!PlaceAgent(agent, transform.position, 6f))
             {
-                routeRetry = Time.time + 1f;
-                if (NavMesh.SamplePosition(transform.position, out NavMeshHit snap, 3f, NavMesh.AllAreas))
-                    agent.Warp(snap.position);
+                routeRetry = Time.time + 3f;
+                return;
             }
-            if (!agent.isOnNavMesh) return;
             routeRetry = 0f;
         }
         if (!initialized) { agent.isStopped = true; initialized = true; }

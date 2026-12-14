@@ -13,6 +13,11 @@ public sealed class ElisaGarmentMotion : MonoBehaviour
     MaterialPropertyBlock coverage;
     float crouch;
     float standingDressHeight;
+    Vector3 lastRoot;
+    Vector2 swing, swingSpeed;
+    bool tracking;
+    Quaternion heldRotation;
+    bool held;
 
     void Awake()
     {
@@ -60,6 +65,12 @@ public sealed class ElisaGarmentMotion : MonoBehaviour
 
     void LateUpdate()
     {
+        float dt = Time.deltaTime;
+        if (dt <= 0f)
+        {
+            if (held) dress.rotation = heldRotation;
+            return;
+        }
         bool dead = animator.GetBool("IsDead");
         crouch = Mathf.MoveTowards(crouch, !dead && animator.GetBool("IsCrouching") ? 1 : 0, Time.deltaTime * 6);
         Quaternion animated = dress.parent.rotation * localRest;
@@ -72,7 +83,29 @@ public sealed class ElisaGarmentMotion : MonoBehaviour
         twist = magnitude > .0001f
             ? new Quaternion(twist.x / magnitude, twist.y / magnitude, twist.z / magnitude, twist.w / magnitude)
             : Quaternion.identity;
-        dress.rotation = dead ? animated : twist * rest;
+        Vector3 root = animator.transform.position;
+        Vector3 velocity = tracking ? (root - lastRoot) / dt : Vector3.zero;
+        lastRoot = root;
+        tracking = true;
+        if (velocity.sqrMagnitude > 100f) velocity = Vector3.zero;
+        Vector3 local = animator.transform.InverseTransformDirection(velocity);
+        float speed = new Vector2(local.x, local.z).magnitude;
+        Vector2 target = new Vector2(Mathf.Clamp(local.x * 1.2f, -3.5f, 3.5f), Mathf.Clamp(local.z * 1.6f, -5f, 7f)) * (1 - crouch);
+        if (legJoints[0] != null && legJoints[1] != null)
+        {
+            float step = animator.transform.InverseTransformPoint(legJoints[0].position).z -
+                         animator.transform.InverseTransformPoint(legJoints[1].position).z;
+            target.x += Mathf.Clamp(step * 6f, -2.5f, 2.5f) * Mathf.Clamp01(speed / 2.5f) * (1 - crouch);
+        }
+        if (dead) target = Vector2.zero;
+        swingSpeed += ((target - swing) * 90f - swingSpeed * 11f) * Mathf.Min(dt, .05f);
+        swing += swingSpeed * Mathf.Min(dt, .05f);
+        swing = new Vector2(Mathf.Clamp(swing.x, -5f, 5f), Mathf.Clamp(swing.y, -7f, 9f));
+        Quaternion sway = Quaternion.AngleAxis(swing.y, animator.transform.right) *
+                          Quaternion.AngleAxis(-swing.x, animator.transform.forward);
+        dress.rotation = dead ? animated : sway * twist * rest;
+        heldRotation = dress.rotation;
+        held = true;
         float drop = standingDressHeight - animator.transform.InverseTransformPoint(dress.position).y;
         if (crouchShape >= 0)
         {
