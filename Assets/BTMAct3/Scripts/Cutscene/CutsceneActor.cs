@@ -48,6 +48,8 @@ public sealed class CutsceneActor : MonoBehaviour
     Quaternion homeRotation;
     float bodyYaw;
     bool hasPlace;
+    float facingOffset, facingTarget, facingApplied;
+    bool facingMeasured, facingLogged;
 
     Transform grabObject;
     float grabPhase = -1f;
@@ -138,6 +140,7 @@ public sealed class CutsceneActor : MonoBehaviour
         {
             TurnTowardLook(dt);
             transform.SetPositionAndRotation(placePosition, placeRotation);
+            CorrectFacing(a, dt);
         }
         UpdateMouth(dt);
         if (Application.isPlaying)
@@ -211,7 +214,7 @@ public sealed class CutsceneActor : MonoBehaviour
         if (hand == null || head == null || foot == null)
             return;
         float h = Mathf.Max(0.5f, head.position.y - foot.position.y);
-        Vector3 forward = transform.forward, right = transform.right;
+        Vector3 forward = Facing * Vector3.forward, right = Facing * Vector3.right;
         Vector3 chest = Vector3.Lerp(foot.position, head.position, 0.78f);
         Vector3 readPoint = chest + forward * (readForward * h) + Vector3.up * (readUp * h);
         ArmPose.Side side = rightHand ? ArmPose.Side.Right : ArmPose.Side.Left;
@@ -312,7 +315,7 @@ public sealed class CutsceneActor : MonoBehaviour
             return;
         Vector3 along = hand.position - lower.position;
         along = along.sqrMagnitude > 1e-6f ? along.normalized : Vector3.down;
-        Vector3 sideDir = rightHand ? transform.right : -transform.right;
+        Vector3 sideDir = rightHand ? Facing * Vector3.right : Facing * Vector3.left;
         Vector3 outward = Vector3.ProjectOnPlane(sideDir, along);
         outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : sideDir;
         Vector3 palm = Palm(a, rightHand);
@@ -388,7 +391,7 @@ public sealed class CutsceneActor : MonoBehaviour
             return;
         Transform spine = a.GetBoneTransform(HumanBodyBones.Spine);
         Transform chest = a.GetBoneTransform(HumanBodyBones.Chest);
-        Quaternion tilt = Quaternion.AngleAxis(degrees * 0.5f, transform.right);
+        Quaternion tilt = Quaternion.AngleAxis(degrees * 0.5f, Facing * Vector3.right);
         if (spine != null) spine.rotation = tilt * spine.rotation;
         if (chest != null) chest.rotation = tilt * chest.rotation;
         else if (spine != null) spine.rotation = tilt * spine.rotation;
@@ -560,6 +563,61 @@ public sealed class CutsceneActor : MonoBehaviour
 
     static readonly float[] FingerAngles = { 55f, 70f, 45f };
 
+    Quaternion Facing => hasPlace && Application.isPlaying ? placeRotation : transform.rotation;
+
+    void CorrectFacing(Animator a, float dt)
+    {
+        Transform hips = a.GetBoneTransform(HumanBodyBones.Hips);
+        Transform head = a.GetBoneTransform(HumanBodyBones.Head);
+        if (hips != null && head != null && Vector3.Dot(head.position - hips.position, Vector3.up) > 0.25f)
+        {
+            Vector3 visual = RawBodyForward(a);
+            if (visual.sqrMagnitude > 0.5f)
+            {
+                Vector3 root = transform.forward;
+                root.y = 0f;
+                float measured = Vector3.SignedAngle(root, visual, Vector3.up);
+                if (!facingMeasured)
+                {
+                    facingOffset = measured;
+                    facingMeasured = true;
+                }
+                else
+                    facingOffset += Mathf.DeltaAngle(facingOffset, measured) * (1f - Mathf.Exp(-dt / 0.6f));
+                if (Mathf.Abs(facingOffset) > 35f)
+                    facingTarget = facingOffset;
+                else if (Mathf.Abs(facingOffset) < 15f)
+                    facingTarget = 0f;
+            }
+        }
+        facingApplied = Mathf.MoveTowardsAngle(facingApplied, facingTarget, 240f * dt);
+        if (Mathf.Abs(facingApplied) < 0.01f)
+            return;
+        if (!facingLogged && Mathf.Abs(facingTarget) > 35f)
+        {
+            facingLogged = true;
+            Debug.Log("[Cutscene] " + name + " estava virado " + facingTarget.ToString("0") + "° em relação à marca; corrigido.");
+        }
+        transform.rotation = Quaternion.AngleAxis(-facingApplied, Vector3.up) * placeRotation;
+    }
+
+    Vector3 RawBodyForward(Animator a)
+    {
+        Transform la = a.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        Transform ra = a.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        Transform ll = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+        Transform rl = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+        Vector3 right = Vector3.zero;
+        if (la != null && ra != null) right += (ra.position - la.position).normalized;
+        if (ll != null && rl != null) right += (rl.position - ll.position).normalized;
+        right.y = 0f;
+        if (right.sqrMagnitude < 0.25f)
+            return Vector3.zero;
+        Vector3 forward = Vector3.Cross(right.normalized, Vector3.up);
+        forward.y = 0f;
+        return forward.normalized;
+    }
+
     Vector3 BodyForward(Animator a)
     {
         Transform la = a.GetBoneTransform(HumanBodyBones.LeftUpperArm);
@@ -574,10 +632,7 @@ public sealed class CutsceneActor : MonoBehaviour
         forward.y = 0f;
         if (forward.sqrMagnitude < 1e-4f)
             forward = Vector3.forward;
-        forward.Normalize();
-        if (Vector3.Dot(forward, transform.forward) < -0.5f)
-            forward = -forward;
-        return forward;
+        return forward.normalized;
     }
 
     void UpdateLook(Animator a, float dt)
