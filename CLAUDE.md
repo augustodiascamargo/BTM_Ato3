@@ -42,7 +42,7 @@ Jogo 3D em Unity feito em equipe. **Este projeto cuida só do Ato 3.** Responda 
 - A cena da fábrica é **gerada por código** (`Act3Builder.BuildFactory`). Mudanças permanentes vão no builder ou nos scripts, não só na cena. Se reconstruir a cena, apague-a antes (`AssetDatabase.DeleteAsset`) para evitar diálogo.
 - Ato 3: a Elisa jogável usa o modelo oficial do Ato 1 (`Characters/Elisa/Elisa.prefab`, aplicado por `Act3PlayerModel`, sem Animator próprio) movido pelo `Act3_Jogador`, que ganha o agachar do `A1_Player Animator` no menu "4."; `Act3LocomotionSync` faz o Speed/CrouchSpeed seguir a regra do Ato 1 (andar = 0,5, correr = 1).
 - Fontes: `BTMTypography` troca em jogo as fontes de todos os textos: títulos IM Fell French Canon SC, corpo Source Serif 4, cartas/diário Shadows Into Light Two.
-- Personagens: o jogador tem 5 de vida e soco de 1; os guardas têm 3 de vida. A personagem jogável da fábrica é **a Elisa** (o Ethan "entra" no corpo dela depois do alarme; o modelo continua sendo o da Elisa). O museu é **só cutscene**.
+- Personagens: o jogador tem 5 de vida e soco de 1; os guardas da metalurgia têm 7 de vida (`FactoryGuardAI.maxHealth`) e cambaleiam a cada 3 socos seguidos. A personagem jogável da fábrica é **a Elisa** (o Ethan "entra" no corpo dela depois do alarme; o modelo continua sendo o da Elisa). O museu é **só cutscene**.
 - Use `Act3CharacterFit` para acertar altura e pés no chão de qualquer personagem novo.
 - Materiais: URP Lit. Texturas embutidas em FBX devem ser extraídas (`ModelImporter.ExtractTextures`) e ligadas por remap (`AddRemap`), como em `Act3MapMaterials`.
 - Partículas: use `Act3ParticleLook.Make` (material transparente redondo). Sem isso o URP desenha quadrados opacos.
