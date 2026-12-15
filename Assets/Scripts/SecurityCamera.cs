@@ -306,6 +306,7 @@ public class SecurityCamera : MonoBehaviour
         else
             coneMaterial.color = beamColor;
         coneRenderer.sharedMaterial = coneMaterial;
+        BTMVisionFootprint.Attach(coneRenderer, segments, rings);
         UpdateConeOcclusion();
     }
 

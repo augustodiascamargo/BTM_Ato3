@@ -326,9 +326,10 @@ public class PlayerController : MonoBehaviour
         if (hasCrouchAnimation)
         {
             animator.SetBool("IsCrouching", isCrouching);
-            animator.SetFloat("CrouchSpeed", isCrouching && hasMoveInput
-                ? Mathf.Clamp01(currentMoveSpeed / Mathf.Max(0.01f, crouchSpeed))
-                : 0f);
+            Vector3 planar = Vector3.ProjectOnPlane(controller.velocity, Vector3.up);
+            animator.SetFloat("CrouchSpeed", isCrouching && hasMoveInput && planar.sqrMagnitude > 0.04f
+                ? Mathf.Clamp01(planar.magnitude / Mathf.Max(0.01f, crouchSpeed))
+                : 0f, 0.08f, Time.deltaTime);
         }
 
         if (jumpBufferTimer > 0f &&
