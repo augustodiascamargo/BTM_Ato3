@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 public sealed class BTMShadowBudget : MonoBehaviour
 {
-    const int MaxSlicesHigh = 16;
+    const int MaxSlicesHigh = 10;
     const int MaxSlicesLow = 6;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -37,7 +37,7 @@ public sealed class BTMShadowBudget : MonoBehaviour
     public static void Apply()
     {
         bool low = BTMGraphicsQuality.Level <= 0;
-        int sharpBudget = low ? 0 : 4;
+        int sharpBudget = low ? 0 : BTMGraphicsQuality.Level >= 2 ? 3 : 2;
         int totalBudget = low ? MaxSlicesLow : MaxSlicesHigh;
         var candidates = new List<Light>();
         foreach (Light l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
@@ -57,6 +57,7 @@ public sealed class BTMShadowBudget : MonoBehaviour
             bool keepSharp = sharp + cost <= sharpBudget;
             if (keepSharp) sharp += cost;
             else SetLowTier(l);
+            SetSoftness(l, keepSharp && BTMGraphicsQuality.Level >= 2 ? SoftShadowQuality.Medium : SoftShadowQuality.Low);
         }
     }
 
@@ -68,5 +69,12 @@ public sealed class BTMShadowBudget : MonoBehaviour
         var data = light.GetComponent<UniversalAdditionalLightData>();
         if (data == null) data = light.gameObject.AddComponent<UniversalAdditionalLightData>();
         TierField?.SetValue(data, UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
+    }
+
+    static void SetSoftness(Light light, SoftShadowQuality quality)
+    {
+        var data = light.GetComponent<UniversalAdditionalLightData>();
+        if (data == null) data = light.gameObject.AddComponent<UniversalAdditionalLightData>();
+        data.softShadowQuality = quality;
     }
 }

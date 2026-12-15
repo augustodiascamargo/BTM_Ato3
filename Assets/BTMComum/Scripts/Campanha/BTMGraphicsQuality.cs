@@ -167,6 +167,11 @@ public static class BTMGraphicsQuality
             {
                 if (feature == null || feature.GetType().Name.IndexOf("AmbientOcclusion", StringComparison.Ordinal) < 0) continue;
                 feature.GetType().GetMethod("SetActive", BindingFlags.Public | BindingFlags.Instance)?.Invoke(feature, new object[] { active });
+                object settings = Field(feature, "m_Settings")?.GetValue(feature);
+                if (settings == null) continue;
+                Field(settings, "Downsample")?.SetValue(settings, true);
+                FieldInfo blur = Field(settings, "BlurQuality");
+                if (blur != null && blur.FieldType.IsEnum) blur.SetValue(settings, Enum.ToObject(blur.FieldType, 1));
             }
         }
     }
