@@ -147,6 +147,24 @@ public static class BTMCombatControls
         return (group, barRect);
     }
 
+    public static void ShowFor(float seconds, string title, (string key, string action)[] rows)
+    {
+        var canvas = BTMPaperUI.CreateCanvas("Comandos_Combate_Tela", 850);
+        var (group, timer) = Create(canvas.transform, title, rows);
+        canvas.gameObject.AddComponent<Runner>().StartCoroutine(Fade(canvas.gameObject, group, timer, seconds));
+    }
+
+    static IEnumerator Fade(GameObject canvas, CanvasGroup group, RectTransform timer, float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            group.alpha = Mathf.Clamp01(t / .25f) * Mathf.Clamp01((seconds - t) / .5f);
+            timer.anchorMax = new Vector2(1f - t / seconds, 0f);
+            yield return null;
+        }
+        UnityEngine.Object.Destroy(canvas);
+    }
+
     sealed class Runner : MonoBehaviour { }
 
     static void Line(RectTransform parent, float y, Color color)
