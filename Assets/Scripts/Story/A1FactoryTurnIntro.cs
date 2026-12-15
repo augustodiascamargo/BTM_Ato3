@@ -130,7 +130,7 @@ public class A1FactoryTurnIntro : A1Sequence
 
     private IEnumerator WarnBeforeCombat()
     {
-        const float preparationTime = 5f;
+        const float preparationTime = 2.5f;
         SetObjective("Prepare-se para enfrentar os guardas.");
         yield return new WaitWhile(() => A1PlayerController.IsGameplayBlocked && !Act3CombatIntro.IsPlaying);
         var factory = FindAnyObjectByType<A1FactoryScene>();
@@ -141,20 +141,16 @@ public class A1FactoryTurnIntro : A1Sequence
                 "ETHAN", "No corpo de Elisa", "GUARDAS DA FÁBRICA", "Dois contra um", () => introDone = true);
             yield return new WaitUntil(() => introDone);
         }
-        var (banner, timer) = FactoryCombatWarning.Create(Hud);
+        BTMCombatControls.ShowList(BTMCombatControls.Act1, () => this != null && CurrentId == "combat" && !(combatStarted && factory != null && factory.AllGuardsDefeated),
+            () => A1PlayerController.IsGameplayBlocked || Act3CombatIntro.IsPlaying);
         float elapsed = 0f;
         while (elapsed < preparationTime || A1PlayerController.IsGameplayBlocked)
         {
-            bool canPrepare = !A1PlayerController.IsGameplayBlocked;
-            banner.alpha = canPrepare ? 1f : 0f;
-            if (canPrepare)
+            if (!A1PlayerController.IsGameplayBlocked)
                 elapsed += Time.unscaledDeltaTime;
-            timer.anchorMax = Vector2.right * (1f - Mathf.Clamp01(elapsed / preparationTime));
             yield return null;
         }
 
-        banner.gameObject.SetActive(false);
-        Destroy(banner.gameObject);
         SetObjective(beats[step].Objective);
         combatStarted = true;
         FindAnyObjectByType<A1FactoryScene>()?.BeginCombat();

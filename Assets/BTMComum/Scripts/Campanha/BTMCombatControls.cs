@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -16,6 +17,77 @@ public static class BTMCombatControls
         ("CLIQUE ESQ.", "Atacar / saltar"), ("CLIQUE DIR.", "Defender / contra-atacar"), ("Q + DIREÇÃO", "Esquivar"),
         ("F", "Golpe especial"), ("BOTÃO DO MEIO", "Travar mira"), ("R", "Fúria (barra cheia)")
     };
+
+    public static GameObject ShowList((string key, string action)[] rows, Func<bool> active, Func<bool> hidden = null)
+    {
+        const float width = 318f, rowHeight = 30f, top = 40f;
+        var canvas = BTMPaperUI.CreateCanvas("Comandos_Combate_Lista", 840);
+        var root = new GameObject("Lista_Comandos", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        root.transform.SetParent(canvas.transform, false);
+        var rect = root.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
+        rect.anchoredPosition = new Vector2(-28f, 28f);
+        rect.sizeDelta = new Vector2(width, top + rows.Length * rowHeight + 12f);
+        var background = root.GetComponent<Image>();
+        background.color = GamePalette.Alpha(GamePalette.Ink, .58f);
+        background.raycastTarget = false;
+        Line(rect, 1f, GamePalette.Alpha(GamePalette.Gold, .55f));
+
+        var heading = Label(rect, "COMANDOS", 18f, GamePalette.Alpha(GamePalette.Gold, .9f), A1ProjectFonts.Title);
+        heading.alignment = TextAlignmentOptions.Left;
+        heading.characterSpacing = 4f;
+        Corner(heading.rectTransform, new Vector2(16f, -8f), new Vector2(width - 32f, 26f));
+
+        for (int i = 0; i < rows.Length; i++)
+        {
+            float y = -top - i * rowHeight;
+            var cap = new GameObject("Tecla_" + rows[i].key, typeof(RectTransform), typeof(Image));
+            cap.transform.SetParent(rect, false);
+            var capRect = cap.GetComponent<RectTransform>();
+            Corner(capRect, new Vector2(16f, y - 3f), new Vector2(112f, rowHeight - 7f));
+            var capImage = cap.GetComponent<Image>();
+            capImage.color = GamePalette.Alpha(GamePalette.Gold, .85f);
+            capImage.raycastTarget = false;
+            var key = Label(capRect, rows[i].key, 13f, GamePalette.PaperInk, A1ProjectFonts.Body);
+            key.fontStyle = FontStyles.Bold;
+            key.rectTransform.anchorMin = Vector2.zero; key.rectTransform.anchorMax = Vector2.one;
+            key.rectTransform.offsetMin = new Vector2(4f, 0f); key.rectTransform.offsetMax = new Vector2(-4f, 0f);
+
+            var action = Label(rect, rows[i].action, 17f, GamePalette.Ivory, A1ProjectFonts.Body);
+            action.alignment = TextAlignmentOptions.Left;
+            Corner(action.rectTransform, new Vector2(140f, y), new Vector2(width - 152f, rowHeight));
+        }
+
+        var group = root.GetComponent<CanvasGroup>();
+        group.interactable = false;
+        group.blocksRaycasts = false;
+        group.alpha = 0f;
+        canvas.gameObject.AddComponent<Runner>().StartCoroutine(Follow(canvas.gameObject, group, active, hidden));
+        return canvas.gameObject;
+    }
+
+    static IEnumerator Follow(GameObject canvas, CanvasGroup group, Func<bool> active, Func<bool> hidden)
+    {
+        while (canvas != null && active())
+        {
+            bool show = Time.timeScale > 0.01f && (hidden == null || !hidden());
+            group.alpha = Mathf.MoveTowards(group.alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 4f);
+            yield return null;
+        }
+        for (float a = group.alpha; a > 0f; a -= Time.unscaledDeltaTime * 2f)
+        {
+            group.alpha = a;
+            yield return null;
+        }
+        UnityEngine.Object.Destroy(canvas);
+    }
+
+    static void Corner(RectTransform r, Vector2 position, Vector2 size)
+    {
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 1f);
+        r.anchoredPosition = position;
+        r.sizeDelta = size;
+    }
 
     public static (CanvasGroup group, RectTransform timer) Create(Transform parent, string title, (string key, string action)[] rows)
     {
@@ -73,24 +145,6 @@ public static class BTMCombatControls
         group.interactable = false;
         group.blocksRaycasts = false;
         return (group, barRect);
-    }
-
-    public static void ShowFor(float seconds, string title, (string key, string action)[] rows)
-    {
-        var canvas = BTMPaperUI.CreateCanvas("Comandos_Combate_Tela", 850);
-        var (group, timer) = Create(canvas.transform, title, rows);
-        canvas.gameObject.AddComponent<Runner>().StartCoroutine(Fade(canvas.gameObject, group, timer, seconds));
-    }
-
-    static IEnumerator Fade(GameObject canvas, CanvasGroup group, RectTransform timer, float seconds)
-    {
-        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
-        {
-            group.alpha = Mathf.Clamp01(t / .25f) * Mathf.Clamp01((seconds - t) / .5f);
-            timer.anchorMax = new Vector2(1f - t / seconds, 0f);
-            yield return null;
-        }
-        Object.Destroy(canvas);
     }
 
     sealed class Runner : MonoBehaviour { }
