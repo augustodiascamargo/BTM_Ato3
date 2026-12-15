@@ -637,7 +637,7 @@ public static class Act2FinalMuseumGameplay
             if (!housing.enabled || housing.name.IndexOf("Camera", System.StringComparison.OrdinalIgnoreCase) < 0)
                 continue;
 
-            if (housing.GetComponentInChildren<SecurityCamera>() != null) continue;
+            if (housing.GetComponentInChildren<SecurityCamera>() != null || housing.GetComponent<BTMCameraModelAim>() != null) continue;
 
             AddCamera(housing, 9f);
         }

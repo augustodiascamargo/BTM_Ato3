@@ -70,13 +70,38 @@ public static class A1MuseumStorySet
             var route = new[] { new Vector3(2.7f, 0, 14.2f), P(1.8f, 0, 12.1f) };
             CreateGuard(p, "Guarda_Saindo_Para_Fumar", route, false).AddComponent<A1SmokingBreak>();
         }
+        BuildMainEntrance(p);
         if (ending)
         {
             layout.OriginalNecklace?.gameObject.SetActive(false);
-            Vector3 exit = Arrival;
-            exit.y = 1.0f;
-            p.Point("Saida_Museu_Fim_Do_Ato", A1MuseumEnding.LeaveId, "SAIR DO MUSEU", exit, new Vector3(1.6f, 2f, 1.6f));
+            Vector3 exit = MainEntrance + new Vector3(-.75f, 1f, 0f);
+            p.Point("Saida_Museu_Fim_Do_Ato", A1MuseumEnding.LeaveId, "SAIR DO MUSEU", exit, new Vector3(1.5f, 2f, 2.2f));
         }
+    }
+
+    static readonly Vector3 MainEntrance = new Vector3(4.33f, 0f, 9.32f);
+
+    static void BuildMainEntrance(A1SceneProps p)
+    {
+        var root = new GameObject("Porta_Principal_Museu").transform;
+        root.SetParent(p.transform, false);
+        root.localPosition = MainEntrance;
+        root.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        var wood = p.Mat("Porta_Principal", new Color(.2f, .11f, .06f));
+        const float width = 2.1f, height = 2.75f;
+        p.Shape("Batente_Esquerdo", new Vector3(-width / 2 - .07f, height / 2, -.03f), new Vector3(.14f, height + .1f, .14f), wood, false, parent: root);
+        p.Shape("Batente_Direito", new Vector3(width / 2 + .07f, height / 2, -.03f), new Vector3(.14f, height + .1f, .14f), wood, false, parent: root);
+        p.Shape("Travessa", new Vector3(0f, height + .1f, -.03f), new Vector3(width + .42f, .2f, .16f), wood, false, parent: root);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            float x = side * width / 4;
+            p.Shape("Folha", new Vector3(x, height / 2, -.02f), new Vector3(width / 2 - .02f, height, .06f), wood, false, parent: root);
+            p.Shape("Painel_Superior", new Vector3(x, height * .7f, -.06f), new Vector3(width / 2 - .26f, height * .38f, .03f), wood, false, parent: root);
+            p.Shape("Painel_Inferior", new Vector3(x, height * .24f, -.06f), new Vector3(width / 2 - .26f, height * .3f, .03f), wood, false, parent: root);
+            p.Shape("Puxador", new Vector3(side * .12f, 1.08f, -.1f), new Vector3(.04f, .21f, .04f), p.Brass, false, PrimitiveType.Cylinder, root);
+        }
+        p.Shape("Capacho", new Vector3(0f, .025f, -.75f), new Vector3(width, .02f, 1.1f), p.Cloth, false, parent: root);
+        p.Sign("SAÍDA", MainEntrance + new Vector3(-.12f, height + .42f, 0f), 90f, new Vector2(1.3f, .32f));
     }
 
     internal static void PlaceHandMirror(Transform mirror, Transform displayCase, bool reformulated, Transform space = null)

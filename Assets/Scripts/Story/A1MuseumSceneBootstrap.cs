@@ -200,5 +200,6 @@ public class A1MuseumSceneBootstrap : MonoBehaviour
         mount.transform.SetParent(root, false);
         mount.transform.SetPositionAndRotation(position, Quaternion.LookRotation(target - position));
         mount.AddComponent<A1SecurityCamera>().Configure(12, 48, 2.7f);
+        BTMCameraModelAim.Attach(authored, mount.transform);
     }
 }

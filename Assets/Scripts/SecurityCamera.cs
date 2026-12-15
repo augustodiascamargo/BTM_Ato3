@@ -50,16 +50,17 @@ public class SecurityCamera : MonoBehaviour
     private Bounds forbiddenViewBounds;
     private bool hasForbiddenViewBounds;
     private Transform mountedHousing;
-    private Quaternion housingRestRotation;
     private float eyeOffset = 0.5f;
 
     public void BindToHousing(Transform housing)
     {
         mountedHousing = housing;
-        housingRestRotation = housing.rotation;
         eyeOffset = 0f;
+        if (transform.IsChildOf(housing))
+            transform.SetParent(housing.parent, true);
         scanCenterRotation = transform.rotation;
         BuildVisibleCone();
+        BTMCameraModelAim.Attach(housing, transform);
     }
 
     private bool IsOwnCollider(Transform candidate)
@@ -133,12 +134,6 @@ public class SecurityCamera : MonoBehaviour
         }
         Quaternion sweepRotation = Quaternion.AngleAxis(sweep, Vector3.up) * scanCenterRotation;
         transform.rotation = sweepRotation;
-
-        if (mountedHousing != null)
-        {
-            Quaternion delta = sweepRotation * Quaternion.Inverse(scanCenterRotation);
-            mountedHousing.rotation = delta * housingRestRotation;
-        }
 
         if (player == null && Time.time >= nextPlayerSearch)
         {
