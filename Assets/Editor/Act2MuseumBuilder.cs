@@ -12,7 +12,7 @@ public static class Act2MuseumBuilder
 {
     const string Root = "Assets/BTMAct2";
     const string Model = Root + "/Areas/Area01_CorredoresBiblioteca/Models/Act2_Museum_Source.fbx";
-    const string ScenePath = Root + "/Scenes/Act2_Area01_Museu.unity";
+    const string ScenePath = Root + "/Scenes/Primeira Parte.unity";
 
     [MenuItem("Beyond The Mirror/Ato 2/Criar inicio no mapa do museu")]
     public static void Build()
@@ -60,11 +60,9 @@ public static class Act2MuseumBuilder
             collider.sharedMesh = mesh.sharedMesh;
         }
         Physics.SyncTransforms();
-        // Ponto de entrada técnico no corredor: mantém todas as posições do mapa fornecido.
         Vector3 spawn = FindSpawn();
         GameObject rig = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Act2_PlayerRig.prefab"));
         PlayerController player = rig.GetComponentInChildren<PlayerController>(true);
-        // O controlador original mede 3 m; portas do mapa medem aproximadamente 2 m.
         player.transform.localScale = Vector3.one * 0.6f;
         CharacterController controller = player.GetComponent<CharacterController>();
         player.transform.position = spawn + Vector3.up * (controller.height * 0.3f - controller.center.y * 0.6f + 0.06f);

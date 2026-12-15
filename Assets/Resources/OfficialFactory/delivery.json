@@ -1,0 +1,509 @@
+{
+  "parts": [
+    {
+      "model": "FabricaTextil",
+      "materials": [
+        {
+          "name": "Textil_00",
+          "source": "Anvil_MAT",
+          "color": "color_646d80beaee6_9bb72ddb599798d1c71c3fb55619d018.jpg",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_01",
+          "source": "ChairMAT",
+          "color": "color_291730f64e97_Material__17_Base_Color.jpg",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_02",
+          "source": "openPBR_shader2",
+          "color": "color_ae18a93db6e6_verde_musgo.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_03",
+          "source": "openPBR_shader3",
+          "color": "color_9608c41a4a0e_UV_azul.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_04",
+          "source": "pipes",
+          "color": "color_3382d2ccc5ba_dutos_uv_textura.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_05",
+          "source": "maquina_de_fiar__2_12:pasted__lambert52",
+          "color": "color_2b96005323ee_dutos_uv_textura.jpg",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_06",
+          "source": "standardSurface4",
+          "color": "color_4ca0b78e333f_0c195347223bc3010d096872d357cfdb.jpg",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_07",
+          "source": "lambert3",
+          "color": "color_9608c41a4a0e_UV_azul.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_08",
+          "source": "maquina_de_fiar__2_10:lambert52",
+          "color": "color_89b3bf6bab15_BaseColor.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_09",
+          "source": "postes",
+          "color": "color_6487a86c363e_do_shakh_DefaultMaterial_BaseColor.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_10",
+          "source": "maquina_de_fiar__2_8:pasted__pasted__lambert52",
+          "color": "color_6191246106a2_ff83fcb419fe43f71a2b8b98c12ac9ea.jpg",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_11",
+          "source": "standardSurface5",
+          "color": "color_89b3bf6bab15_BaseColor.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_12",
+          "source": "Material #17",
+          "color": "color_291730f64e97_Material__17_Base_Color.jpg",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_13",
+          "source": "pasted__MetalSink_MTL",
+          "color": null,
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.48,
+            "g": 0.51,
+            "b": 0.54,
+            "a": 1
+          },
+          "metallic": 0.65
+        },
+        {
+          "name": "Textil_14",
+          "source": "maquina_de_fiar__2_13:lambert52",
+          "color": "color_eb52ac0e580d_pietro_maximoof.jpg",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_15",
+          "source": "lambert2",
+          "color": "color_fcbfd796db15_uv_do_relogio.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_16",
+          "source": "Default_Material",
+          "color": null,
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.5,
+            "g": 0.5,
+            "b": 0.5,
+            "a": 1
+          }
+        },
+        {
+          "name": "Textil_17",
+          "source": "openPBR_shader1",
+          "color": null,
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        }
+      ]
+    },
+    {
+      "model": "Metalurgia",
+      "materials": [
+        {
+          "name": "Metal_00",
+          "source": "pasted__rampShader5",
+          "color": null,
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.5,
+            "g": 0.5,
+            "b": 0.5,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_03",
+          "source": "forno_forja",
+          "color": "color_74faacfabb2d_Blacksmith_Asset_Pack_Forge_BaseColor.png",
+          "normal": "normal_0215f9d3dfcc_Blacksmith_Asset_Pack_Forge_Normal.png",
+          "emission": "emission_0d095a4c3c2c_Blacksmith_Asset_Pack_Forge_Emissive.png",
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_04",
+          "source": "bellow_forja",
+          "color": "color_15172ffd9b5d_Blacksmith_Asset_Pack_Bellows_BaseColor.png",
+          "normal": "normal_b807afb925ca_Blacksmith_Asset_Pack_Bellows_Normal.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_05",
+          "source": "barril",
+          "color": "color_51dc433c1338_Barrels_DefaultMaterial_BaseColor_1001.png",
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_06",
+          "source": "coluna_de_madeira",
+          "color": "color_a593bc0ba9b9_Support_Beam_2K_Albedo.png",
+          "normal": "normal_6fc34946ce4b_Support_Beam_2K_Normal.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_07",
+          "source": "vigas_de_metal",
+          "color": "color_c2ab61e0371a_beam_01_a_01_d.png",
+          "normal": "normal_0ec64473ea70_beam_01_a_01_n.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_08",
+          "source": "standardSurface11",
+          "color": "color_6487a86c363e_do_shakh_DefaultMaterial_BaseColor.png",
+          "normal": "normal_da90bee52230_do_shakh_DefaultMaterial_Normal.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_09",
+          "source": "Quench_ou_coisinha",
+          "color": "color_3fbc5e2d567a_Blacksmith_Asset_Pack_Quench_Trough_BaseColor.png",
+          "normal": "normal_3636141c8e02_Blacksmith_Asset_Pack_Quench_Trough_Normal.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_10",
+          "source": "barril_de_madeira",
+          "color": "color_12671dc690b3_barrel_d.png",
+          "normal": "normal_2ba4ef641f36_barrel_n.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_11",
+          "source": "caixote_pequenos",
+          "color": "color_2d7078ae095e_DefaultMaterial_d.png",
+          "normal": "normal_5b303b3e0173_DefaultMaterial_n.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_12",
+          "source": "Bigorna",
+          "color": "color_0dddabbd822e_Enclume_low_blinn1_BaseColor_tga.png",
+          "normal": "normal_60c613dc84d7_Enclume_low_blinn1_Normal_tga.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_13",
+          "source": "standardSurface22",
+          "color": "color_740cf9a3b65b_painted_concrete_02_diff_4k.jpg",
+          "normal": "normal_365d2783de04_painted_concrete_02_nor_gl_4k.jpg",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_14",
+          "source": "armazenamentos",
+          "color": "color_bf7f19549d65_UV_azul_tecido.png",
+          "normal": "normal_c61d17a7e7dc_ind_cargotarp_01_mt_Normal_OpenGL.jpg",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_15",
+          "source": "caixote_grande",
+          "color": "color_507c7b93bd8d_DefaultMaterial_Base_color.png",
+          "normal": "normal_98df5e21185b_DefaultMaterial_Normal_OpenGL.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_16",
+          "source": "carrinho",
+          "color": "color_fffdf4f05543_WoodWheelbarrow_DryWood_BaseColor.jpg",
+          "normal": "normal_0b27d4c252df_WoodWheelbarrow_DryWood_Normal.jpg",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_17",
+          "source": "caixote_m�dio",
+          "color": "color_1d0f94369a37_CrateClosed_001_BaseColor_1001.png",
+          "normal": "normal_1deb0b2bb418_CrateClosed_001_Normal_1001.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_18",
+          "source": "mesa_de_ferramentas",
+          "color": "color_91e0b4dc2b90_Blacksmith_Asset_Pack_Workbench_BaseColor.png",
+          "normal": "normal_9fe6c5c654e8_Blacksmith_Asset_Pack_Workbench_Normal.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_19",
+          "source": "Parede_1_teste",
+          "color": "color_9608c41a4a0e_UV_azul.png",
+          "normal": "normal_b622f86bc64d_Normal.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_20",
+          "source": "standardSurface25",
+          "color": null,
+          "normal": null,
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        },
+        {
+          "name": "Metal_21",
+          "source": "porta_de_metal",
+          "color": "color_89b3bf6bab15_BaseColor.png",
+          "normal": "normal_ecddf7210d2c_Normal.png",
+          "emission": null,
+          "tint": {
+            "r": 0.6,
+            "g": 0.57,
+            "b": 0.51,
+            "a": 1
+          }
+        }
+      ]
+    }
+  ]
+}

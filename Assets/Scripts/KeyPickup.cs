@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Chave do galpão deixada pelo inimigo que a carrega.</summary>
 public class KeyPickup : MonoBehaviour
 {
     public static bool HasKey { get; private set; }
@@ -37,7 +36,7 @@ public class KeyPickup : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetOnPlay() => HasKey = false; // sem recarregar o domínio, a chave sobrava do Play anterior
+    private static void ResetOnPlay() => HasKey = false;
 
     public static void ResetForNewRun()
     {

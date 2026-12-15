@@ -2,11 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>
-/// Briga de fundo entre um trabalhador e um guarda, só para dar o clima de ataque à fábrica.
-/// Não conta nas ondas, não ataca o jogador, não leva dano e não entra na mira travada.
-/// Ao fim do combate o guarda cai e o trabalhador foge para a saída.
-/// </summary>
 public sealed class Act3Brawl : MonoBehaviour
 {
     Animator worker;
@@ -19,7 +14,6 @@ public sealed class Act3Brawl : MonoBehaviour
     static readonly int HitHash = Animator.StringToHash("Hit");
     static readonly int DieHash = Animator.StringToHash("Die");
 
-    /// <summary>Cria a briga a partir de cópias "desligadas" de um trabalhador e de um guarda.</summary>
     public static Act3Brawl Spawn(GameObject workerTemplate, GameObject guardTemplate, Vector3 position, float yaw)
     {
         if (workerTemplate == null || guardTemplate == null)
@@ -33,10 +27,6 @@ public sealed class Act3Brawl : MonoBehaviour
         return brawl;
     }
 
-    /// <summary>
-    /// Cria o personagem pelo mesmo caminho dos guardas das ondas (Instantiate normal)
-    /// e só depois tira a IA, a visão, a vida e os marcadores.
-    /// </summary>
     static Transform Actor(GameObject template, Vector3 position, Vector3 facing, float heightRatio)
     {
         if (NavMesh.SamplePosition(position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
@@ -44,7 +34,6 @@ public sealed class Act3Brawl : MonoBehaviour
         GameObject actor = Instantiate(template, position, Quaternion.LookRotation(facing));
         actor.name = template.name.Replace("(Clone)", "") + "_Briga";
 
-        // Primeiro quem depende (FactoryGuardAI exige visão e vida), depois as dependências.
         foreach (MonoBehaviour behaviour in actor.GetComponents<MonoBehaviour>())
             if (behaviour is FactoryGuardAI || behaviour is EscortWorker || behaviour is EnemyAlert)
                 DestroyImmediate(behaviour);
@@ -52,7 +41,6 @@ public sealed class Act3Brawl : MonoBehaviour
             if (behaviour is EnemyVision || behaviour is EnemyHealth)
                 DestroyImmediate(behaviour);
 
-        // Barra de vida e ícones que esses scripts criaram ao nascer.
         foreach (Transform child in actor.transform)
             if (child.GetComponentInChildren<Canvas>(true) != null || child.GetComponent<TMPro.TextMeshPro>() != null)
                 Destroy(child.gameObject);
@@ -69,10 +57,9 @@ public sealed class Act3Brawl : MonoBehaviour
 
     IEnumerator Start()
     {
-        yield return null; // o EnemyModelAnimator coloca os controllers no Awake
+        yield return null;
         worker = workerRoot.GetComponentInChildren<Animator>();
         guard = guardRoot.GetComponentInChildren<Animator>();
-        // O trabalhador usa o controller do guarda, que tem soco e reação a dano.
         if (worker != null && guard != null)
             worker.runtimeAnimatorController = guard.runtimeAnimatorController;
         foreach (NavMeshAgent agent in new[] { workerRoot.GetComponent<NavMeshAgent>(), guardRoot.GetComponent<NavMeshAgent>() })
@@ -98,7 +85,6 @@ public sealed class Act3Brawl : MonoBehaviour
         }
     }
 
-    /// <summary>Fim da briga: o guarda cai e o trabalhador corre até a saída.</summary>
     public void Finish(Vector3 escape)
     {
         if (!running)

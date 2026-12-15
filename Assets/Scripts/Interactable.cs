@@ -36,6 +36,38 @@ public class Interactable : MonoBehaviour
 
     public void Interact()
     {
+        MuseumExhibit exhibit = GetComponent<MuseumExhibit>();
+        if (exhibit != null) { exhibit.Open(); return; }
+        PlayerController activePlayer = Object.FindAnyObjectByType<PlayerController>();
+        if (!Act2MapMirrorInteraction.AllowsInteraction(this, activePlayer != null ? activePlayer.transform : null))
+            return;
+        Act2MapMirrorInteraction mapMirror = GetComponent<Act2MapMirrorInteraction>();
+        if (mapMirror != null) { mapMirror.Interact(); return; }
+        Act2FactoryStation factoryStation = GetComponent<Act2FactoryStation>();
+        if (factoryStation != null) { factoryStation.Interact(); return; }
+        Act2FactoryRecipient recipient = GetComponent<Act2FactoryRecipient>();
+        if (recipient != null) { recipient.Interact(); return; }
+        Act2HidingSpot hidingSpot = GetComponent<Act2HidingSpot>();
+        if (hidingSpot != null)
+        {
+            hidingSpot.Interact();
+            return;
+        }
+
+        Act2MissionInteractable missionInteraction = GetComponent<Act2MissionInteractable>();
+        if (missionInteraction != null && missionInteraction.enabled)
+        {
+            missionInteraction.Interact();
+            return;
+        }
+
+        MuseumGuard museumGuard = GetComponent<MuseumGuard>();
+        if (museumGuard != null)
+        {
+            museumGuard.Interact();
+            return;
+        }
+
         if (mirrorTransitionConfigured)
         {
             GameFlowManager.MarkMirrorEntered();
@@ -72,6 +104,16 @@ public class Interactable : MonoBehaviour
 
     public string GetInteractionPrompt()
     {
+        Act2MapMirrorInteraction mapMirror = GetComponent<Act2MapMirrorInteraction>();
+        if (mapMirror != null) return mapMirror.Prompt;
+        Act2HidingSpot hidingSpot = GetComponent<Act2HidingSpot>();
+        if (hidingSpot != null)
+            return hidingSpot.Prompt;
+
+        Act2MissionInteractable missionInteraction = GetComponent<Act2MissionInteractable>();
+        if (missionInteraction != null && missionInteraction.enabled)
+            return missionInteraction.GetPrompt();
+
         if (!string.IsNullOrEmpty(promptOverride))
             return promptOverride;
         if (HasMirrorTransition)
@@ -86,7 +128,6 @@ public class Interactable : MonoBehaviour
         if (portalCollider != null)
             portalCollider.enabled = false;
 
-        // O controlador precisa continuar ativo enquanto o galpão é ocultado.
         transform.SetParent(null, true);
         PlayerController playerController = mirrorPlayer.GetComponent<PlayerController>();
         PlayerInteraction playerInteraction = mirrorPlayer.GetComponent<PlayerInteraction>();
@@ -163,7 +204,6 @@ public class Interactable : MonoBehaviour
 
         yield return FadeTo(fade, 1f, 0.9f);
 
-        // Mantém o mesmo espelho, mas o leva para a nova sala antes de ocultar a fábrica.
         mirrorVisual.SetParent(null, true);
         museumEnvironment.gameObject.SetActive(true);
         mirrorVisual.SetPositionAndRotation(new Vector3(0f, 1.91f, 9f), Quaternion.identity);

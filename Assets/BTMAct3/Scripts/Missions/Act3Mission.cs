@@ -4,12 +4,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Roteiro jogável do Ato 3, parte 1 (metalurgia):
-/// abertura → sabotagem (Elisa, 4 máquinas) → alarme e troca para Ethan →
-/// 2 ondas de guardas (3 e 4) → escolta de 3 trabalhadores → espelho → cena do museu.
-/// As falas ficam no Inspector para o time editar.
-/// </summary>
 public sealed class Act3Mission : MonoBehaviour
 {
     enum Stage { Intro, Sabotage, Alarm, Wave1, Wave2, Escort, Mirror, Done }
@@ -20,10 +14,14 @@ public sealed class Act3Mission : MonoBehaviour
 
     [Header("Ondas")]
     [SerializeField] GameObject guardPrefab;
+    [Tooltip("Outros modelos de guarda (opcional): reforços e brigas alternam entre o guardPrefab e estes.")]
+    [SerializeField] GameObject[] guardVariants;
     [SerializeField] Transform[] waveSpawns;
     [SerializeField] int wave1Count = 3;
     [SerializeField] int wave2Count = 4;
     [SerializeField] int escortInterceptors = 2;
+    [Tooltip("Apresentação de entrada em combate no começo de cada onda.")]
+    [SerializeField] bool presentCombat = true;
 
     [Header("Escolta")]
     [SerializeField] EscortWorker[] workers;
@@ -73,7 +71,7 @@ public sealed class Act3Mission : MonoBehaviour
     readonly List<Act3Brawl> brawls = new List<Act3Brawl>();
     readonly List<FactoryGuardAI> wave = new List<FactoryGuardAI>();
     PlayerHealth playerHealth;
-    bool waveSpawning; // entre o aviso e o nascimento da onda: não conta como "onda vencida"
+    bool waveSpawning;
     int rescued;
     bool restartHintShown;
 
@@ -101,12 +99,23 @@ public sealed class Act3Mission : MonoBehaviour
             playerHealth = player.GetComponentInParent<PlayerHealth>();
 
         foreach (Light l in alarmLights) if (l != null) l.enabled = false;
-        if (mirror != null) mirror.gameObject.SetActive(false);
+        if (mirror != null)
+        {
+            mirror.gameObject.SetActive(true);
+            Vector3 door = exitGate != null ? exitGate.transform.position : (exitBeyond != null ? exitBeyond.position : mirror.transform.position);
+            Vector3 outward = exitPoint != null && exitBeyond != null ? exitBeyond.position - exitPoint.position
+                : exitPoint != null ? door - exitPoint.position : Vector3.zero;
+            mirror.PlaceBesideDoor(door, outward);
+            mirror.SetReady(false);
+        }
         if (exitGate != null) exitGate.SetActive(true);
 
         Act3Hud.SetObjective("");
         Act3Cards.Play("ATO 3 — A NOITE DO ATAQUE", introLines, BeginSabotage);
     }
+
+    int shownAlive = -1;
+    Stage shownWaveStage;
 
     void Update()
     {
@@ -115,7 +124,7 @@ public sealed class Act3Mission : MonoBehaviour
             if (!restartHintShown)
             {
                 restartHintShown = true;
-                Act3Hud.SetObjective("Pressione R para tentar de novo");
+                Act3Hud.SetObjective("");
             }
             if (Input.GetKeyDown(KeyCode.R))
             {
@@ -136,9 +145,13 @@ public sealed class Act3Mission : MonoBehaviour
             foreach (FactoryGuardAI guard in wave)
                 if (guard != null && !guard.IsDead)
                     alive++;
-            Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
-                " — Derrote os guardas  (restantes: " + alive + ")\n" +
-                "Clique: soco • Botão direito: defender • Q: esquiva • Tab: travar mira");
+            if (alive != shownAlive || stage != shownWaveStage)
+            {
+                shownAlive = alive;
+                shownWaveStage = stage;
+                Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
+                    " — Derrote os guardas  (restantes: " + alive + ")");
+            }
             if (alive == 0 && !Act3Cards.IsPlaying && !waveSpawning)
             {
                 if (stage == Stage.Wave1) StartCoroutine(NextWave());
@@ -147,7 +160,6 @@ public sealed class Act3Mission : MonoBehaviour
         }
     }
 
-    // ---------- Etapas ----------
     void BeginSabotage()
     {
         stage = Stage.Sabotage;
@@ -198,6 +210,8 @@ public sealed class Act3Mission : MonoBehaviour
             wave.Add(guard);
         }
         Spawn(Mathf.Max(0, wave1Count - wave.Count), wave);
+        yield return Present("Guardas da Metalurgia", "Onda 1 de 2");
+        BTMCombatControls.ShowList(BTMCombatControls.Act3, () => this != null && (stage == Stage.Wave1 || stage == Stage.Wave2), () => Act3Cards.IsPlaying || Act3CombatIntro.IsPlaying);
         waveSpawning = false;
     }
 
@@ -209,7 +223,24 @@ public sealed class Act3Mission : MonoBehaviour
         Act3Hud.Flash("Mais guardas chegando!", 2.5f);
         yield return new WaitForSeconds(2.5f);
         Spawn(wave2Count, wave);
+        yield return Present("Reforços da Fábrica", "Onda 2 de 2");
         waveSpawning = false;
+    }
+
+    IEnumerator Present(string enemyName, string waveLabel)
+    {
+        if (!presentCombat || playerHealth == null)
+            yield break;
+        yield return null;
+        int alive = 0;
+        foreach (FactoryGuardAI g in wave) if (g != null && !g.IsDead) alive++;
+        bool ethan = Act3Character.Instance == null || Act3Character.Instance.Current == Act3Character.Who.Ethan;
+        Act3CombatIntro.Play(playerHealth.transform, wave,
+            ethan ? "Ethan" : "Elisa", ethan ? "no corpo de Elisa" : "a operária",
+            enemyName, waveLabel + "  —  " + alive + (alive == 1 ? " guarda" : " guardas"));
+        yield return null;
+        while (Act3CombatIntro.IsPlaying)
+            yield return null;
     }
 
     void BeginEscort()
@@ -246,8 +277,8 @@ public sealed class Act3Mission : MonoBehaviour
             return;
         stage = Stage.Mirror;
         foreach (Light l in alarmLights) if (l != null) l.enabled = false;
-        if (mirror != null) mirror.gameObject.SetActive(true);
-        Act3Hud.SetObjective("Chame Elisa pelo espelho, perto da porta dos fundos (E)");
+        if (mirror != null) mirror.SetReady(true);
+        Act3Hud.SetObjective("Chame Elisa pelo espelho ao lado da porta dos fundos (E)");
     }
 
     void OnMirrorUsed()
@@ -259,7 +290,7 @@ public sealed class Act3Mission : MonoBehaviour
         Act3Cards.Play("", mirrorLines, () =>
         {
             if (Application.CanStreamedLevelBeLoaded(nextScene))
-                SceneManager.LoadScene(nextScene);
+                BTMLoadingScreen.Load(nextScene, "Beyond The Mirror", "O museu");
             else
                 Debug.LogError("Cena '" + nextScene + "' não está no Build. Rode 'Beyond The Mirror/Ato 3/2. Criar cena do museu'.");
         });
@@ -277,20 +308,14 @@ public sealed class Act3Mission : MonoBehaviour
         {
             foreach (Transform spot in brawlSpots)
                 if (spot != null)
-                    brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, spot.position, spot.eulerAngles.y));
+                    brawls.Add(Act3Brawl.Spawn(workerTemplate, GuardModel(brawls.Count + 1), spot.position, spot.eulerAngles.y));
             return;
         }
-        // Posições padrão da metalurgia: perto dos fornos, da bancada e do armazenamento de peças.
         brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, new Vector3(-1.5f, 0f, 8.4f), 90f));
         brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, new Vector3(9f, 0f, -8.6f), 0f));
         brawls.Add(Act3Brawl.Spawn(workerTemplate, guardPrefab, new Vector3(-12.6f, 0f, -6.4f), 90f));
     }
 
-    // ---------- Marcador de objetivo ----------
-    /// <summary>
-    /// Escolta: aponta o trabalhador mais perto que ainda não está seguindo; quando todos seguem, aponta a saída.
-    /// Espelho: aponta o espelho.
-    /// </summary>
     void UpdateWaypoint()
     {
         if (stage == Stage.Escort && !Act3Cards.IsPlaying && exitPoint != null)
@@ -313,7 +338,14 @@ public sealed class Act3Mission : MonoBehaviour
             Act3Waypoint.Hide();
     }
 
-    // ---------- Utilidades ----------
+    GameObject GuardModel(int index)
+    {
+        int count = 1 + (guardVariants != null ? guardVariants.Length : 0);
+        int k = ((index % count) + count) % count;
+        GameObject g = k == 0 ? guardPrefab : guardVariants[k - 1];
+        return g != null ? g : guardPrefab;
+    }
+
     void Spawn(int count, List<FactoryGuardAI> into)
     {
         if (guardPrefab == null || waveSpawns == null || waveSpawns.Length == 0)
@@ -324,7 +356,7 @@ public sealed class Act3Mission : MonoBehaviour
             Vector3 position = spawn.position + new Vector3((i / waveSpawns.Length) * 1.2f, 0f, 0f);
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
                 position = hit.position;
-            GameObject guard = Instantiate(guardPrefab, position, spawn.rotation);
+            GameObject guard = Instantiate(GuardModel(into.Count), position, spawn.rotation);
             guard.name = "Guarda_Reforco_" + (into.Count + 1);
             FactoryGuardAI ai = guard.GetComponent<FactoryGuardAI>();
             ai.MakeAggressive();

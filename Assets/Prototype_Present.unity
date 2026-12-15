@@ -695,7 +695,7 @@ MonoBehaviour:
   playerCamera: {fileID: 0}
   holdPosition: {fileID: 140721791}
   throwForce: 15
-  pickupDistance: 3
+  pickupDistance: 1.5
   interactableLayer:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -1534,7 +1534,7 @@ MonoBehaviour:
   playerCamera: {fileID: 0}
   holdPosition: {fileID: 140721791}
   throwForce: 15
-  pickupDistance: 3
+  pickupDistance: 1.5
   interactableLayer:
     serializedVersion: 2
     m_Bits: 256

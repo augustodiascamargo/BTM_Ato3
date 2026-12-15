@@ -3,10 +3,6 @@ using TMPro;
 using UnityEngine;
 using Unity.AI.Navigation;
 
-/// <summary>
-/// Monta um pequeno pátio industrial para a cena de apresentação.
-/// O cenário é criado em runtime para manter a cena leve e fácil de editar.
-/// </summary>
 public class TownEnvironmentLoader : MonoBehaviour
 {
     private readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
@@ -29,7 +25,6 @@ public class TownEnvironmentLoader : MonoBehaviour
         environmentRoot = new GameObject("PatioIndustrial").transform;
         environmentRoot.localScale = Vector3.one * 1.5f;
 
-        // Amplia o terreno para um pátio de 90 unidades e reposiciona o perímetro.
         Vector3 groundScale = transform.localScale;
         transform.localScale = new Vector3(9f, groundScale.y, 9f);
 
@@ -45,8 +40,7 @@ public class TownEnvironmentLoader : MonoBehaviour
         DressThrowable();
         DressJournal();
 
-        // A geometria já existe neste ponto; atualiza a navegação do inimigo para incluí-la.
-        NavMeshSurface surface = FindObjectOfType<NavMeshSurface>();
+        NavMeshSurface surface = FindAnyObjectByType<NavMeshSurface>();
         if (surface != null)
             surface.BuildNavMesh();
     }
@@ -66,7 +60,7 @@ public class TownEnvironmentLoader : MonoBehaviour
 
     private void CreateAdditionalEnemy()
     {
-        EnemyAI[] enemies = FindObjectsOfType<EnemyAI>();
+        EnemyAI[] enemies = FindObjectsByType<EnemyAI>();
         if (enemies.Length == 0)
             return;
 
@@ -101,15 +95,12 @@ public class TownEnvironmentLoader : MonoBehaviour
             environmentRoot.TransformPoint(warehouseLocalCenter),
             Vector3.Scale(warehouseLocalSize, environmentRoot.lossyScale));
 
-        // Uma câmera em cada parede, mas em posições diferentes a cada montagem do mapa.
         for (int i = 0; i < 4; i++)
         {
             float alongWall = Random.Range(-22f, 22f);
             Vector3 position;
             switch (i)
             {
-                // Instala abaixo do telhado do galpão: as paredes e o telhado bloqueiam
-                // tanto o cone visível quanto os raios de detecção ao redor do prédio.
                 case 0: position = new Vector3(alongWall, 4.2f, -28.25f); break;
                 case 1: position = new Vector3(alongWall, 4.2f, 28.25f); break;
                 case 2: position = new Vector3(-28.25f, 4.2f, alongWall); break;
@@ -221,7 +212,6 @@ public class TownEnvironmentLoader : MonoBehaviour
 
     private void CreateGroundDetails()
     {
-        // Piso contínuo até a borda do terreno: evita a faixa cinza ao redor do cenário.
         CreatePrimitive("Pavimento do pátio", PrimitiveType.Cube, new Vector3(0f, 0.018f, 0f),
             new Vector3(60f, 0.02f, 60f), "asphalt", false, environmentRoot);
 
@@ -232,7 +222,6 @@ public class TownEnvironmentLoader : MonoBehaviour
                 "yellow", false, environmentRoot);
         }
 
-        // Lajes e remendos quebram a repetição visual do plano sem gerar obstáculos.
         Vector3[] patches =
         {
             new Vector3(-8f, 0.018f, -6f), new Vector3(8f, 0.018f, -8f),
@@ -264,7 +253,6 @@ public class TownEnvironmentLoader : MonoBehaviour
         CreatePrimitive("Teto alto do museu", PrimitiveType.Cube,
             new Vector3(0f, 8.2f, 8f), new Vector3(24f, 0.4f, 23f), "museumCeiling", false, room);
 
-        // Moldura arquitetônica e painéis laterais dão contexto de galeria.
         for (int side = -1; side <= 1; side += 2)
         {
             for (int exhibit = 0; exhibit < 3; exhibit++)
@@ -304,10 +292,9 @@ public class TownEnvironmentLoader : MonoBehaviour
         title.fontSize = 1.2f;
         title.alignment = TextAlignmentOptions.Center;
         title.color = new Color(0.88f, 0.72f, 0.46f);
-        title.enableWordWrapping = false;
+        title.textWrappingMode = TextWrappingModes.NoWrap;
         title.rectTransform.sizeDelta = new Vector2(8f, 0.8f);
 
-        // Cordões de veludo afastam o visitante da peça central.
         for (int side = -1; side <= 1; side += 2)
         {
             CreatePrimitive("Pedestal de proteção", PrimitiveType.Cylinder,
@@ -352,7 +339,6 @@ public class TownEnvironmentLoader : MonoBehaviour
 
     private void CreateFactory()
     {
-        // Galpão fechado por paredes, com portão bloqueado até encontrar a chave.
         Vector3 center = new Vector3(-12f, 0f, 13f);
         CreatePrimitive("Piso do galpão", PrimitiveType.Cube, center + new Vector3(0f, 0.12f, 0f),
             new Vector3(9.7f, 0.18f, 8.7f), "concrete", true, environmentRoot);
@@ -395,7 +381,6 @@ public class TownEnvironmentLoader : MonoBehaviour
             center + new Vector3(0f, 5.18f, 0f), new Vector3(10.8f, 0.35f, 9.8f),
             "dark", true, environmentRoot);
 
-        // Placa com tipografia de mundo para dar identidade ao local.
         CreatePrimitive("Placa da fábrica", PrimitiveType.Cube,
             center + new Vector3(0f, 4.05f, -4.82f), new Vector3(5.2f, 0.9f, 0.12f),
             "dark", false, environmentRoot);
@@ -408,7 +393,7 @@ public class TownEnvironmentLoader : MonoBehaviour
         text.fontSize = 2.8f;
         text.alignment = TextAlignmentOptions.Center;
         text.color = new Color(0.91f, 0.72f, 0.38f);
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.rectTransform.sizeDelta = new Vector2(5.0f, 0.72f);
         text.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
         Vector3 mirrorCenter = center + new Vector3(-2.9f, 1.65f, 4.12f);
@@ -458,7 +443,7 @@ public class TownEnvironmentLoader : MonoBehaviour
         inscription.fontStyle = FontStyles.Bold;
         inscription.alignment = TextAlignmentOptions.Center;
         inscription.color = new Color(0.96f, 0.79f, 0.48f);
-        inscription.enableWordWrapping = false;
+        inscription.textWrappingMode = TextWrappingModes.NoWrap;
         inscription.rectTransform.sizeDelta = new Vector2(0.7f, 0.18f);
         for (int side = -1; side <= 1; side += 2)
         {
@@ -500,7 +485,7 @@ public class TownEnvironmentLoader : MonoBehaviour
         captionText.fontSize = 0.33f;
         captionText.alignment = TextAlignmentOptions.Center;
         captionText.color = new Color(0.22f, 0.16f, 0.09f);
-        captionText.enableWordWrapping = false;
+        captionText.textWrappingMode = TextWrappingModes.NoWrap;
         captionText.rectTransform.sizeDelta = new Vector2(0.82f, 0.72f);
 
         GameObject interaction = new GameObject("Interação do catálogo do museu");
@@ -528,7 +513,6 @@ public class TownEnvironmentLoader : MonoBehaviour
         const float wallLength = 58f;
         const float wallOffset = 29f;
 
-        // Paredes contínuas de chapa fazem o cenário parecer um galpão fechado.
         CreatePrimitive("Parede metálica norte", PrimitiveType.Cube,
             new Vector3(0f, wallCenterHeight, wallOffset),
             new Vector3(wallLength, wallHeight, 0.5f), "steel", true, environmentRoot);
@@ -542,7 +526,6 @@ public class TownEnvironmentLoader : MonoBehaviour
             new Vector3(wallOffset, wallCenterHeight, 0f),
             new Vector3(0.5f, wallHeight, wallLength), "steel", true, environmentRoot);
 
-        // Nervuras verticais e pilares dão relevo às chapas e reforçam a estrutura.
         for (int coordinate = -28; coordinate <= 28; coordinate += 2)
         {
             string panelMaterial = coordinate % 4 == 0 ? "steelAlt" : "steelRib";
@@ -576,7 +559,6 @@ public class TownEnvironmentLoader : MonoBehaviour
                 new Vector3(0.35f, wallHeight, 0.26f), "dark", true, environmentRoot);
         }
 
-        // Travessas superiores e rodapé amarelo de segurança em todo o perímetro.
         CreatePrimitive("Viga superior norte", PrimitiveType.Cube,
             new Vector3(0f, 8.05f, wallOffset - 0.1f), new Vector3(59f, 0.3f, 0.7f),
             "dark", true, environmentRoot);
@@ -635,7 +617,6 @@ public class TownEnvironmentLoader : MonoBehaviour
 
     private void CreateYardProps()
     {
-        // Caixotes e tambores ficam nas laterais; o centro permanece livre para combate.
         Vector3[] cratePositions =
         {
             new Vector3(-8f, 0.55f, -8f), new Vector3(-9.1f, 0.55f, -8.2f),
@@ -669,7 +650,6 @@ public class TownEnvironmentLoader : MonoBehaviour
         foreach (Vector3 position in lampPositions)
             CreateLamp(position);
 
-        // Sinalização amarela nos cantos do pátio.
         CreatePrimitive("Pintura de segurança", PrimitiveType.Cube,
             new Vector3(-5f, 0.035f, 15.5f), new Vector3(2.4f, 0.02f, 0.18f),
             "yellow", false, environmentRoot);
@@ -760,7 +740,6 @@ public class TownEnvironmentLoader : MonoBehaviour
         if (item == null)
             return;
 
-        // Coloca o objeto no pátio, ao alcance inicial, e usa o cubo original como colisor.
         item.transform.position = new Vector3(2.2f, 0.25f, 1.8f);
         item.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
         item.transform.localScale = Vector3.one;
@@ -813,7 +792,6 @@ public class TownEnvironmentLoader : MonoBehaviour
         if (journal == null)
             return;
 
-        // O registro fica no primeiro caixote do caminho, perto do ponto inicial.
         CreatePrimitive("Caixote do posto de controle", PrimitiveType.Cube,
             new Vector3(16f, 0.55f, -16.67f), new Vector3(1.1f, 1.1f, 1.1f),
             "wood", true, environmentRoot);
@@ -863,7 +841,7 @@ public class TownEnvironmentLoader : MonoBehaviour
         text.fontSize = 2.4f;
         text.alignment = TextAlignmentOptions.Center;
         text.color = new Color(0.88f, 0.76f, 0.54f);
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.rectTransform.sizeDelta = new Vector2(0.52f, 0.28f);
     }
 

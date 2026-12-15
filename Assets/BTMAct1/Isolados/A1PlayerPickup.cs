@@ -1,0 +1,613 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class A1PlayerPickup : MonoBehaviour
+{
+    [Header("Referências")]
+    [SerializeField]
+    private Camera playerCamera;
+    [SerializeField]
+    private Transform holdPosition;
+    [SerializeField]
+    private Transform playerRoot;
+    [Header("Configuração de pegar")]
+    [SerializeField]
+    private float pickupDistance = 3f;
+    [SerializeField]
+    private float throwSpawnOffset = 1.2f;
+    [SerializeField]
+    private LayerMask pickupLayers = ~0;
+    [Header("Arremesso")]
+    [SerializeField]
+    private float minThrowForce = 5f;
+    [SerializeField]
+    private float maxThrowForce = 20f;
+    [SerializeField]
+    private float chargeDuration = 1.2f;
+    [SerializeField, Range(0f, 0.5f)]
+    private float upwardArc = 0.14f;
+    [SerializeField]
+    private float throwSpin = 2.5f;
+    [Header("Animação")]
+    [SerializeField]
+    private float pickupAnimationDuration = 0.34f;
+    [SerializeField]
+    private float carryClearance = 0.18f;
+    [SerializeField]
+    private float carryForwardOffset = 0.08f;
+    [SerializeField]
+    private float armPoseBlendSpeed = 7f;
+    [Header("Terceira Pessoa")]
+    [SerializeField]
+    private bool rotatePlayerWhileHolding = true;
+    [SerializeField]
+    private float playerTurnSpeed = 720f;
+    [Header("Tag do objeto")]
+    [SerializeField]
+    private string throwableTag = "Throwable";
+    private Rigidbody heldBody;
+    private Rigidbody targetBody;
+    private float chargeTimer;
+    private bool isCharging;
+    private Collider[] heldColliders;
+    private Collider[] playerColliders;
+    private Vector3 pickupStartLocalPosition;
+    private Quaternion pickupStartLocalRotation;
+    private float pickupAnimationTimer;
+    private float displayedCharge;
+    private float armPoseWeight;
+    private Animator playerAnimator;
+    private Transform playerHead;
+    private Transform leftUpperArm;
+    private Transform rightUpperArm;
+    private A1PlayerController character;
+    private float leftArmReach, rightArmReach;
+    private Vector3 leftGrip, rightGrip;
+    private Vector3 lastLeftTarget, lastRightTarget;
+    private bool hasHandTargets;
+    private bool UsesElisaCarryPose => character != null && character.CharacterRole == A1PlayerCharacterRole.Elisa;
+    private GameObject hudRoot;
+    private CanvasGroup chargePanelGroup;
+    private CanvasGroup pickupPromptGroup;
+    private RectTransform chargePanelRect;
+    private RectTransform chargeTrackRect;
+    private RectTransform chargeTipGlowRect;
+    private RectTransform chargeTipRect;
+    private Image chargeFill;
+    private Image chargeTipGlow;
+    private Image chargeTip;
+    private TMP_Text chargeTitle;
+    private TMP_Text chargePercentText;
+    private TMP_Text chargeStatusText;
+    public bool IsHolding => heldBody != null;
+    public bool HasCarryPose => IsHolding || armPoseWeight > 0.001f;
+
+    public void ConfigureSceneReferences(Camera camera, Transform root)
+    {
+        playerCamera = camera;
+        playerRoot = root;
+    }
+
+    private void Awake()
+    {
+        character = GetComponent<A1PlayerController>();
+        playerAnimator = playerRoot != null ? playerRoot.GetComponent<Animator>() : GetComponent<Animator>();
+        if (playerAnimator != null && playerAnimator.isHuman)
+        {
+            playerHead = playerAnimator.GetBoneTransform(HumanBodyBones.Head);
+            leftUpperArm = playerAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            rightUpperArm = playerAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            leftArmReach = ArmLength(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
+            rightArmReach = ArmLength(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
+        }
+
+        BuildHud();
+    }
+
+    private void OnDestroy()
+    {
+        if (hudRoot != null)
+            Destroy(hudRoot);
+    }
+
+    private void Update()
+    {
+        armPoseWeight = Mathf.MoveTowards(armPoseWeight, heldBody != null ? 1f : 0f, armPoseBlendSpeed * Time.deltaTime);
+        if (IsModalOpen())
+            return;
+        var interaction = GetComponent<A1PlayerInteraction>();
+        if (heldBody == null && (interaction == null || !interaction.HasAvailableInteraction))
+            targetBody = FindPickupTarget();
+        else
+            targetBody = null;
+        if (Input.GetKeyDown(KeyCode.E) && heldBody == null && targetBody != null)
+            PickUp(targetBody);
+        if (heldBody != null)
+        {
+            AnimateHeldObject();
+            if (rotatePlayerWhileHolding)
+                RotatePlayerTowardCamera();
+            if (Input.GetMouseButtonDown(1))
+                StartCharging();
+            if (isCharging)
+                chargeTimer = Mathf.Min(chargeTimer + Time.deltaTime, chargeDuration);
+            if (Input.GetMouseButtonUp(1) && isCharging)
+            {
+                isCharging = false;
+                if (chargeTimer < 0.1f)
+                    DropHeldObject();
+                else
+                    PerformThrow();
+            }
+        }
+
+        UpdateHud();
+    }
+
+    private void LateUpdate()
+    {
+        if (holdPosition == null || playerHead == null || playerRoot == null)
+            return;
+        if (UsesElisaCarryPose)
+            return;
+        holdPosition.position = playerHead.position + playerRoot.up * (0.25f + carryClearance) + playerRoot.forward * carryForwardOffset;
+    }
+
+    private Rigidbody FindPickupTarget()
+    {
+        if (holdPosition == null)
+            return null;
+        Vector3 searchPosition = playerRoot != null ? playerRoot.position : transform.position;
+        Collider[] colliders = Physics.OverlapSphere(searchPosition, pickupDistance, pickupLayers, QueryTriggerInteraction.Ignore);
+        Rigidbody closestBody = null;
+        float closestDistance = float.MaxValue;
+        foreach (Collider col in colliders)
+        {
+            if (IsPartOfPlayer(col))
+                continue;
+            Rigidbody body = col.attachedRigidbody;
+            if (body == null || !body.CompareTag(throwableTag))
+                continue;
+            float distance = Vector3.Distance(searchPosition, col.ClosestPoint(searchPosition));
+            if (distance <= pickupDistance && distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestBody = body;
+            }
+        }
+
+        return closestBody;
+    }
+
+    private void PickUp(Rigidbody body)
+    {
+        if (body == null || holdPosition == null)
+            return;
+        heldBody = body;
+        heldBody.linearVelocity = Vector3.zero;
+        heldBody.angularVelocity = Vector3.zero;
+        heldBody.isKinematic = true;
+        heldBody.useGravity = false;
+        heldBody.transform.SetParent(holdPosition, true);
+        pickupStartLocalPosition = heldBody.transform.localPosition;
+        pickupStartLocalRotation = heldBody.transform.localRotation;
+        pickupAnimationTimer = 0f;
+        heldColliders = heldBody.GetComponentsInChildren<Collider>();
+        CacheGripPoints();
+        if (playerRoot != null)
+        {
+            playerColliders = playerRoot.GetComponentsInChildren<Collider>();
+            foreach (Collider objectCollider in heldColliders)
+                foreach (Collider playerCollider in playerColliders)
+                    if (objectCollider != null && playerCollider != null)
+                        Physics.IgnoreCollision(objectCollider, playerCollider, true);
+        }
+
+        chargeTimer = 0f;
+        displayedCharge = 0f;
+        isCharging = false;
+    }
+
+    private void AnimateHeldObject()
+    {
+        if (pickupAnimationTimer < pickupAnimationDuration)
+        {
+            pickupAnimationTimer += Time.deltaTime;
+            float t = Mathf.Clamp01(pickupAnimationTimer / pickupAnimationDuration);
+            t = 1f - Mathf.Pow(1f - t, 3f);
+            heldBody.transform.localPosition = Vector3.Lerp(pickupStartLocalPosition, Vector3.zero, t);
+            heldBody.transform.localRotation = Quaternion.Slerp(pickupStartLocalRotation, Quaternion.identity, t);
+        }
+        else
+        {
+            heldBody.transform.localPosition = Vector3.zero;
+            heldBody.transform.localRotation = Quaternion.identity;
+        }
+    }
+
+    private void OnAnimatorIK(int layerIndex)
+    {
+        if (playerAnimator == null || !playerAnimator.isHuman || layerIndex != 0)
+            return;
+        var combat = GetComponent<A1Act3Combat>();
+        if (!HasCarryPose && combat != null && combat.HasGuardPose)
+            return;
+        float weight = Mathf.Clamp01(armPoseWeight);
+        playerAnimator.SetIKPositionWeight(AvatarIKGoal.LeftHand, weight);
+        playerAnimator.SetIKPositionWeight(AvatarIKGoal.RightHand, weight);
+        playerAnimator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0f);
+        playerAnimator.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f);
+        playerAnimator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, weight);
+        playerAnimator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, weight);
+        if (playerRoot == null)
+            return;
+        if (UsesElisaCarryPose && holdPosition != null && leftUpperArm != null && rightUpperArm != null)
+        {
+            float reach = Mathf.Min(leftArmReach, rightArmReach);
+            holdPosition.position = (leftUpperArm.position + rightUpperArm.position) * .5f
+                - playerRoot.up * reach * .38f + playerRoot.forward * reach * .70f;
+        }
+        if (heldBody != null)
+        {
+            Vector3 left = heldBody.transform.TransformPoint(UsesElisaCarryPose ? leftGrip : new Vector3(-.36f, -.16f, .12f));
+            Vector3 right = heldBody.transform.TransformPoint(UsesElisaCarryPose ? rightGrip : new Vector3(.36f, -.16f, .12f));
+            if (UsesElisaCarryPose)
+            {
+                left = ReachableTarget(leftUpperArm, left, leftArmReach);
+                right = ReachableTarget(rightUpperArm, right, rightArmReach);
+            }
+            lastLeftTarget = playerRoot.InverseTransformPoint(left);
+            lastRightTarget = playerRoot.InverseTransformPoint(right);
+            hasHandTargets = true;
+        }
+        if (!hasHandTargets)
+            return;
+        playerAnimator.SetIKPosition(AvatarIKGoal.LeftHand, playerRoot.TransformPoint(lastLeftTarget));
+        playerAnimator.SetIKPosition(AvatarIKGoal.RightHand, playerRoot.TransformPoint(lastRightTarget));
+        if (UsesElisaCarryPose)
+        {
+            SetCarryElbow(AvatarIKHint.LeftElbow, leftUpperArm, -1, leftArmReach);
+            SetCarryElbow(AvatarIKHint.RightElbow, rightUpperArm, 1, rightArmReach);
+            return;
+        }
+        if (leftUpperArm != null)
+            playerAnimator.SetIKHintPosition(AvatarIKHint.LeftElbow, leftUpperArm.position - playerRoot.right * 0.34f + playerRoot.up * 0.22f + playerRoot.forward * 0.18f);
+        if (rightUpperArm != null)
+            playerAnimator.SetIKHintPosition(AvatarIKHint.RightElbow, rightUpperArm.position + playerRoot.right * 0.34f + playerRoot.up * 0.22f + playerRoot.forward * 0.18f);
+    }
+
+    private float ArmLength(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand)
+    {
+        var a = playerAnimator.GetBoneTransform(upper);
+        var b = playerAnimator.GetBoneTransform(lower);
+        var c = playerAnimator.GetBoneTransform(hand);
+        return a != null && b != null && c != null ? Vector3.Distance(a.position, b.position) + Vector3.Distance(b.position, c.position) : .5f;
+    }
+
+    private static Vector3 ReachableTarget(Transform shoulder, Vector3 target, float reach)
+    {
+        if (shoulder == null) return target;
+        return shoulder.position + Vector3.ClampMagnitude(target - shoulder.position, reach * .90f);
+    }
+
+    private void SetCarryElbow(AvatarIKHint hint, Transform shoulder, float side, float reach)
+    {
+        if (shoulder == null) return;
+        playerAnimator.SetIKHintPosition(hint, shoulder.position + playerRoot.right * side * reach * .35f
+            - playerRoot.up * reach * .55f + playerRoot.forward * reach * .15f);
+    }
+
+    private void CacheGripPoints()
+    {
+        var bounds = new Bounds();
+        bool found = false;
+        foreach (var renderer in heldBody.GetComponentsInChildren<Renderer>())
+        {
+            var b = renderer.localBounds;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var point = heldBody.transform.InverseTransformPoint(renderer.transform.TransformPoint(corner));
+                if (!found) { bounds = new Bounds(point, Vector3.zero); found = true; }
+                else bounds.Encapsulate(point);
+            }
+        }
+        if (!found) bounds = new Bounds(Vector3.zero, Vector3.one * .3f);
+        leftGrip = bounds.center - Vector3.right * bounds.extents.x;
+        rightGrip = bounds.center + Vector3.right * bounds.extents.x;
+    }
+
+    private void StartCharging()
+    {
+        if (heldBody == null)
+            return;
+        isCharging = true;
+        chargeTimer = 0f;
+    }
+
+    private void DropHeldObject()
+    {
+        if (heldBody == null)
+            return;
+        Vector3 flatDirection = GetFlatAimDirection();
+        Rigidbody body = heldBody;
+        body.transform.SetParent(null, true);
+        body.isKinematic = false;
+        body.useGravity = true;
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        body.position = GetDropPosition(flatDirection);
+        Physics.SyncTransforms();
+        RestoreCollisions();
+        ClearHeldObject();
+    }
+
+    private void PerformThrow()
+    {
+        if (heldBody == null)
+            return;
+        float chargePercent = Mathf.Clamp01(chargeTimer / Mathf.Max(chargeDuration, 0.01f));
+        float easedCharge = Mathf.SmoothStep(0f, 1f, chargePercent);
+        float throwForce = Mathf.Lerp(minThrowForce, maxThrowForce, easedCharge);
+        Vector3 direction = GetThrowDirection();
+        Vector3 flatDirection = GetFlatAimDirection();
+        Rigidbody body = heldBody;
+        body.transform.SetParent(null, true);
+        body.isKinematic = false;
+        body.useGravity = true;
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        body.position = GetDropPosition(flatDirection) + Vector3.up * 0.9f;
+        Physics.SyncTransforms();
+        RestoreCollisions();
+        body.AddForce(direction * throwForce, ForceMode.Impulse);
+        body.AddTorque(Random.onUnitSphere * throwSpin * Mathf.Lerp(0.5f, 1f, chargePercent), ForceMode.Impulse);
+        A1NoiseEmitter noiseEmitter = body.GetComponent<A1NoiseEmitter>();
+        if (noiseEmitter != null)
+            noiseEmitter.NotifyThrown();
+        ClearHeldObject();
+    }
+
+    private Vector3 GetThrowDirection()
+    {
+        Vector3 direction = playerCamera != null ? playerCamera.transform.forward : playerRoot != null ? playerRoot.forward : transform.forward;
+        if (direction.sqrMagnitude < 0.001f)
+            direction = Vector3.forward;
+        direction.y = Mathf.Clamp(direction.y + upwardArc, -0.12f, 0.72f);
+        return direction.normalized;
+    }
+
+    private Vector3 GetFlatAimDirection()
+    {
+        Vector3 direction = playerCamera != null ? playerCamera.transform.forward : playerRoot != null ? playerRoot.forward : transform.forward;
+        direction.y = 0f;
+        return direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
+    }
+
+    private Vector3 GetDropPosition(Vector3 flatDirection)
+    {
+        Vector3 origin = playerRoot != null ? playerRoot.position : transform.position;
+        return origin + flatDirection * throwSpawnOffset + Vector3.up * 0.15f;
+    }
+
+    private void ClearHeldObject()
+    {
+        heldBody = null;
+        heldColliders = null;
+        playerColliders = null;
+        chargeTimer = 0f;
+        isCharging = false;
+        pickupAnimationTimer = 0f;
+    }
+
+    private void RestoreCollisions()
+    {
+        if (heldColliders == null || playerColliders == null)
+            return;
+        foreach (Collider objectCollider in heldColliders)
+            foreach (Collider playerCollider in playerColliders)
+                if (objectCollider != null && playerCollider != null)
+                    Physics.IgnoreCollision(objectCollider, playerCollider, false);
+    }
+
+    private void RotatePlayerTowardCamera()
+    {
+        if (playerRoot == null || playerCamera == null)
+            return;
+        Vector3 cameraForward = playerCamera.transform.forward;
+        cameraForward.y = 0f;
+        if (cameraForward.sqrMagnitude < 0.001f)
+            return;
+        Quaternion targetRotation = Quaternion.LookRotation(cameraForward.normalized);
+        playerRoot.rotation = Quaternion.RotateTowards(playerRoot.rotation, targetRotation, playerTurnSpeed * Time.deltaTime);
+    }
+
+    private void BuildHud()
+    {
+        hudRoot = new GameObject("ArremessoHUD");
+        Canvas canvas = hudRoot.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 20;
+        CanvasScaler scaler = hudRoot.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+        GameObject prompt = CreateRect("DicaParaPegar", hudRoot.transform);
+        RectTransform promptRect = prompt.GetComponent<RectTransform>();
+        promptRect.anchorMin = promptRect.anchorMax = new Vector2(0.5f, 0.5f);
+        promptRect.sizeDelta = new Vector2(400f, 46f);
+        promptRect.anchoredPosition = new Vector2(0f, -66f);
+        prompt.AddComponent<Image>().color = GamePalette.Alpha(GamePalette.MirrorGreen, .96f);
+        pickupPromptGroup = prompt.AddComponent<CanvasGroup>();
+        pickupPromptGroup.alpha = 0f;
+        TMP_Text promptText = CreateText("Texto", prompt.transform, 19f, FontStyles.Bold);
+        promptText.text = "[ E ]  PEGAR OBJETO";
+        promptText.alignment = TextAlignmentOptions.Center;
+        promptText.color = GamePalette.Gold;
+        SetAnchors(promptText.rectTransform, new Vector2(0f, 0f), Vector2.one, new Vector2(16f, 0f), new Vector2(-16f, 0f));
+        GameObject panel = CreateRect("MedidorDeCarga", hudRoot.transform);
+        chargePanelRect = panel.GetComponent<RectTransform>();
+        chargePanelRect.anchorMin = chargePanelRect.anchorMax = new Vector2(0.5f, 0f);
+        chargePanelRect.pivot = new Vector2(0.5f, 0f);
+        chargePanelRect.sizeDelta = new Vector2(680f, 152f);
+        chargePanelRect.anchoredPosition = new Vector2(0f, 76f);
+        panel.AddComponent<Image>().color = GamePalette.MirrorGreen;
+        chargePanelGroup = panel.AddComponent<CanvasGroup>();
+        chargePanelGroup.alpha = 0f;
+        GameObject accent = CreateRect("Destaque", panel.transform);
+        RectTransform accentRect = accent.GetComponent<RectTransform>();
+        accentRect.anchorMin = new Vector2(0f, 0f);
+        accentRect.anchorMax = new Vector2(0f, 1f);
+        accentRect.pivot = new Vector2(0f, 0.5f);
+        accentRect.sizeDelta = new Vector2(6f, 0f);
+        accent.AddComponent<Image>().color = GamePalette.Gold;
+        chargeTitle = CreateText("TítuloCarga", panel.transform, 18f, FontStyles.Bold);
+        chargeTitle.text = "SEGURE PARA CARREGAR";
+        chargeTitle.color = GamePalette.Gold;
+        chargeTitle.alignment = TextAlignmentOptions.MidlineLeft;
+        SetAnchors(chargeTitle.rectTransform, new Vector2(0.07f, 0.68f), new Vector2(0.78f, 0.98f), Vector2.zero, Vector2.zero);
+        chargePercentText = CreateText("Porcentagem", panel.transform, 22f, FontStyles.Bold);
+        chargePercentText.text = "0%";
+        chargePercentText.alignment = TextAlignmentOptions.MidlineRight;
+        chargePercentText.color = GamePalette.Ivory;
+        SetAnchors(chargePercentText.rectTransform, new Vector2(0.8f, 0.68f), new Vector2(0.93f, 0.98f), Vector2.zero, Vector2.zero);
+        GameObject track = CreateRect("Trilho", panel.transform);
+        chargeTrackRect = track.GetComponent<RectTransform>();
+        chargeTrackRect.anchorMin = new Vector2(0.07f, 0.34f);
+        chargeTrackRect.anchorMax = new Vector2(0.93f, 0.60f);
+        chargeTrackRect.offsetMin = chargeTrackRect.offsetMax = Vector2.zero;
+        track.AddComponent<Image>().color = GamePalette.Ink;
+        GameObject fillObject = CreateRect("Preenchimento", track.transform);
+        RectTransform fillRect = fillObject.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+        chargeFill = fillObject.AddComponent<Image>();
+        chargeFill.type = Image.Type.Filled;
+        chargeFill.fillMethod = Image.FillMethod.Horizontal;
+        chargeFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        chargeFill.color = GamePalette.GoldPressed;
+        chargeFill.fillAmount = 0f;
+        for (int i = 1; i < 12; i++)
+        {
+            GameObject tick = CreateRect("Divisão", track.transform);
+            RectTransform tickRect = tick.GetComponent<RectTransform>();
+            float x = i / 12f;
+            tickRect.anchorMin = tickRect.anchorMax = new Vector2(x, 0.5f);
+            tickRect.sizeDelta = new Vector2(3f, 28f);
+            tick.AddComponent<Image>().color = GamePalette.Alpha(GamePalette.Ink, .72f);
+        }
+
+        GameObject glowObject = CreateRect("BrilhoDaCarga", track.transform);
+        chargeTipGlowRect = glowObject.GetComponent<RectTransform>();
+        chargeTipGlowRect.anchorMin = chargeTipGlowRect.anchorMax = new Vector2(0f, 0.5f);
+        chargeTipGlowRect.sizeDelta = new Vector2(24f, 42f);
+        chargeTipGlow = glowObject.AddComponent<Image>();
+        chargeTipGlow.color = GamePalette.Alpha(GamePalette.Gold, 0);
+        chargeTipGlow.raycastTarget = false;
+        GameObject tipObject = CreateRect("PontaDaCarga", track.transform);
+        chargeTipRect = tipObject.GetComponent<RectTransform>();
+        chargeTipRect.anchorMin = chargeTipRect.anchorMax = new Vector2(0f, 0.5f);
+        chargeTipRect.sizeDelta = new Vector2(4f, 34f);
+        chargeTip = tipObject.AddComponent<Image>();
+        chargeTip.color = GamePalette.Alpha(GamePalette.Ivory, 0);
+        chargeTip.raycastTarget = false;
+        chargeStatusText = CreateText("EstadoDaCarga", panel.transform, 15f, FontStyles.Normal);
+        chargeStatusText.text = "Segure para aumentar a força · toque para largar";
+        chargeStatusText.alignment = TextAlignmentOptions.MidlineLeft;
+        chargeStatusText.color = GamePalette.Muted;
+        SetAnchors(chargeStatusText.rectTransform, new Vector2(0.07f, 0.04f), new Vector2(0.93f, 0.25f), Vector2.zero, Vector2.zero);
+    }
+
+    private void UpdateHud()
+    {
+        if (hudRoot == null)
+            return;
+        bool hasTarget = heldBody == null && targetBody != null;
+        if (hasTarget)
+        {
+            Vector3 top = targetBody.position;
+            Renderer shape = targetBody.GetComponentInChildren<Renderer>();
+            if (shape != null) top = new Vector3(shape.bounds.center.x, shape.bounds.max.y, shape.bounds.center.z);
+            Act3InteractMarker.Request(top + Vector3.up * 0.35f, "Pegar");
+            hasTarget = false;
+        }
+        bool isHolding = heldBody != null;
+        pickupPromptGroup.alpha = Mathf.MoveTowards(pickupPromptGroup.alpha, hasTarget ? 1f : 0f, Time.unscaledDeltaTime * 5f);
+        chargePanelGroup.alpha = Mathf.MoveTowards(chargePanelGroup.alpha, isHolding ? 1f : 0f, Time.unscaledDeltaTime * 5f);
+        float targetCharge = isCharging ? Mathf.Clamp01(chargeTimer / Mathf.Max(chargeDuration, 0.01f)) : 0f;
+        displayedCharge = Mathf.Lerp(displayedCharge, targetCharge, 1f - Mathf.Exp(-22f * Time.unscaledDeltaTime));
+        chargeFill.fillAmount = displayedCharge;
+        chargePercentText.text = Mathf.RoundToInt(displayedCharge * 100f) + "%";
+        Color fillColor = Color.Lerp(GamePalette.GoldPressed, GamePalette.Gold, displayedCharge);
+        chargeFill.color = fillColor;
+        if (chargeTitle != null)
+            chargeTitle.text = isCharging ? "CARREGANDO ARREMESSO" : "SEGURE BOTÃO DIREITO";
+        if (!isCharging)
+            chargeStatusText.text = "Segure para aumentar a força · toque para largar";
+        else if (displayedCharge < 0.34f)
+            chargeStatusText.text = "CARGA BAIXA · CONTINUE SEGURANDO";
+        else if (displayedCharge < 0.7f)
+            chargeStatusText.text = "CARGA MÉDIA · CONTINUE SEGURANDO";
+        else if (displayedCharge < 0.99f)
+            chargeStatusText.text = "CARGA ALTA · QUASE NO MÁXIMO";
+        else
+            chargeStatusText.text = "CARGA MÁXIMA · SOLTE PARA LANÇAR";
+        float tipX = Mathf.Clamp(displayedCharge * chargeTrackRect.rect.width, 3f, Mathf.Max(3f, chargeTrackRect.rect.width - 3f));
+        chargeTipRect.anchoredPosition = new Vector2(tipX, 0f);
+        chargeTipGlowRect.anchoredPosition = new Vector2(tipX, 0f);
+        float tipAlpha = isCharging ? 0.75f + Mathf.PingPong(Time.unscaledTime * 1.8f, 0.25f) : 0f;
+        chargeTip.color = GamePalette.Alpha(GamePalette.Ivory, isCharging ? 1f : 0f);
+        chargeTipGlow.color = new Color(fillColor.r, fillColor.g, fillColor.b, tipAlpha * 0.32f);
+        float pulse = isCharging ? 1f + Mathf.Sin(Time.unscaledTime * 5f) * (displayedCharge >= 0.99f ? 0.018f : 0.006f) : 1f;
+        chargePanelRect.localScale = Vector3.one * pulse;
+    }
+
+    private bool IsPartOfPlayer(Collider col)
+    {
+        if (playerRoot == null)
+            return col.transform.IsChildOf(transform);
+        return col.transform == playerRoot || col.transform.IsChildOf(playerRoot);
+    }
+
+    private bool IsModalOpen()
+    {
+        return (A1JournalUI.Instance != null && A1JournalUI.Instance.IsReading) || A1PickupToastUI.IsOpen || PlayerInventory.IsOpen || MuseumDialogueUI.IsOpen;
+    }
+
+    private static GameObject CreateRect(string objectName, Transform parent)
+    {
+        GameObject child = new GameObject(objectName, typeof(RectTransform));
+        child.transform.SetParent(parent, false);
+        return child;
+    }
+
+    private static TMP_Text CreateText(string objectName, Transform parent, float fontSize, FontStyles style)
+    {
+        GameObject child = CreateRect(objectName, parent);
+        TextMeshProUGUI text = child.AddComponent<TextMeshProUGUI>();
+        text.font = TMP_Settings.defaultFontAsset;
+        if (text.font == null)
+            text.font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        text.fontSize = fontSize;
+        text.fontStyle = style;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 minOffset, Vector2 maxOffset)
+    {
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = minOffset;
+        rect.offsetMax = maxOffset;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Vector3 searchPosition = playerRoot != null ? playerRoot.position : transform.position;
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(searchPosition, pickupDistance);
+    }
+}

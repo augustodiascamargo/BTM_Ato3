@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Esquiva no Q (GDD): avanço curto na direção do movimento, com invulnerabilidade breve.</summary>
 [RequireComponent(typeof(CharacterController))]
 public sealed class Act3Dodge : MonoBehaviour
 {
@@ -52,7 +51,7 @@ public sealed class Act3Dodge : MonoBehaviour
         }
         else
         {
-            direction = -transform.forward; // sem direção: recua
+            direction = -transform.forward;
         }
 
         dashUntil = Time.time + duration;

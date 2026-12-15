@@ -1,12 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Ajusta guardas e trabalhadores ao jogador quando a cena começa:
-/// 1) mesma altura do jogador (vezes heightRatio), medida pelos ossos do esqueleto;
-/// 2) pés apoiados no chão (base da cápsula do personagem).
-/// Roda depois do alinhamento do EnemyModelAnimator, que usa caixas de contorno e afundava o corpo.
-/// </summary>
 public sealed class Act3CharacterFit : MonoBehaviour
 {
     [SerializeField] float heightRatio = 1f;
@@ -20,7 +14,6 @@ public sealed class Act3CharacterFit : MonoBehaviour
 
     IEnumerator Start()
     {
-        // Espera o Animator posar o esqueleto e o EnemyModelAnimator fazer o alinhamento dele.
         yield return null;
         yield return null;
 
@@ -51,20 +44,35 @@ public sealed class Act3CharacterFit : MonoBehaviour
         own.transform.position += Vector3.up * (groundY - soleY);
     }
 
+    static float standingHeight;
+    static UnityEngine.SceneManagement.Scene standingScene;
+
     static float PlayerHeight()
     {
+        UnityEngine.SceneManagement.Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (standingScene == scene && standingHeight > 0.05f)
+            return standingHeight;
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player == null)
             return 0f;
         Animator animator = player.GetComponentInChildren<Animator>();
         if (animator == null)
             animator = player.GetComponentInParent<Animator>();
-        if (animator != null && animator.isHuman)
-            return Height(animator);
-        return RendererHeight(player);
+        float h = animator != null && animator.isHuman ? Height(animator) : RendererHeight(player);
+        if (h > 0.05f && !IsCrouching(player))
+        {
+            standingHeight = h;
+            standingScene = scene;
+        }
+        return h;
     }
 
-    /// <summary>Altura aproximada: do solado até o topo da cabeça, pelos ossos humanoides.</summary>
+    static bool IsCrouching(GameObject player)
+    {
+        var controller = player.GetComponent<PlayerController>();
+        return controller != null && controller.IsCrouching;
+    }
+
     static float Height(Animator animator)
     {
         if (!animator.isHuman)
@@ -73,7 +81,6 @@ public sealed class Act3CharacterFit : MonoBehaviour
         float sole = SoleY(animator);
         if (head == null || float.IsNaN(sole))
             return RendererHeight(animator.gameObject);
-        // Osso da cabeça fica perto do queixo/nuca; o topo fica ~12% acima.
         return (head.position.y - sole) * 1.12f;
     }
 
@@ -87,7 +94,6 @@ public sealed class Act3CharacterFit : MonoBehaviour
         if (left == null || right == null || head == null)
             return float.NaN;
         float ankle = Mathf.Min(left.position.y, right.position.y);
-        // Tornozelo fica ~5% da altura acima do solado.
         float approxHeight = (head.position.y - ankle) * 1.17f;
         return ankle - approxHeight * 0.05f;
     }

@@ -276,8 +276,6 @@ public class EnemyAI : MonoBehaviour
 
     private void UpdateInvestigate()
     {
-        // Se enxergar o Player durante a investigação,
-        // abandona o barulho e começa a perseguir.
         if (CanTrackPlayer())
         {
             ChangeState(EnemyState.Chase);
@@ -305,8 +303,6 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        // Terminou de investigar.
-        // Volta para a patrulha.
         ChangeState(EnemyState.Patrol);
     }
 

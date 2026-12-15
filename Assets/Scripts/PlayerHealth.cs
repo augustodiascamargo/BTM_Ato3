@@ -1,8 +1,8 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
-/// <summary>Vida do jogador e HUD de combate criado em tempo de execução.</summary>
 [RequireComponent(typeof(CharacterController))]
 public class PlayerHealth : MonoBehaviour
 {
@@ -28,10 +28,18 @@ public class PlayerHealth : MonoBehaviour
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public bool IsDead => currentHealth <= 0f;
+    public void CaptureForAct2()
+    {
+        currentHealth = 0;
+        GetComponent<Act2OfficialHUD>()?.Captured();
+        RefreshHUD();
+    }
 
     private void Awake()
     {
         currentHealth = maxHealth;
+        if (SceneManager.GetActiveScene().name == "Primeira Parte" || SceneManager.GetActiveScene().name == "Segunda Parte")
+            gameObject.AddComponent<Act2OfficialHUD>();
         BuildHUD();
         RefreshHUD();
     }
@@ -98,6 +106,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void BuildHUD()
     {
+        if (SceneManager.GetActiveScene().name == "Primeira Parte" || SceneManager.GetActiveScene().name == "Segunda Parte") return;
         GameObject canvasObject = new GameObject("HealthHUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -306,60 +315,7 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         gameOverShown = true;
-        Time.timeScale = 0f;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
-        GameObject overlayObject = new GameObject("TelaGameOver", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        Canvas overlayCanvas = overlayObject.GetComponent<Canvas>();
-        overlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        overlayCanvas.sortingOrder = 1000;
-
-        CanvasScaler scaler = overlayObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        Image backdrop = CreateImage("FundoGameOver", overlayObject.transform, new Color(0.012f, 0.016f, 0.019f, 1f));
-        RectTransform backdropRect = backdrop.rectTransform;
-        backdropRect.anchorMin = Vector2.zero;
-        backdropRect.anchorMax = Vector2.one;
-        backdropRect.offsetMin = Vector2.zero;
-        backdropRect.offsetMax = Vector2.zero;
-        backdrop.raycastTarget = true;
-
-        GameObject card = new GameObject("CartaoGameOver", typeof(RectTransform), typeof(Image));
-        card.transform.SetParent(overlayObject.transform, false);
-        RectTransform cardRect = card.GetComponent<RectTransform>();
-        cardRect.anchorMin = new Vector2(0.5f, 0.5f);
-        cardRect.anchorMax = new Vector2(0.5f, 0.5f);
-        cardRect.pivot = new Vector2(0.5f, 0.5f);
-        cardRect.anchoredPosition = Vector2.zero;
-        cardRect.sizeDelta = new Vector2(720f, 330f);
-        card.GetComponent<Image>().color = new Color(0.035f, 0.045f, 0.05f, 1f);
-
-        Image accent = CreateImage("FileteGameOver", card.transform, new Color(0.73f, 0.12f, 0.09f, 1f));
-        SetRect(accent.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(7f, 0f));
-
-        TMP_Text title = CreateText("TituloGameOver", card.transform, "FIM DE JOGO", 44f, FontStyles.Bold, new Color(0.9f, 0.26f, 0.2f, 1f));
-        SetRect(title.rectTransform, new Vector2(0.5f, 0.68f), new Vector2(0.5f, 0.68f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 70f));
-        title.alignment = TextAlignmentOptions.Center;
-        title.characterSpacing = 3f;
-
-        TMP_Text message = CreateText("MensagemGameOver", card.transform, reason, 30f, FontStyles.Normal, new Color(0.96f, 0.95f, 0.9f, 1f));
-        SetRect(message.rectTransform, new Vector2(0.5f, 0.45f), new Vector2(0.5f, 0.45f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 54f));
-        message.alignment = TextAlignmentOptions.Center;
-
-        TMP_Text hint = CreateText("DicaGameOver", card.transform, "Reinicie a cena para tentar novamente", 20f, FontStyles.Bold, new Color(0.82f, 0.84f, 0.82f, 1f));
-        SetRect(hint.rectTransform, new Vector2(0.5f, 0.2f), new Vector2(0.5f, 0.2f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 36f));
-        hint.alignment = TextAlignmentOptions.Center;
-
-        Canvas[] existingCanvases = FindObjectsOfType<Canvas>(true);
-        foreach (Canvas existingCanvas in existingCanvases)
-        {
-            if (existingCanvas != overlayCanvas)
-                existingCanvas.enabled = false;
-        }
+        BTMDefeatScreen.Show("Fim de jogo", reason);
     }
 
     private static Image CreateImage(string name, Transform parent, Color color)
@@ -385,7 +341,7 @@ public class PlayerHealth : MonoBehaviour
         text.fontStyle = style;
         text.color = color;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 

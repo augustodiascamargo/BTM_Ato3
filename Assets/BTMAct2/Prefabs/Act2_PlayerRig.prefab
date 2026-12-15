@@ -567,6 +567,7 @@ MonoBehaviour:
   coyoteTime: 0.14
   gravity: -9.81
   turnSpeed: 720
+  faceCameraDirection: 0
   attackDamage: 35
   attackCooldown: 0.65
   attackRadius: 1.5
@@ -597,7 +598,7 @@ MonoBehaviour:
   playerCamera: {fileID: 7758631094835102814}
   holdPosition: {fileID: 8108308461809970211}
   playerRoot: {fileID: 7419494268426155650}
-  pickupDistance: 3
+  pickupDistance: 1.5
   throwSpawnOffset: 1.2
   pickupLayers:
     serializedVersion: 2
@@ -626,7 +627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6b52b5f32d1e4747bd570f7d7efdf76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteraction
-  interactionDistance: 2.75
+  interactionDistance: 1.5
   interactionUI: {fileID: 2137629602354463172}
 --- !u!114 &4799602727405793903
 MonoBehaviour:

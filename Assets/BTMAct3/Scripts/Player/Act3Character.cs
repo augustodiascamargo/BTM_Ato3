@@ -1,10 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Quem está controlando o corpo de Elisa no Ato 3.
-/// Elisa: mais ágil e silenciosa. Ethan: mais lento e barulhento (a fúria é o bônus de dano dele).
-/// </summary>
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3Character : MonoBehaviour
 {
@@ -38,6 +34,7 @@ public sealed class Act3Character : MonoBehaviour
     public float BaseDamage => punchDamage;
 
     PlayerController controller;
+    PlayerPickup pickup;
     float baseWalk, baseSprint, baseCrouch;
     float nextStepNoise;
 
@@ -51,16 +48,26 @@ public sealed class Act3Character : MonoBehaviour
         baseWalk = controller.walkSpeed;
         baseSprint = controller.sprintSpeed;
         baseCrouch = controller.crouchSpeed;
+        controller.canJump = false;
+        if (GetComponent<Act3LocomotionSync>() == null)
+            gameObject.AddComponent<Act3LocomotionSync>();
+        BTMSkirtClearance.Ensure(gameObject);
+        pickup = GetComponent<PlayerPickup>();
+        if (pickup != null)
+            pickup.showCenterPrompt = false;
+        CombatLockOn act2LockOn = GetComponent<CombatLockOn>();
+        if (act2LockOn == null) act2LockOn = gameObject.AddComponent<CombatLockOn>();
+        act2LockOn.enabled = false;
         controller.attackForwardOffset = 0f;
         controller.attackRadius = punchReach;
         controller.attackArc = punchArc;
         controller.attackCooldown = punchCooldown;
         controller.attackLunge = punchLunge;
-        // Defesa e mira travada entram junto, sem precisar recriar a cena.
         if (GetComponent<Act3Defense>() == null) gameObject.AddComponent<Act3Defense>();
         if (GetComponent<Act3LockOn>() == null) gameObject.AddComponent<Act3LockOn>();
         if (GetComponent<Act3Combat>() == null) gameObject.AddComponent<Act3Combat>();
         if (GetComponent<Act3AimFacing>() == null) gameObject.AddComponent<Act3AimFacing>();
+        if (GetComponent<Act3FreeFlow>() == null) gameObject.AddComponent<Act3FreeFlow>();
     }
 
     void OnDestroy()
@@ -91,7 +98,6 @@ public sealed class Act3Character : MonoBehaviour
         if (announce)
         {
             Act3Hud.Flash(who == Who.Ethan ? "Ethan assumiu o controle" : "Elisa está de volta", 3f);
-            // O modelo continua o da Elisa: um brilho rápido mostra que outra pessoa assumiu o corpo.
             StartCoroutine(SwapGlow(who == Who.Ethan ? EthanGlow : ElisaGlow));
         }
     }
@@ -124,11 +130,26 @@ public sealed class Act3Character : MonoBehaviour
 
     void Update()
     {
+        ShowPickupMarker();
         if (Current != Who.Ethan || Act3Cards.IsPlaying)
             return;
         if (!controller.IsMoving() || controller.IsCrouching || Time.time < nextStepNoise)
             return;
         nextStepNoise = Time.time + ethanStepInterval;
         Act3Noise.Emit(transform.position, ethanStepNoiseRadius);
+    }
+
+    void ShowPickupMarker()
+    {
+        if (pickup == null || !pickup.enabled)
+            return;
+        Rigidbody target = pickup.PickupTarget;
+        if (target == null)
+            return;
+        Vector3 top = target.position;
+        Renderer r = target.GetComponentInChildren<Renderer>();
+        if (r != null)
+            top = new Vector3(r.bounds.center.x, r.bounds.max.y, r.bounds.center.z);
+        Act3InteractMarker.Request(top + Vector3.up * 0.35f, "Pegar");
     }
 }

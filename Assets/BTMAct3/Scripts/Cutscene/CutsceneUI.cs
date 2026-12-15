@@ -1,0 +1,185 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+[ExecuteAlways]
+[DisallowMultipleComponent]
+public sealed class CutsceneUI : MonoBehaviour
+{
+    [Header("Legenda")]
+    [SerializeField] Color speakerColor = new Color(0.91f, 0.79f, 0.55f);
+    [SerializeField] Color lineColor = new Color(0.93f, 0.92f, 0.87f);
+    [SerializeField] float lineSize = 34f;
+
+    [Header("Barras de cinema")]
+    [Tooltip("Altura de cada barra (fração da tela) com o letterbox todo aberto.")]
+    [SerializeField, Range(0f, 0.2f)] float barHeight = 0.11f;
+
+    public float Letterbox { get => letterbox; set { letterbox = Mathf.Clamp01(value); Refresh(); } }
+    public float Fade { get => fade; set { fade = Mathf.Clamp01(value); Refresh(); } }
+    public float TimelineFade { get => timelineFade; set { timelineFade = Mathf.Clamp01(value); Refresh(); } }
+
+    float letterbox, fade, timelineFade;
+    string speaker = "", line = "";
+    float subtitleAlpha;
+    float skipProgress;
+    bool skipVisible;
+
+    GameObject root;
+    RectTransform topBar, bottomBar;
+    Image fadeImage;
+    CanvasGroup subtitleGroup;
+    Act3DialogBox box;
+    CanvasGroup skipGroup;
+    TMP_Text skipText;
+    RectTransform skipFill;
+
+    void OnEnable() => Build();
+
+    void OnDisable()
+    {
+        if (root != null)
+        {
+            if (Application.isPlaying) Destroy(root); else DestroyImmediate(root);
+        }
+        root = null;
+    }
+
+    public void SetSubtitle(string who, string text, float alpha)
+    {
+        speaker = who ?? "";
+        line = text ?? "";
+        subtitleAlpha = Mathf.Clamp01(alpha);
+        Refresh();
+    }
+
+    public void ClearSubtitle() => SetSubtitle("", "", 0f);
+
+    public void SetSkip(bool visible, float progress)
+    {
+        skipVisible = visible;
+        skipProgress = Mathf.Clamp01(progress);
+        Refresh();
+    }
+
+    void Refresh()
+    {
+        if (root == null)
+            Build();
+        if (root == null)
+            return;
+
+        float h = barHeight * letterbox;
+        topBar.anchorMin = new Vector2(0f, 1f - h);
+        bottomBar.anchorMax = new Vector2(1f, h);
+
+        fadeImage.color = new Color(0f, 0f, 0f, Mathf.Max(fade, timelineFade));
+
+        bool diary = speaker.ToLowerInvariant().Contains("diário") || speaker.ToLowerInvariant().Contains("diario");
+        box.Show(speaker, line, diary);
+        subtitleGroup.alpha = string.IsNullOrEmpty(line) ? 0f : subtitleAlpha;
+        box.Root.anchoredPosition = new Vector2(0f, Mathf.Max(0f, h * 1080f - 105f) + 12f);
+
+        skipGroup.alpha = skipVisible ? 1f : 0f;
+        skipFill.anchorMax = new Vector2(skipProgress, 1f);
+    }
+
+    void Build()
+    {
+        if (root != null)
+            return;
+        root = new GameObject("Tela_Cutscene", typeof(RectTransform));
+        root.hideFlags = HideFlags.DontSave | HideFlags.NotEditable;
+        root.transform.SetParent(transform, false);
+        Canvas canvas = root.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 2900;
+        CanvasScaler scaler = root.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        fadeImage = Panel("Fade", Vector2.zero, Vector2.one, Color.clear).GetComponent<Image>();
+        topBar = Panel("Barra_Cima", new Vector2(0f, 1f), Vector2.one, Color.black);
+        bottomBar = Panel("Barra_Baixo", Vector2.zero, new Vector2(1f, 0f), Color.black);
+        fadeImage.transform.SetAsFirstSibling();
+
+        GameObject sub = new GameObject("Legenda", typeof(RectTransform));
+        sub.transform.SetParent(root.transform, false);
+        RectTransform subRect = (RectTransform)sub.transform;
+        subRect.anchorMin = Vector2.zero;
+        subRect.anchorMax = Vector2.one;
+        subRect.offsetMin = subRect.offsetMax = Vector2.zero;
+        subtitleGroup = sub.AddComponent<CanvasGroup>();
+        box = Act3DialogBox.Create(sub.transform, 840f, 12f, lineSize * 0.85f, speakerColor, lineColor);
+
+        GameObject skip = new GameObject("Pular", typeof(RectTransform));
+        skip.transform.SetParent(root.transform, false);
+        RectTransform skipRect = (RectTransform)skip.transform;
+        skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, 0f);
+        skipRect.pivot = new Vector2(1f, 0f);
+        skipRect.anchoredPosition = new Vector2(-40f, 26f);
+        skipRect.sizeDelta = new Vector2(420f, 40f);
+        skipGroup = skip.AddComponent<CanvasGroup>();
+        skipText = Text("Texto", skip.transform, 19f, new Color(1f, 1f, 1f, 0.75f), new Vector2(0f, 8f), new Vector2(420f, 32f));
+        skipText.alignment = TextAlignmentOptions.Right;
+        skipText.text = "Segure Espaço ou Esc para pular";
+        RectTransform track = Bar("Trilho", skip.transform, new Color(1f, 1f, 1f, 0.15f));
+        skipFill = Bar("Progresso", track, speakerColor);
+        skipFill.anchorMin = Vector2.zero;
+        skipFill.offsetMin = skipFill.offsetMax = Vector2.zero;
+
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            t.gameObject.hideFlags = HideFlags.DontSave | HideFlags.NotEditable;
+        Refresh();
+    }
+
+    static RectTransform Bar(string name, Transform parent, Color color)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.transform.SetParent(parent, false);
+        Image image = go.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = new Vector2(0f, 0f);
+        rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.sizeDelta = new Vector2(0f, 4f);
+        rect.anchoredPosition = Vector2.zero;
+        return rect;
+    }
+
+    RectTransform Panel(string name, Vector2 min, Vector2 max, Color color)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.transform.SetParent(root.transform, false);
+        Image image = go.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        return rect;
+    }
+
+    static TMP_Text Text(string name, Transform parent, float size, Color color, Vector2 position, Vector2 sizeDelta)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+        TMP_Text text = go.GetComponent<TMP_Text>();
+        text.font = Act3Fonts.Body;
+        text.fontSize = size;
+        text.color = color;
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.Normal;
+        text.raycastTarget = false;
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = sizeDelta;
+        return text;
+    }
+}

@@ -5,14 +5,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Cutscene em cartelas (texto sobre tela escura), no mesmo estilo da abertura do Ato 2.
-/// Cada linha pode ser "Fala" (narração) ou "Personagem|Fala".
-/// Espaço, Enter ou clique avançam a cartela.
-/// </summary>
 public sealed class Act3Cards : MonoBehaviour
 {
-    public static bool IsPlaying { get; private set; }
+    static bool playing;
+    static Act3Cards current;
+    public static bool IsPlaying
+    {
+        get => playing && current != null && current.isActiveAndEnabled;
+        private set { playing = value; }
+    }
 
     string title;
     string[] lines;
@@ -21,8 +22,7 @@ public sealed class Act3Cards : MonoBehaviour
 
     CanvasGroup group;
     TMP_Text titleText;
-    TMP_Text speakerText;
-    TMP_Text lineText;
+    Act3DialogBox box;
     readonly List<Behaviour> paused = new List<Behaviour>();
 
     public static void Play(string title, string[] lines, Action onDone, bool opaque = true)
@@ -36,6 +36,7 @@ public sealed class Act3Cards : MonoBehaviour
 
     void Start()
     {
+        current = this;
         IsPlaying = true;
         Time.timeScale = 0f;
         PauseGameplay();
@@ -45,7 +46,7 @@ public sealed class Act3Cards : MonoBehaviour
 
     void OnDestroy()
     {
-        if (IsPlaying)
+        if (playing && current == this)
         {
             IsPlaying = false;
             Time.timeScale = 1f;
@@ -54,7 +55,7 @@ public sealed class Act3Cards : MonoBehaviour
 
     void PauseGameplay()
     {
-        foreach (Behaviour behaviour in FindObjectsByType<Behaviour>(FindObjectsSortMode.None))
+        foreach (Behaviour behaviour in FindObjectsByType<Behaviour>())
         {
             if (!behaviour.enabled)
                 continue;
@@ -86,8 +87,9 @@ public sealed class Act3Cards : MonoBehaviour
             titleText.text = "";
         }
 
-        foreach (string raw in lines)
+        for (int index = 0; index < lines.Length; index++)
         {
+            string raw = lines[index];
             string speaker = "";
             string text = raw;
             int split = raw.IndexOf('|');
@@ -97,14 +99,14 @@ public sealed class Act3Cards : MonoBehaviour
                 text = raw.Substring(split + 1).Trim();
             }
 
-            speakerText.text = speaker.ToUpperInvariant();
-            lineText.text = text;
-            lineText.fontStyle = string.IsNullOrEmpty(speaker) ? FontStyles.Italic : FontStyles.Normal;
-            yield return Hold(Mathf.Clamp(2.2f + text.Length * 0.035f, 2.6f, 7f));
+            box.Show(speaker, text, false, true);
+            box.Group.alpha = 1f;
+            yield return Hold(Mathf.Clamp(2.2f + text.Length * 0.035f, 2.6f, 7f) + text.Length / Act3DialogBox.CharactersPerSecond,
+                index == lines.Length - 1);
         }
+        GameAudio.StopDialogueBlip();
 
-        speakerText.text = "";
-        lineText.text = "";
+        box.Group.alpha = 0f;
         yield return Fade(1f, 0f, 0.45f);
 
         IsPlaying = false;
@@ -115,15 +117,20 @@ public sealed class Act3Cards : MonoBehaviour
         callback?.Invoke();
     }
 
-    IEnumerator Hold(float seconds)
+    IEnumerator Hold(float seconds, bool last = false)
     {
         float elapsed = 0f;
         while (elapsed < seconds)
         {
             elapsed += Time.unscaledDeltaTime;
-            bool skip = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
-            if (skip && elapsed > 0.35f)
-                break;
+            box.Tick(Time.unscaledDeltaTime);
+            box.RefreshHint(last);
+            bool skip = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
+            if (skip && elapsed > 0.2f)
+            {
+                if (box.Revealing) { box.RevealAll(); box.RefreshHint(last); elapsed = Mathf.Min(elapsed, seconds - 1.5f); }
+                else break;
+            }
             yield return null;
         }
         yield return null;
@@ -161,15 +168,10 @@ public sealed class Act3Cards : MonoBehaviour
         bgRect.offsetMin = bgRect.offsetMax = Vector2.zero;
 
         titleText = Text("Titulo", 52f, new Vector2(0.5f, 0.6f), new Vector2(1400f, 100f), new Color(0.91f, 0.79f, 0.55f));
-        titleText.fontStyle = FontStyles.Bold;
+        titleText.font = Act3Fonts.Title;
         titleText.characterSpacing = 6f;
-        speakerText = Text("Personagem", 26f, new Vector2(0.5f, 0.5f), new Vector2(1300f, 50f), new Color(0.91f, 0.79f, 0.55f));
-        speakerText.fontStyle = FontStyles.Bold;
-        speakerText.characterSpacing = 4f;
-        lineText = Text("Fala", 32f, new Vector2(0.5f, 0.38f), new Vector2(1320f, 220f), new Color(0.93f, 0.92f, 0.87f));
-
-        TMP_Text hint = Text("Dica", 17f, new Vector2(0.5f, 0.06f), new Vector2(900f, 40f), new Color(1f, 1f, 1f, 0.45f));
-        hint.text = "Espaço / clique para avançar";
+        box = Act3DialogBox.Create(transform, 1480f, 40f, 34f, Act3DialogBox.StyleSpeaker, Act3DialogBox.StyleLine);
+        box.Group.alpha = 0f;
     }
 
     TMP_Text Text(string name, float size, Vector2 anchor, Vector2 sizeDelta, Color color)
@@ -177,11 +179,11 @@ public sealed class Act3Cards : MonoBehaviour
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         go.transform.SetParent(transform, false);
         TMP_Text text = go.GetComponent<TMP_Text>();
-        text.font = TMP_Settings.defaultFontAsset;
+        text.font = Act3Fonts.Body;
         text.fontSize = size;
         text.color = color;
         text.alignment = TextAlignmentOptions.Center;
-        text.enableWordWrapping = true;
+        text.textWrappingMode = TextWrappingModes.Normal;
         text.raycastTarget = false;
         RectTransform rect = text.rectTransform;
         rect.anchorMin = rect.anchorMax = anchor;

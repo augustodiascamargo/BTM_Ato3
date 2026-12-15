@@ -4,14 +4,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Remove sobras da base do Ato 2 que o Ato 3 não usa.
-/// Só apaga arquivos que nenhuma cena ou prefab do projeto referencia, mostra a lista antes
-/// e manda tudo para a Lixeira do Windows (dá para recuperar).
-/// </summary>
 public static class Act3Cleanup
 {
-    // Candidatos: sobras do template URP, demos de terceiros e imagens soltas.
     static readonly string[] Candidates =
     {
         "Assets/TutorialInfo",
@@ -21,7 +15,6 @@ public static class Act3Cleanup
         "Assets/aee6cb45-2341-4429-b62c-5f81bb1d31ff 1.png",
     };
 
-    // Nunca apagar (usados pelas ferramentas do Ato 2 e do Ato 3 mesmo sem referência direta).
     static readonly string[] Protected =
     {
         "Assets/Scenes/SampleScene.unity",
@@ -52,7 +45,6 @@ public static class Act3Cleanup
         }
         files = files.Distinct().Where(p => !Protected.Any(p.StartsWith)).ToList();
 
-        // Tudo que as cenas e prefabs que ficam usam, direta ou indiretamente.
         var candidateSet = new HashSet<string>(files);
         string[] roots = AssetDatabase.GetAllAssetPaths()
             .Where(p => p.StartsWith("Assets/") && (p.EndsWith(".unity") || p.EndsWith(".prefab")) && !candidateSet.Contains(p))

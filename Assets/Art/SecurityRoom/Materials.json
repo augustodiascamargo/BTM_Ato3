@@ -1,0 +1,420 @@
+{
+  "id": "SalaSeguranca",
+  "model": "Assets/Art/SecurityRoom/SalaSeguranca.fbx",
+  "materials": [
+    {
+      "name": "standardSurface6",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Wood066_1K-JPG_Color.jpg",
+          "path": "Assets/Art/SecurityRoom/Textures/e8b4836294_Wood066_1K-JPG_Color.jpg"
+        }
+      ]
+    },
+    {
+      "name": "Armario_Eletrico",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "diffuse.jpg",
+          "path": "Assets/Art/SecurityRoom/Textures/bd8060fafc_diffuse.jpg"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "roughness.jpg",
+          "path": "Assets/Art/SecurityRoom/Textures/d9c134da4d_roughness.jpg"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "metallic.jpg",
+          "path": "Assets/Art/SecurityRoom/Textures/d8619baa76_metallic.jpg"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "normal.jpg",
+          "path": "Assets/Art/SecurityRoom/Textures/bdfde070a7_normal.jpg"
+        }
+      ]
+    },
+    {
+      "name": "livro_1",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Book01_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/70e14c1c6c_Book01_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Book01_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/d7fb672cd8_Book01_Roughness.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Book01_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/a9231bbccf_Book01_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "livro2",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Book02_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/c22da789fc_Book02_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Book02_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/3dd8b64deb_Book02_Roughness.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Book02_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/8d47d48475_Book02_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface27",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Chair_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/6d5f4254fb_Chair_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Chair_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/1f871ee9fb_Chair_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "Chair_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/bbab6fd648_Chair_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Chair_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/c98475925b_Chair_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "computador",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Computer_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/47f91e0d4f_Computer_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Computer_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/7ebc8a6af1_Computer_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "Computer_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/258b24c72b_Computer_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Computer_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/ee1fa32dc0_Computer_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "caneca",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Cup_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/d179a99dc8_Cup_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Cup_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/9f6a5e9fc6_Cup_Roughness.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Cup_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/fc64429b5b_Cup_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface31",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "DeskLamp_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/9016a106cc_DeskLamp_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "DeskLamp_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/a36633b7b9_DeskLamp_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "DeskLamp_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/471ab1cb4a_DeskLamp_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "DeskLamp_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/ee8b55648e_DeskLamp_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "teclado",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Keyboard_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/b3db918feb_Keyboard_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Keyboard_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/6f2e9d2ebd_Keyboard_Roughness.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Keyboard_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/c430744e65_Keyboard_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "monitor1",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Monitor_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/fd30baf2fe_Monitor_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Monitor_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/e247313799_Monitor_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "Monitor_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/051c9a3743_Monitor_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Monitor_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/550294279c_Monitor_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface33",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Mouse_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/61c39ec3e9_Mouse_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Mouse_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/fb5384fa07_Mouse_Roughness.png"
+        }
+      ]
+    },
+    {
+      "name": "mousepad",
+      "maps": []
+    },
+    {
+      "name": "mesa2",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Desk_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/e6fdd9f227_Desk_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Desk_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/ac20d97fa7_Desk_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "Desk_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/c219585656_Desk_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Desk_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/d71653c1b7_Desk_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface37",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "electrical boxes_Base_Color.png",
+          "path": "Assets/Art/SecurityRoom/Textures/cfe9adc5d9_electrical_boxes_Base_Color.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "electrical boxes_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/256cffbbd5_electrical_boxes_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "electrical boxes_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/8ff7c01b1b_electrical_boxes_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "electrical boxes_Normal_OpenGL.png",
+          "path": "Assets/Art/SecurityRoom/Textures/543191ed75_electrical_boxes_Normal_OpenGL.png"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface36",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "alpha-base_color.png",
+          "path": "Assets/Art/SecurityRoom/Textures/dfa88e971a_alpha-base_color.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "01_DefaultMaterial_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/c0c793ad11_01_DefaultMaterial_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "01_DefaultMaterial_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/7017fb699e_01_DefaultMaterial_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "01_DefaultMaterial_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/454a4245af_01_DefaultMaterial_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "caixa_de_papel_o",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Cardboard_box_texture_Base_Color.jpeg",
+          "path": "Assets/Art/SecurityRoom/Textures/3b91bd1625_Cardboard_box_texture_Base_Color.jpeg"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Cardboard_box_texture_Roughness.jpeg",
+          "path": "Assets/Art/SecurityRoom/Textures/cdf499e606_Cardboard_box_texture_Roughness.jpeg"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "Cardboard_box_texture_Metallic.jpeg",
+          "path": "Assets/Art/SecurityRoom/Textures/d74f40189d_Cardboard_box_texture_Metallic.jpeg"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface39",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "9152a26c07b0ecb73ce7207d4ec0d5e2.jpeg",
+          "path": "Assets/Art/SecurityRoom/Textures/e486be1609_9152a26c07b0ecb73ce7207d4ec0d5e2.jpeg"
+        }
+      ]
+    },
+    {
+      "name": "armario_de_metal1",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "Locker_Room_lockermaterial_BaseColor.png",
+          "path": "Assets/Art/SecurityRoom/Textures/5f4f261628_Locker_Room_lockermaterial_BaseColor.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "Locker_Room_lockermaterial_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/763d7d7b0d_Locker_Room_lockermaterial_Roughness.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "Locker_Room_lockermaterial_Height.png",
+          "path": "Assets/Art/SecurityRoom/Textures/5b0372da1a_Locker_Room_lockermaterial_Height.png"
+        }
+      ]
+    },
+    {
+      "name": "televisores1",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "hanging_monitor_Albedo.png",
+          "path": "Assets/Art/SecurityRoom/Textures/fe1a2226cb_hanging_monitor_Albedo.png"
+        },
+        {
+          "slot": "Maya|specularRoughness",
+          "file": "hanging_monitor_Roughness.png",
+          "path": "Assets/Art/SecurityRoom/Textures/993ead178a_hanging_monitor_Roughness.png"
+        },
+        {
+          "slot": "Maya|metalness",
+          "file": "hanging_monitor_Metallic.png",
+          "path": "Assets/Art/SecurityRoom/Textures/db541fd02d_hanging_monitor_Metallic.png"
+        },
+        {
+          "slot": "Maya|normalCamera",
+          "file": "hanging_monitor_Normal.png",
+          "path": "Assets/Art/SecurityRoom/Textures/65ad735e4c_hanging_monitor_Normal.png"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface40",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "T_Trash_Can.png",
+          "path": "Assets/Art/SecurityRoom/Textures/5fd7bfd75c_T_Trash_Can.png"
+        }
+      ]
+    },
+    {
+      "name": "standardSurface15",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "beige_wall_001_diff_4k.jpg",
+          "path": "Assets/Art/SecurityRoom/Textures/80062445c4_beige_wall_001_diff_4k.jpg"
+        }
+      ]
+    },
+    {
+      "name": "parede1",
+      "maps": [
+        {
+          "slot": "Maya|baseColor",
+          "file": "beige_wall_001_diff_4k.jpg",
+          "path": "Assets/Art/SecurityRoom/Textures/80062445c4_beige_wall_001_diff_4k.jpg"
+        }
+      ]
+    }
+  ]
+}

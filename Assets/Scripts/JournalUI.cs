@@ -200,7 +200,7 @@ public class JournalUI : MonoBehaviour
             contentText.overflowMode = TextOverflowModes.Truncate;
             contentText.color = new Color(0.12f, 0.13f, 0.18f, 1f);
             contentText.alignment = TextAlignmentOptions.TopLeft;
-            contentText.enableWordWrapping = true;
+            contentText.textWrappingMode = TextWrappingModes.Normal;
             contentText.margin = new Vector4(0f, 4f, 0f, 0f);
             contentText.paragraphSpacing = 8f;
         }

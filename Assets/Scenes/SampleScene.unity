@@ -1230,7 +1230,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6b52b5f32d1e4747bd570f7d7efdf76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteraction
-  interactionDistance: 2.75
+  interactionDistance: 1.5
   interactionUI: {fileID: 350281117}
 --- !u!114 &850445067
 MonoBehaviour:
@@ -1247,7 +1247,7 @@ MonoBehaviour:
   playerCamera: {fileID: 330585545}
   holdPosition: {fileID: 1963535369}
   playerRoot: {fileID: 850445062}
-  pickupDistance: 3
+  pickupDistance: 1.5
   throwSpawnOffset: 1.2
   pickupLayers:
     serializedVersion: 2

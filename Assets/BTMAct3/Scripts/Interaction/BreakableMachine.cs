@@ -1,11 +1,6 @@
 using System;
-using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Máquina da metalurgia que pode ser sabotada.
-/// Segurar E perto dela ou acertá-la com um objeto arremessado conta um golpe; cada golpe faz barulho.
-/// </summary>
 public sealed class BreakableMachine : MonoBehaviour
 {
     [SerializeField] int hitsToBreak = 3;
@@ -25,7 +20,7 @@ public sealed class BreakableMachine : MonoBehaviour
     public bool IsBroken { get; private set; }
 
     Transform player;
-    TextMeshPro prompt;
+    Vector3 promptOffset;
     ParticleSystem sparks;
     ParticleSystem smoke;
     MaterialPropertyBlock block;
@@ -70,7 +65,6 @@ public sealed class BreakableMachine : MonoBehaviour
         if (!near)
         {
             hold = 0f;
-            prompt.text = "";
             return;
         }
 
@@ -90,10 +84,8 @@ public sealed class BreakableMachine : MonoBehaviour
 
         if (IsBroken)
             return;
-        string bar = hold > 0f ? "\n" + Bar(hold / sabotageHoldSeconds) : "";
-        prompt.text = "Segure E para sabotar  (" + hits + "/" + hitsToBreak + ")" + bar;
-        if (Camera.main != null)
-            prompt.transform.rotation = Camera.main.transform.rotation;
+        Act3InteractMarker.Request(transform.position + promptOffset,
+            "Sabotar  " + hits + "/" + hitsToBreak, hold / sabotageHoldSeconds);
     }
 
     void OnCollisionEnter(Collision collision)
@@ -119,7 +111,6 @@ public sealed class BreakableMachine : MonoBehaviour
     void Break()
     {
         IsBroken = true;
-        prompt.text = "";
         foreach (Renderer r in bodyRenderers)
         {
             if (r == null) continue;
@@ -130,7 +121,6 @@ public sealed class BreakableMachine : MonoBehaviour
         }
         if (runningLight != null)
             runningLight.enabled = false;
-        // Martelo a vapor: o martelo para de bater quando a máquina quebra.
         foreach (Animation legacy in GetComponentsInChildren<Animation>())
             legacy.Stop();
         foreach (Animator animator in GetComponentsInChildren<Animator>())
@@ -139,33 +129,19 @@ public sealed class BreakableMachine : MonoBehaviour
         Broken?.Invoke(this);
     }
 
-    static string Bar(float t)
-    {
-        int filled = Mathf.RoundToInt(Mathf.Clamp01(t) * 12f);
-        return "<color=#FFC860>" + new string('I', filled) + "</color><color=#5A5A5A>" + new string('I', 12 - filled) + "</color>";
-    }
-
     void BuildPrompt()
     {
-        GameObject go = new GameObject("Aviso_Sabotagem");
-        go.transform.SetParent(transform, false);
-        float top = 2.5f;
+        float top = 2.2f;
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
-            top = Mathf.Max(top, r.bounds.max.y - transform.position.y);
-        go.transform.position = transform.position + Vector3.up * (top + 0.4f);
-        prompt = go.AddComponent<TextMeshPro>();
-        prompt.font = TMP_Settings.defaultFontAsset;
-        prompt.fontSize = 2.6f;
-        prompt.alignment = TextAlignmentOptions.Center;
-        prompt.color = new Color(0.95f, 0.9f, 0.78f);
-        prompt.text = "";
+            if (!(r is ParticleSystemRenderer))
+                top = Mathf.Max(top, r.bounds.max.y - transform.position.y);
+        promptOffset = Vector3.up * Mathf.Min(top * 0.6f, 2.4f);
     }
 
     ParticleSystem BuildParticles(string name, Color color, bool loop)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(transform, false);
-        // Fumaça sai do topo da máquina; faíscas no meio, onde o martelo bate.
         float top = 1.2f;
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
             if (!(r is ParticleSystemRenderer))
@@ -193,7 +169,6 @@ public sealed class BreakableMachine : MonoBehaviour
         shape.radius = loop ? 0.4f : 0.2f;
         ParticleSystemRenderer psRenderer = go.GetComponent<ParticleSystemRenderer>();
         psRenderer.sharedMaterial = Act3ParticleLook.Make(color, !loop);
-        // Fumaça não pode ocupar a tela inteira quando a câmera chega perto.
         psRenderer.maxParticleSize = 0.25f;
         Act3ParticleLook.Fade(ps, loop ? 0.55f : 1f, loop);
         return ps;

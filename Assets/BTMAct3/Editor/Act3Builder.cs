@@ -11,17 +11,16 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-/// <summary>
-/// Monta o Ato 3 reaproveitando a base do Ato 2:
-/// jogador (Act2_PlayerRig), guarda de combate da SampleScene, modelos humanos da Kevin Iglesias,
-/// cidade LowPolyDarkTown (vista do beco) e o mapa do museu do Ato 2 (cutscene).
-/// </summary>
 public static class Act3Builder
 {
     const string Root = "Assets/BTMAct3";
     const string FactoryScene = Root + "/Scenes/Act3_Fabrica_Metalurgia.unity";
     const string MuseumScene = Root + "/Scenes/Act3_Museu_Cutscene.unity";
     const string GuardPrefabPath = Root + "/Prefabs/Act3_GuardaFabrica.prefab";
+    public static readonly string[] GuardPrefabPaths =
+        { GuardPrefabPath, Root + "/Prefabs/Act3_GuardaFabrica2.prefab", Root + "/Prefabs/Act3_GuardaFabrica3.prefab" };
+    static readonly string[] GuardModels = { "GuardaFabrica1", "GuardaFabrica2", "GuardaFabrica3" };
+    const string WorkerModel = "TrabalhadoraFabrica";
     const string WorkerFPrefabPath = Root + "/Prefabs/Act3_Trabalhadora.prefab";
     const string WorkerMPrefabPath = Root + "/Prefabs/Act3_Trabalhador.prefab";
 
@@ -29,17 +28,16 @@ public static class Act3Builder
     const string TemplateScene = "Assets/Scenes/SampleScene.unity";
     const string DummyPath = "Assets/Kevin Iglesias/Human Animations/Unity Demo Scenes/Human Melee Animations/Prefabs/Characters/";
     const string TownModel = "Assets/Resources/LowPolyDarkTown/LowPolyDarkTown.fbx";
-    const float PlayerScale = 0.6f; // mesmo ajuste usado no museu do Ato 2
+    const float PlayerScale = 0.6f;
 
-    // Paleta do passado (GDD): monocromática, cinza azulado.
     static readonly Color FloorColor = new Color(0.17f, 0.19f, 0.23f);
     static readonly Color WallColor = new Color(0.29f, 0.32f, 0.38f);
     static readonly Color MetalColor = new Color(0.22f, 0.25f, 0.3f);
     static readonly Color CrateColor = new Color(0.35f, 0.33f, 0.31f);
     static readonly Color WorkerColor = new Color(0.52f, 0.56f, 0.63f);
+    static readonly Color GuardColor = new Color(0.13f, 0.16f, 0.26f);
     static readonly Color TownColor = new Color(0.2f, 0.22f, 0.27f);
 
-    // ==================================================================
     [MenuItem("Beyond The Mirror/Ato 3/1. Criar cena da metalurgia", priority = 1)]
     public static void BuildFactory()
     {
@@ -52,8 +50,6 @@ public static class Act3Builder
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         Materials m = new Materials();
 
-        // 1) Ambiente (antes da NavMesh e dos personagens).
-        //    Com o Metalurgia.fbx do time no projeto, usa o modelo; senão, os blocos provisórios.
         Transform env = new GameObject("Metalurgia_Ambiente").transform;
         bool useModel = Act3MapLayout.Available && Act3MapLayout.HammerAvailable;
         Spots spots;
@@ -70,7 +66,7 @@ public static class Act3Builder
             alarmLights = Act3MapLayout.BuildLights(env, mp);
             Act3MapLayout.BuildThrowables(env, mp, m.Metal);
             spots = Spots.FromModel(mp);
-            mirror = BuildMirror(env, m, spots.Mirror);
+            mirror = BuildMirror(env, m, spots.Mirror, spots.Player);
         }
         else
         {
@@ -79,41 +75,40 @@ public static class Act3Builder
             BuildTownBackdrop(env, m);
             alarmLights = BuildLighting(env);
             spots = Spots.Greybox();
-            mirror = BuildMirror(env, m, spots.Mirror);
+            mirror = BuildMirror(env, m, spots.Mirror, spots.Player);
         }
 
-        // 2) NavMesh com o portão aberto (os trabalhadores precisam de caminho até o beco).
         gate.SetActive(false);
         BakeNavMesh(scene);
         gate.SetActive(true);
 
-        // 3) Jogador.
         PlayerController player = PlacePlayer(spots.Player, spots.PlayerYaw);
-        // Modelo real da Elisa no lugar do boneco (precisa de "5. Importar personagens" antes).
         if (File.Exists(Act3CharacterImporter.ModelPath("Elisa")))
             Act3PlayerModel.Apply(player);
         else
             Debug.LogWarning("ACT3: Elisa ainda não importada; o jogador fica com o boneco. Rode '5. Importar personagens' e depois '5b. Aplicar Elisa no jogador'.");
         float targetHeight = VisualHeight(player.gameObject, 1.8f);
 
-        // 4) Prefabs de guarda e trabalhadores a partir do guarda de combate da SampleScene.
         BuildCharacterPrefabs(scene, targetHeight, m);
         GameObject guardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GuardPrefabPath);
+        GameObject[] guardPrefabs = GuardPrefabPaths.Select(AssetDatabase.LoadAssetAtPath<GameObject>).ToArray();
 
         Transform people = new GameObject("Personagens").transform;
         Transform routes = new GameObject("Rotas_Guardas").transform;
         string[] guardNames = { "Guarda_Armazens", "Guarda_Martelos", "Guarda_Forjas" };
         var stealthGuards = new List<FactoryGuardAI>();
         for (int i = 0; i < spots.Routes.Length; i++)
-            stealthGuards.Add(PlaceGuard(guardPrefab, people, routes, guardNames[i % guardNames.Length], spots.Routes[i].a, spots.Routes[i].b));
+            stealthGuards.Add(PlaceGuard(guardPrefabs[i % guardPrefabs.Length], people, routes, guardNames[i % guardNames.Length], spots.Routes[i].a, spots.Routes[i].b));
 
         string[] workerPrefabs = { WorkerFPrefabPath, WorkerMPrefabPath, WorkerMPrefabPath };
-        string[] workerNames = { "Trabalhadora_1", "Trabalhador_2", "Trabalhador_3" };
+        bool realWorker = HasCharacter(WorkerModel);
+        string[] workerNames = realWorker
+            ? new[] { "Trabalhadora_1", "Trabalhadora_2", "Trabalhadora_3" }
+            : new[] { "Trabalhadora_1", "Trabalhador_2", "Trabalhador_3" };
         var workers = new List<EscortWorker>();
         for (int i = 0; i < spots.Workers.Length; i++)
             workers.Add(PlaceWorker(workerPrefabs[i % 3], people, workerNames[i % 3], spots.Workers[i]));
 
-        // 5) Pontos da missão.
         Transform points = new GameObject("Pontos_Missao").transform;
         Transform[] spawns = spots.Spawns.Select((p, i) => Point(points, "Reforco_" + (i + 1), p)).ToArray();
         Transform exitPoint = Point(points, "Saida_Fundos", spots.Exit);
@@ -125,12 +120,12 @@ public static class Act3Builder
             return t;
         }).ToArray();
 
-        // 6) Missão.
         Act3Mission mission = new GameObject("Act3_Missao").AddComponent<Act3Mission>();
         SerializedObject so = new SerializedObject(mission);
         SetArray(so, "machines", machines);
         SetArray(so, "stealthGuards", stealthGuards.ToArray());
         so.FindProperty("guardPrefab").objectReferenceValue = guardPrefab;
+        SetArray(so, "guardVariants", guardPrefabs.Skip(1).ToArray());
         SetArray(so, "waveSpawns", spawns);
         SetArray(so, "workers", workers.ToArray());
         so.FindProperty("exitPoint").objectReferenceValue = exitPoint;
@@ -141,7 +136,6 @@ public static class Act3Builder
         SetArray(so, "brawlSpots", brawlSpots);
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // Animações de combate (combo, defesa, dano, morte) no jogador e nos guardas.
         Act3AnimationBuilder.Build();
         Act3AnimationBuilder.ApplyToOpenScene();
 
@@ -152,9 +146,16 @@ public static class Act3Builder
                   stealthGuards.Count + " guardas, " + workers.Count + " trabalhadores. Altura de referência: " + targetHeight.ToString("0.00") + " m.");
     }
 
-    // ==================================================================
     [MenuItem("Beyond The Mirror/Ato 3/2. Criar cena do museu (cutscene)", priority = 2)]
     public static void BuildMuseum()
+    {
+        EnsureCleanEditor();
+        Act3MuseumCutsceneBuilder.Build();
+        AddToBuild(MuseumScene);
+        AssetDatabase.SaveAssets();
+    }
+
+    public static void BuildMuseumCards()
     {
         EnsureCleanEditor();
         string source = EditorBuildSettings.scenes.Select(s => s.path)
@@ -180,7 +181,7 @@ public static class Act3Builder
         if (player != null)
         {
             center = player.transform.position;
-            player.transform.root.gameObject.SetActive(false); // sem jogador: só câmera de cutscene
+            player.transform.root.gameObject.SetActive(false);
         }
         foreach (Camera c in Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude))
             c.gameObject.SetActive(false);
@@ -206,16 +207,14 @@ public static class Act3Builder
         Debug.Log("ACT3_MUSEUM_OK: cutscene do museu criada a partir de " + source + ".");
     }
 
-    // ==================================================================
     [MenuItem("Beyond The Mirror/Ato 3/3. Validar Ato 3", priority = 3)]
     public static void Validate()
     {
         EnsureCleanEditor();
         var problems = new List<string>();
-        foreach (string path in new[] { GuardPrefabPath, WorkerFPrefabPath, WorkerMPrefabPath, FactoryScene, MuseumScene })
+        foreach (string path in GuardPrefabPaths.Concat(new[] { WorkerFPrefabPath, WorkerMPrefabPath, FactoryScene, MuseumScene }))
             if (!File.Exists(path)) problems.Add("Falta: " + path);
 
-        // Personagens do Mixamo (menu "5. Importar personagens"): prefab com Animator e Avatar humanoide válido.
         foreach (Act3CharacterImporter.Spec spec in Act3CharacterImporter.Characters)
         {
             string prefabPath = Act3CharacterImporter.PrefabPath(spec.Name);
@@ -254,7 +253,19 @@ public static class Act3Builder
         if (File.Exists(MuseumScene))
         {
             EditorSceneManager.OpenScene(MuseumScene, OpenSceneMode.Single);
-            if (Object.FindAnyObjectByType<Act3Ending>() == null) problems.Add("Museu sem Act3Ending.");
+            Act3Ending ending = Object.FindAnyObjectByType<Act3Ending>();
+            if (ending == null) problems.Add("Museu sem Act3Ending.");
+            else
+            {
+                var cutscene = new SerializedObject(ending).FindProperty("cutscene").objectReferenceValue as CutsceneDirector;
+                if (cutscene == null || !cutscene.HasTimeline) problems.Add("Museu sem a cutscene 3D (rode \"2. Criar cena do museu\").");
+                else
+                    foreach (var track in ((UnityEngine.Timeline.TimelineAsset)cutscene.Director.playableAsset).GetOutputTracks())
+                        if (!(track is UnityEngine.Timeline.GroupTrack) && cutscene.Director.GetGenericBinding(track) == null)
+                            problems.Add("Trilha da cutscene sem ligação: " + track.name);
+            }
+            foreach (string actor in new[] { "Ethan", "GuardaMuseu1", "GuardaMuseu2", "GuardaMuseu3" })
+                if (GameObject.Find(actor) == null) problems.Add("Cutscene do museu sem o personagem " + actor + ".");
         }
         string[] build = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         foreach (string path in new[] { FactoryScene, MuseumScene })
@@ -268,9 +279,6 @@ public static class Act3Builder
             EditorSceneManager.OpenScene(FactoryScene, OpenSceneMode.Single);
     }
 
-    // ==================================================================
-    // Posições do jogo (modelo do time ou blocos provisórios)
-    // ==================================================================
     sealed class Spots
     {
         public Vector3 Player; public float PlayerYaw;
@@ -318,9 +326,6 @@ public static class Act3Builder
         };
     }
 
-    // ==================================================================
-    // Ambiente
-    // ==================================================================
     sealed class Materials
     {
         public readonly Material Floor = Mat("Act3_Piso", FloorColor);
@@ -328,6 +333,7 @@ public static class Act3Builder
         public readonly Material Metal = Mat("Act3_Metal", MetalColor);
         public readonly Material Crate = Mat("Act3_Caixote", CrateColor);
         public readonly Material Worker = Mat("Act3_Trabalhador", WorkerColor);
+        public readonly Material Guard = Mat("Act3_Guarda", GuardColor);
         public readonly Material Town = Mat("Act3_Cidade", TownColor);
         public readonly Material Lamp = Mat("Act3_Lampada", new Color(1f, 0.75f, 0.45f), new Color(1.6f, 1.05f, 0.5f));
         public readonly Material Dark = Mat("Act3_Escuro", new Color(0.02f, 0.02f, 0.025f));
@@ -344,20 +350,17 @@ public static class Act3Builder
         Box("Parede_Norte", hall, new Vector3(0f, 3.5f, 12.25f), new Vector3(34f, 7f, 0.5f), m.Wall);
         Box("Parede_Sul", hall, new Vector3(0f, 3.5f, -12.25f), new Vector3(34f, 7f, 0.5f), m.Wall);
         Box("Parede_Oeste", hall, new Vector3(-16.75f, 3.5f, 0f), new Vector3(0.5f, 7f, 25f), m.Wall);
-        // Parede leste com a porta dos fundos (vão de 3,2 m).
         Box("Parede_Leste_Sul", hall, new Vector3(16.75f, 3.5f, -7.05f), new Vector3(0.5f, 7f, 10.9f), m.Wall);
         Box("Parede_Leste_Norte", hall, new Vector3(16.75f, 3.5f, 7.05f), new Vector3(0.5f, 7f, 10.9f), m.Wall);
         Box("Parede_Leste_Verga", hall, new Vector3(16.75f, 5.3f, 0f), new Vector3(0.5f, 3.4f, 3.2f), m.Wall);
         Box("Telhado", hall, new Vector3(0f, 7.25f, 0f), new Vector3(34f, 0.5f, 26f), m.Wall);
         GameObject gate = Box("Portao_Fundos", hall, new Vector3(16.75f, 1.8f, 0f), new Vector3(0.3f, 3.6f, 3.2f), m.Metal);
 
-        // Colunas de ferro fundido (planta: centro-esquerda, frente, e duas ao fundo).
         foreach (Vector3 c in new[] { new Vector3(-8f, 0f, -1f), new Vector3(3.5f, 0f, -7f), new Vector3(-6.5f, 0f, 9f), new Vector3(8f, 0f, 9f) })
             Prim(PrimitiveType.Cylinder, "Coluna", hall, c + Vector3.up * 3.5f, new Vector3(0.8f, 3.5f, 0.8f), m.Metal);
 
         BuildPlanProps(hall, m);
 
-        // Caixotes soltos que servem de cobertura para a furtividade.
         Vector3[] crates =
         {
             new Vector3(-3f, 0f, -7.5f), new Vector3(6f, 0f, -9.8f), new Vector3(-6.8f, 0f, 3f),
@@ -366,7 +369,6 @@ public static class Act3Builder
         foreach (Vector3 c in crates)
             Box("Caixote", hall, c + Vector3.up * 0.6f, Vector3.one * 1.2f, m.Crate);
 
-        // Beco dos fundos.
         Transform alley = new GameObject("Beco").transform;
         alley.SetParent(env);
         Box("Piso_Beco", alley, new Vector3(23.5f, -0.25f, 0f), new Vector3(13f, 0.5f, 6.4f), m.Floor);
@@ -374,7 +376,6 @@ public static class Act3Builder
         Box("Muro_Beco_Norte", alley, new Vector3(23.5f, 2.5f, 3.45f), new Vector3(13f, 5f, 0.5f), m.Wall);
         Box("Grade_Fim_Beco", alley, new Vector3(30.25f, 1.6f, 0f), new Vector3(0.3f, 3.2f, 6.4f), m.Metal);
 
-        // Peças soltas para arremessar (usam o PlayerPickup e o NoiseEmitter existentes).
         Vector3[] throwables =
         {
             new Vector3(-10.5f, 0.3f, 3.5f), new Vector3(-7f, 0.3f, -4f), new Vector3(-1f, 0.3f, -1f), new Vector3(3f, 0.3f, 0.5f),
@@ -393,14 +394,11 @@ public static class Act3Builder
         return gate;
     }
 
-
-    /// <summary>Elementos da planta "Ala de Metalurgia" (blocos provisórios até chegar o modelo 3D).</summary>
     static void BuildPlanProps(Transform hall, Materials m)
     {
         Transform props = new GameObject("Planta_Metalurgia").transform;
         props.SetParent(hall);
 
-        // Fornos de fundição (parede do fundo).
         foreach (float x in new[] { -4.2f, -0.2f })
         {
             Box("Forno_Fundicao", props, new Vector3(x, 1.5f, 10.9f), new Vector3(3f, 3f, 2f), m.Brick);
@@ -416,26 +414,20 @@ public static class Act3Builder
             fire.range = 7f;
         }
 
-        // Caldeira (canto do fundo à direita).
         Prim(PrimitiveType.Cylinder, "Caldeira", props, new Vector3(12.5f, 1.8f, 9.2f), new Vector3(3.2f, 1.8f, 3.2f), m.Metal);
         Prim(PrimitiveType.Cylinder, "Cano_Caldeira", props, new Vector3(14.8f, 4.5f, 9.2f), new Vector3(0.35f, 2.5f, 0.35f), m.Metal);
 
-        // Matéria-prima (barras e lingotes) na parede da esquerda.
         foreach (Vector3 p in new[] { new Vector3(-14.6f, 0f, 6f), new Vector3(-14.6f, 0f, 2f), new Vector3(-11.6f, 0f, 8f) })
             Box("Materia_Prima_Lingotes", props, p + Vector3.up * 0.8f, new Vector3(2f, 1.6f, 3f), m.Crate);
 
-        // Armazenamento de peças (frente à esquerda).
         Box("Armazenamento_Pecas", props, new Vector3(-11f, 0.8f, -9.5f), new Vector3(3.2f, 1.6f, 2.4f), m.Crate);
         Box("Caixote", props, new Vector3(-8.8f, 0.5f, -10.4f), Vector3.one, m.Crate);
 
-        // Bancada com bigorna (frente à direita).
         Box("Bancada_Trabalho", props, new Vector3(9f, 0.5f, -6f), new Vector3(3f, 1f, 1.6f), m.Crate);
         Box("Bigorna", props, new Vector3(8.4f, 1.2f, -6f), new Vector3(0.8f, 0.4f, 0.4f), m.Metal);
 
-        // Produtos prontos (parede da direita, perto da saída dos fundos).
         Box("Produtos_Prontos", props, new Vector3(15.6f, 1f, -8f), new Vector3(1f, 2f, 4f), m.Crate);
 
-        // Carrinho de mão (frente, centro).
         Box("Carrinho", props, new Vector3(0.5f, 0.6f, -10.2f), new Vector3(2.2f, 0.6f, 1.2f), m.Crate);
     }
 
@@ -443,7 +435,6 @@ public static class Act3Builder
     {
         Transform group = new GameObject("Maquinas").transform;
         group.SetParent(env);
-        // As 4 prensas de moldagem da planta.
         Vector3[] positions = { new Vector3(-3f, 0f, 5.5f), new Vector3(4.5f, 0f, 4f), new Vector3(-5f, 0f, -2.5f), new Vector3(1.5f, 0f, -4f) };
         var machines = new List<BreakableMachine>();
         for (int i = 0; i < positions.Length; i++)
@@ -548,17 +539,29 @@ public static class Act3Builder
         return alarms.ToArray();
     }
 
-    static Act3MirrorPoint BuildMirror(Transform env, Materials m, Vector3 at)
+    static Act3MirrorPoint BuildMirror(Transform env, Materials m, Vector3 at, Vector3 faceTowards)
     {
+        at = FindClearSpot(at, new Vector3(0.45f, 0.6f, 0.45f), 3f);
         GameObject root = new GameObject("Ponto_Espelho");
         root.transform.SetParent(env);
         root.transform.position = at;
-        GameObject glass = Prim(PrimitiveType.Cylinder, "Espelho_de_Mao", root.transform, at + new Vector3(0f, 1.2f, 0f), new Vector3(0.35f, 0.02f, 0.35f), m.Mirror);
-        glass.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
-        Object.DestroyImmediate(glass.GetComponent<Collider>());
+        Vector3 look = faceTowards - at;
+        look.y = 0f;
+        if (look.sqrMagnitude > 0.01f)
+            root.transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
+
+        const float height = 1.3f, width = 0.62f;
+        Transform t = root.transform;
+        Part(PrimitiveType.Cube, "Moldura", t, new Vector3(0f, height * 0.5f + 0.06f, 0f), new Vector3(width, height, 0.05f), m.Crate);
+        Part(PrimitiveType.Cube, "Espelho", t, new Vector3(0f, height * 0.5f + 0.06f, 0.028f), new Vector3(width - 0.1f, height - 0.1f, 0.01f), m.Mirror);
+        Part(PrimitiveType.Cube, "Pe_Esquerdo", t, new Vector3(-width * 0.42f, 0.03f, -0.05f), new Vector3(0.07f, 0.06f, 0.42f), m.Dark);
+        Part(PrimitiveType.Cube, "Pe_Direito", t, new Vector3(width * 0.42f, 0.03f, -0.05f), new Vector3(0.07f, 0.06f, 0.42f), m.Dark);
+        Part(PrimitiveType.Cube, "Apoio_Traseiro", t, new Vector3(0f, 0.45f, -0.16f), new Vector3(0.05f, 0.9f, 0.04f), m.Dark)
+            .transform.localRotation = Quaternion.Euler(-20f, 0f, 0f);
+
         Light glow = new GameObject("Brilho").AddComponent<Light>();
-        glow.transform.SetParent(root.transform);
-        glow.transform.position = at + new Vector3(0f, 1.4f, 0f);
+        glow.transform.SetParent(root.transform, false);
+        glow.transform.localPosition = new Vector3(0f, height * 0.6f, 0.4f);
         glow.type = LightType.Point;
         glow.color = new Color(0.6f, 0.75f, 1f);
         glow.range = 4f;
@@ -567,6 +570,41 @@ public static class Act3Builder
         so.FindProperty("glow").objectReferenceValue = glow;
         so.ApplyModifiedPropertiesWithoutUndo();
         return mirror;
+    }
+
+    static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 scale, Material material)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPosition;
+        go.transform.localScale = scale;
+        go.GetComponent<Renderer>().sharedMaterial = material;
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        return go;
+    }
+
+    static Vector3 FindClearSpot(Vector3 at, Vector3 halfExtents, float maxDistance)
+    {
+        Physics.SyncTransforms();
+        for (float r = 0f; r <= maxDistance + 0.001f; r += 0.25f)
+        {
+            int steps = r <= 0f ? 1 : Mathf.Max(8, Mathf.RoundToInt(2f * Mathf.PI * r / 0.25f));
+            for (int i = 0; i < steps; i++)
+            {
+                float angle = i * Mathf.PI * 2f / steps;
+                Vector3 p = at + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * r;
+                if (!Physics.CheckBox(p + Vector3.up * (halfExtents.y + 0.15f), halfExtents + new Vector3(0.55f, 0f, 0.55f),
+                        Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (r > 0f)
+                        Debug.Log($"Ato 3: espelho afastado {r:0.00} m de caixotes/paredes ({at} -> {p}).");
+                    return p;
+                }
+            }
+        }
+        Debug.LogWarning("Ato 3: não achei lugar livre para o espelho; mantendo a posição do layout.");
+        return at;
     }
 
     static void BakeNavMesh(Scene scene)
@@ -581,9 +619,6 @@ public static class Act3Builder
         EditorUtility.SetDirty(surface);
     }
 
-    // ==================================================================
-    // Personagens
-    // ==================================================================
     static PlayerController PlacePlayer(Vector3 position, float yaw)
     {
         GameObject rig = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PlayerRig));
@@ -597,7 +632,7 @@ public static class Act3Builder
         player.attackDamage = 1f;
 
         SerializedObject health = new SerializedObject(player.GetComponent<PlayerHealth>());
-        health.FindProperty("maxHealth").floatValue = 5f; // GDD: 5 de vida
+        health.FindProperty("maxHealth").floatValue = 5f;
         health.ApplyModifiedPropertiesWithoutUndo();
 
         if (player.GetComponent<Act3Character>() == null) player.gameObject.AddComponent<Act3Character>();
@@ -636,33 +671,41 @@ public static class Act3Builder
             if (template == null) throw new Exception("SampleScene não tem mais o guarda de combate (EnemyAI) usado como base.");
             SceneManager.SetActiveScene(destination);
 
-            // Guarda da fábrica: corpo de combate, visão e vida do projeto + FactoryGuardAI.
-            GameObject guard = Object.Instantiate(template);
-            SceneManager.MoveGameObjectToScene(guard, destination);
-            guard.name = "Act3_GuardaFabrica";
-            Strip(guard, keepVision: true);
-            ReplaceVisual(guard, DummyPath + "HumanM_Dummy_Red.prefab", null);
-            NormalizeHeight(guard, targetHeight);
-            SerializedObject vision = new SerializedObject(guard.GetComponent<EnemyVision>());
-            vision.FindProperty("player").objectReferenceValue = null; // apontava para o jogador da SampleScene
-            vision.FindProperty("viewAngle").floatValue = 110f;
-            vision.FindProperty("viewDistance").floatValue = 9f;
-            vision.FindProperty("eyeHeight").floatValue = targetHeight * 0.85f;
-            vision.FindProperty("playerTargetHeight").floatValue = targetHeight * 0.5f;
-            vision.ApplyModifiedPropertiesWithoutUndo();
-            guard.AddComponent<FactoryGuardAI>();
-            PrefabUtility.SaveAsPrefabAsset(guard, GuardPrefabPath);
-            Object.DestroyImmediate(guard);
+            for (int g = 0; g < GuardPrefabPaths.Length; g++)
+            {
+                GameObject guard = Object.Instantiate(template);
+                SceneManager.MoveGameObjectToScene(guard, destination);
+                guard.name = Path.GetFileNameWithoutExtension(GuardPrefabPaths[g]);
+                Strip(guard, keepVision: true);
+                if (HasCharacter(GuardModels[g]))
+                    ReplaceVisual(guard, Act3CharacterImporter.PrefabPath(GuardModels[g]), null);
+                else
+                    ReplaceVisual(guard, DummyPath + "HumanM_Dummy_Red.prefab", m.Guard);
+                NormalizeHeight(guard, targetHeight);
+                SerializedObject vision = new SerializedObject(guard.GetComponent<EnemyVision>());
+                vision.FindProperty("player").objectReferenceValue = null;
+                vision.FindProperty("viewAngle").floatValue = 110f;
+                vision.FindProperty("viewDistance").floatValue = 9f;
+                vision.FindProperty("eyeHeight").floatValue = targetHeight * 0.85f;
+                vision.FindProperty("playerTargetHeight").floatValue = targetHeight * 0.5f;
+                vision.ApplyModifiedPropertiesWithoutUndo();
+                guard.AddComponent<FactoryGuardAI>();
+                PrefabUtility.SaveAsPrefabAsset(guard, GuardPrefabPaths[g]);
+                Object.DestroyImmediate(guard);
+            }
 
-            // Trabalhadores: mesmo corpo com locomoção, sem combate, roupa cinza-azulada.
+            bool realWorker = HasCharacter(WorkerModel);
             foreach (var (path, model) in new[] { (WorkerFPrefabPath, "HumanF_Dummy_Red.prefab"), (WorkerMPrefabPath, "HumanM_Dummy_Red.prefab") })
             {
                 GameObject worker = Object.Instantiate(template);
                 SceneManager.MoveGameObjectToScene(worker, destination);
                 worker.name = Path.GetFileNameWithoutExtension(path);
                 Strip(worker, keepVision: false);
-                ReplaceVisual(worker, DummyPath + model, m.Worker);
-                NormalizeHeight(worker, targetHeight * (model.StartsWith("HumanF") ? 0.95f : 1f));
+                if (realWorker)
+                    ReplaceVisual(worker, Act3CharacterImporter.PrefabPath(WorkerModel), null);
+                else
+                    ReplaceVisual(worker, DummyPath + model, m.Worker);
+                NormalizeHeight(worker, targetHeight * (realWorker || model.StartsWith("HumanF") ? 0.95f : 1f));
                 worker.AddComponent<EscortWorker>();
                 PrefabUtility.SaveAsPrefabAsset(worker, path);
                 Object.DestroyImmediate(worker);
@@ -675,9 +718,11 @@ public static class Act3Builder
         }
     }
 
+    static bool HasCharacter(string name) =>
+        AssetDatabase.LoadAssetAtPath<GameObject>(Act3CharacterImporter.PrefabPath(name)) != null;
+
     static void Strip(GameObject go, bool keepVision)
     {
-        // Ordem importa: EnemyAI exige EnemyHearing.
         foreach (Type t in new[] { typeof(EnemyAI), typeof(EnemyKeyCarrier), typeof(EnemyHearing), typeof(EnemyAlert), typeof(Interactable) })
             foreach (Component c in go.GetComponents(t))
                 Object.DestroyImmediate(c);
@@ -739,9 +784,6 @@ public static class Act3Builder
         return worker.GetComponent<EscortWorker>();
     }
 
-    // ==================================================================
-    // Utilidades
-    // ==================================================================
     static void EnsureCleanEditor()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -821,7 +863,6 @@ public static class Act3Builder
 
     static float VisualHeight(GameObject go, float fallback)
     {
-        // Só o visual ativo (o boneco antigo fica desativado debaixo do jogador).
         Renderer[] renderers = go.GetComponentsInChildren<SkinnedMeshRenderer>(false);
         if (renderers.Length == 0)
             renderers = go.GetComponentsInChildren<Renderer>(false).Where(r => r.gameObject != go).ToArray();

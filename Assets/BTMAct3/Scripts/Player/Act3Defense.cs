@@ -1,10 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Defesa (GDD): segurando o botão direito, os socos dos guardas que vêm pela frente são bloqueados.
-/// No 3º soco bloqueado a defesa quebra e fica alguns segundos indisponível.
-/// O botão direito continua sendo o arremesso quando há um objeto na mão.
-/// </summary>
 [RequireComponent(typeof(PlayerController))]
 public sealed class Act3Defense : MonoBehaviour
 {
@@ -48,7 +43,6 @@ public sealed class Act3Defense : MonoBehaviour
         Act3Hud.SetDefense(hitsToBreak - blockedHits, hitsToBreak, broken, IsBlocking);
     }
 
-    /// <summary>Chamado pelo guarda na hora do soco. Retorna true se o golpe foi bloqueado.</summary>
     public bool TryBlock(Vector3 attackerPosition)
     {
         if (!IsBlocking)

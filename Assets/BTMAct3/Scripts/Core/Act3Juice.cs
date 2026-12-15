@@ -1,10 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// "Peso" do combate: pausa curta no impacto (hit stop), tremor de câmera e faíscas.
-/// Roda depois das câmeras (ordem alta) para somar o tremor por cima delas.
-/// </summary>
 [DefaultExecutionOrder(1000)]
 public sealed class Act3Juice : MonoBehaviour
 {
@@ -28,7 +24,6 @@ public sealed class Act3Juice : MonoBehaviour
             instance = null;
     }
 
-    /// <summary>Congela o jogo por um instante para o golpe "pesar".</summary>
     public static void HitStop(float seconds)
     {
         Act3Juice juice = Get();

@@ -1,14 +1,46 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>Janela de leitura modal usada quando o jogador encontra um item.</summary>
 public class PickupToastUI : MonoBehaviour
 {
     private static PickupToastUI instance;
     public static bool IsOpen { get; private set; }
+    public static bool IsLiveConversation { get; private set; }
+
+    private const int PageMaxLength = 150;
+
+    public static void ShowSpeech(string speaker, string line)
+    {
+        if (instance == null) CreateInstance();
+        instance.ShowMessage(speaker, line, true);
+    }
+
+    public static void ShowLiveConversation(string title, string message)
+    {
+        if (instance == null) CreateInstance();
+        if (IsOpen) return;
+        instance.ShowMessage(title, message, true);
+        IsLiveConversation = true;
+        Time.timeScale = instance.previousTimeScale;
+        instance.openCooldown = 5f;
+    }
+
+    public static void DismissImmediately()
+    {
+        if (instance == null || !IsOpen) return;
+        instance.StopAllCoroutines();
+        instance.transform.Find("PainelLeitura").gameObject.SetActive(false);
+        instance.transform.Find("FundoEscurecido").gameObject.SetActive(false);
+        if (instance.speechBox != null) instance.speechBox.Root.gameObject.SetActive(false);
+        Time.timeScale = instance.previousTimeScale;
+        IsOpen = false;
+        IsLiveConversation = false;
+        instance.isClosing = false;
+    }
 
     private CanvasGroup backdropGroup;
     private CanvasGroup panelGroup;
@@ -19,6 +51,12 @@ public class PickupToastUI : MonoBehaviour
     private float previousTimeScale = 1f;
     private float openCooldown;
     private bool isClosing;
+    private Act3DialogBox speechBox;
+    private TMP_Text speechHint;
+    private bool speechMode;
+    private readonly List<string> pageSpeakers = new List<string>();
+    private readonly List<string> pageLines = new List<string>();
+    private int page;
 
     public static void Show(string title, string message)
     {
@@ -55,52 +93,39 @@ public class PickupToastUI : MonoBehaviour
         backdropGroup.alpha = 0f;
         backdropGroup.blocksRaycasts = true;
 
-        GameObject panel = CreateRect("PainelLeitura", transform);
-        panelRect = panel.GetComponent<RectTransform>();
-        panelRect.anchorMin = new Vector2(0.1f, 0.14f);
-        panelRect.anchorMax = new Vector2(0.9f, 0.86f);
-        panelRect.offsetMin = Vector2.zero;
-        panelRect.offsetMax = Vector2.zero;
-        panel.AddComponent<Image>().color = new Color(0.949f, 0.929f, 0.8f, 1f);
+        panelRect = BTMPaperUI.Sheet(transform, "PainelLeitura");
+        GameObject panel = panelRect.gameObject;
+        panelRect.sizeDelta *= 1.08f;
         panelGroup = panel.AddComponent<CanvasGroup>();
         panelGroup.alpha = 0f;
+        float scale = 1.08f;
 
-        GameObject header = CreateRect("FaixaDoTítulo", panel.transform);
-        RectTransform headerRect = header.GetComponent<RectTransform>();
-        headerRect.anchorMin = new Vector2(0.09f, 0.79f);
-        headerRect.anchorMax = new Vector2(0.91f, 0.94f);
-        headerRect.offsetMin = Vector2.zero;
-        headerRect.offsetMax = Vector2.zero;
-        header.AddComponent<Image>().color = new Color(0.286f, 0.298f, 0.365f, 1f);
-        header.GetComponent<Image>().raycastTarget = false;
-        header.transform.SetAsFirstSibling();
+        titleText = BTMPaperUI.Title(panelRect, "", 72f * scale, 50f);
+        titleText.name = "Título";
+        BTMPaperUI.Place(titleText.rectTransform, BTMPaperUI.ContentLeft * scale, 72f * scale, BTMPaperUI.ContentWidth * scale, 70f);
+        GameObject rule = CreateRect("Regua", panel.transform);
+        BTMPaperUI.Place(rule.GetComponent<RectTransform>(), BTMPaperUI.ContentLeft * scale, 155f * scale, BTMPaperUI.ContentWidth * scale, 1f);
+        rule.AddComponent<Image>().color = GamePalette.Alpha(GamePalette.Gold, .62f);
 
-        GameObject accent = CreateRect("DestaqueDourado", panel.transform);
-        RectTransform accentRect = accent.GetComponent<RectTransform>();
-        accentRect.anchorMin = new Vector2(0f, 0f);
-        accentRect.anchorMax = new Vector2(0f, 1f);
-        accentRect.pivot = new Vector2(0f, 0.5f);
-        accentRect.sizeDelta = new Vector2(7f, 0f);
-        accentRect.anchoredPosition = Vector2.zero;
-        accent.AddComponent<Image>().color = new Color(0.42f, 0.22f, 0.36f, 1f);
-
-        titleText = CreateText("Título", panel.transform, 46f, FontStyles.Bold,
-            new Vector2(0.09f, 0.79f), new Vector2(0.91f, 0.94f));
-        titleText.color = new Color(0.949f, 0.929f, 0.8f, 1f);
-        titleText.alignment = TextAlignmentOptions.MidlineLeft;
-
-        messageText = CreateText("Conteúdo", panel.transform, 32f, FontStyles.Normal,
-            new Vector2(0.09f, 0.2f), new Vector2(0.91f, 0.73f));
-        messageText.color = new Color(0.12f, 0.13f, 0.18f, 1f);
+        messageText = BTMPaperUI.Text("Conteúdo", panelRect, "", 30f, GamePalette.Ivory, 185f * scale, 455f * scale,
+            BTMPaperUI.ContentLeft * scale, BTMPaperUI.ContentWidth * scale);
         messageText.alignment = TextAlignmentOptions.TopLeft;
-        messageText.enableWordWrapping = true;
-        messageText.paragraphSpacing = 8f;
+        messageText.enableAutoSizing = true;
+        messageText.fontSizeMin = 19f;
+        messageText.fontSizeMax = 30f;
+        messageText.paragraphSpacing = 10f;
 
-        closeText = CreateText("InstruçãoFechar", panel.transform, 22f, FontStyles.Bold,
-            new Vector2(0.5f, 0.055f), new Vector2(0.91f, 0.14f));
-        closeText.text = "PRESSIONE [E] PARA VOLTAR";
-        closeText.color = new Color(0.42f, 0.22f, 0.36f, 1f);
-        closeText.alignment = TextAlignmentOptions.BottomRight;
+        GameObject footer = CreateRect("ReguaRodape", panel.transform);
+        BTMPaperUI.Place(footer.GetComponent<RectTransform>(), BTMPaperUI.ContentLeft * scale, 655f * scale, BTMPaperUI.ContentWidth * scale, 1f);
+        footer.AddComponent<Image>().color = GamePalette.Alpha(GamePalette.Gold, .45f);
+        closeText = BTMPaperUI.Text("InstruçãoFechar", panelRect, "E  ·  VOLTAR", 19f, GamePalette.Muted, 688f * scale, 44f,
+            BTMPaperUI.ContentLeft * scale, BTMPaperUI.ContentWidth * scale);
+        closeText.alignment = TextAlignmentOptions.Center;
+        closeText.characterSpacing = 2f;
+
+        speechBox = Act3DialogBox.Create(transform, 1300f, 40f, 34f, Act3DialogBox.StyleSpeaker, Act3DialogBox.StyleLine);
+        speechHint = speechBox.Hint;
+        speechBox.Root.gameObject.SetActive(false);
 
         backdrop.SetActive(false);
         panel.SetActive(false);
@@ -108,20 +133,42 @@ public class PickupToastUI : MonoBehaviour
 
     private void Update()
     {
+        if (IsOpen && speechMode && !isClosing)
+        {
+            speechBox.Tick(Time.unscaledDeltaTime);
+            if (!IsLiveConversation || openCooldown <= 0f) speechBox.RefreshHint(page >= pageLines.Count - 1);
+        }
         if (openCooldown > 0f)
         {
             openCooldown -= Time.unscaledDeltaTime;
+            if (IsLiveConversation)
+                closeText.text = openCooldown > 0f ? "CONVERSANDO COM ELISA…" : "E  ·  VOLTAR";
+            if (IsLiveConversation && speechHint != null && openCooldown > 0f)
+                speechHint.text = "Conversando com Elisa…";
             return;
         }
 
-        if (IsOpen && !isClosing && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
-            Close();
+        var keyboard = Keyboard.current;
+        if (!IsOpen || isClosing || keyboard == null) return;
+        bool advance = keyboard.eKey.wasPressedThisFrame ||
+            (speechMode && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame));
+        if (!advance) return;
+        if (speechMode && speechBox.Revealing) { speechBox.RevealAll(); speechBox.RefreshHint(page >= pageLines.Count - 1); return; }
+        if (speechMode && page < pageLines.Count - 1)
+        {
+            page++;
+            speechBox.Show(pageSpeakers[page], pageLines[page], false, true);
+            speechBox.RefreshHint(page >= pageLines.Count - 1);
+            return;
+        }
+        Close();
     }
 
-    private void ShowMessage(string title, string message)
+    private void ShowMessage(string title, string message, bool speech = false)
     {
         if (IsOpen)
             return;
+        speechMode = speech && speechBox != null;
 
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
@@ -129,17 +176,122 @@ public class PickupToastUI : MonoBehaviour
         isClosing = false;
         openCooldown = 0.3f;
 
-        titleText.text = string.IsNullOrWhiteSpace(title) ? "ITEM ENCONTRADO" : title.ToUpperInvariant();
+        titleText.text = string.IsNullOrWhiteSpace(title) ? "Item encontrado" : title;
+        closeText.text = "E  ·  VOLTAR";
         messageText.text = message;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
         Transform backdrop = transform.Find("FundoEscurecido");
         Transform panel = transform.Find("PainelLeitura");
-        backdrop.gameObject.SetActive(true);
-        panel.gameObject.SetActive(true);
-        panelRect.localScale = Vector3.one * 0.96f;
+        if (speechMode)
+        {
+            BuildPages(title, message);
+            page = 0;
+            speechBox.Show(pageSpeakers[0], pageLines[0], false, true);
+            speechBox.RefreshHint(pageLines.Count <= 1);
+            speechBox.Group.alpha = 0f;
+            speechBox.Root.gameObject.SetActive(true);
+            backdrop.gameObject.SetActive(false);
+            panel.gameObject.SetActive(false);
+        }
+        else
+        {
+            backdrop.gameObject.SetActive(true);
+            panel.gameObject.SetActive(true);
+            panelRect.localScale = Vector3.one * 0.96f;
+        }
         StartCoroutine(AnimatePanel(true));
+    }
+
+    private void BuildPages(string title, string message)
+    {
+        pageSpeakers.Clear();
+        pageLines.Clear();
+        string speaker = title;
+        string[] blocks = (message ?? "").Replace("\r", "").Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries);
+        foreach (string raw in blocks)
+        {
+            string block = raw.Trim();
+            if (block.Length == 0) continue;
+            int dash = block.IndexOf(" — ", System.StringComparison.Ordinal);
+            if (dash > 0 && dash <= 24 && IsSpeakerTag(block.Substring(0, dash)))
+            {
+                string tag = block.Substring(0, dash).Trim();
+                speaker = char.ToUpperInvariant(tag[0]) + tag.Substring(1).ToLowerInvariant();
+                block = block.Substring(dash + 3).Trim();
+            }
+            AddBlock(speaker, block);
+        }
+        if (pageLines.Count == 0)
+        {
+            pageSpeakers.Add(title);
+            pageLines.Add(message ?? "");
+        }
+    }
+
+    private static bool IsSpeakerTag(string tag)
+    {
+        tag = tag.Trim();
+        if (tag.Length == 0) return false;
+        foreach (char c in tag)
+            if (char.IsLetter(c) ? char.IsLower(c) : c != ' ' && c != '.')
+                return false;
+        return true;
+    }
+
+    private void AddBlock(string speaker, string block)
+    {
+        string[] lines = block.Split('\n');
+        var bullets = new List<string>();
+        string header = null;
+        foreach (string line in lines)
+        {
+            string trimmed = line.Trim();
+            if (trimmed.StartsWith("•")) bullets.Add(trimmed);
+            else if (bullets.Count == 0 && header == null) header = trimmed;
+            else { bullets.Clear(); header = null; break; }
+        }
+        if (bullets.Count > 0)
+        {
+            for (int i = 0; i < bullets.Count; i += 2)
+            {
+                string chunk = string.Join("\n", bullets.GetRange(i, Mathf.Min(2, bullets.Count - i)));
+                AddPage(speaker, string.IsNullOrEmpty(header) ? chunk : header + "\n" + chunk);
+            }
+            return;
+        }
+        string text = string.Join(" ", System.Array.ConvertAll(lines, l => l.Trim())).Trim();
+        if (text.Length <= PageMaxLength)
+        {
+            AddPage(speaker, text);
+            return;
+        }
+        var current = new System.Text.StringBuilder();
+        int start = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            bool end = (c == '.' || c == '!' || c == '?' || c == '…') && (i == text.Length - 1 || text[i + 1] == ' ');
+            if (!end && i != text.Length - 1) continue;
+            string sentence = text.Substring(start, i + 1 - start).Trim();
+            start = i + 1;
+            if (current.Length > 0 && current.Length + sentence.Length + 1 > PageMaxLength)
+            {
+                AddPage(speaker, current.ToString());
+                current.Clear();
+            }
+            if (current.Length > 0) current.Append(' ');
+            current.Append(sentence);
+        }
+        if (current.Length > 0) AddPage(speaker, current.ToString());
+    }
+
+    private void AddPage(string speaker, string line)
+    {
+        if (string.IsNullOrWhiteSpace(line)) return;
+        pageSpeakers.Add(speaker);
+        pageLines.Add(line);
     }
 
     private void Close()
@@ -147,6 +299,7 @@ public class PickupToastUI : MonoBehaviour
         if (!IsOpen || isClosing)
             return;
 
+        GameAudio.StopDialogueBlip();
         isClosing = true;
         StartCoroutine(AnimatePanel(false));
     }
@@ -164,21 +317,33 @@ public class PickupToastUI : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-            panelGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
-            backdropGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
-            panelRect.localScale = Vector3.one * Mathf.Lerp(startScale, endScale, t);
+            if (speechMode)
+                speechBox.Group.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
+            else
+            {
+                panelGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
+                backdropGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
+                panelRect.localScale = Vector3.one * Mathf.Lerp(startScale, endScale, t);
+            }
             yield return null;
         }
 
-        panelGroup.alpha = endAlpha;
-        backdropGroup.alpha = endAlpha;
-        panelRect.localScale = Vector3.one * endScale;
+        if (speechMode)
+            speechBox.Group.alpha = endAlpha;
+        else
+        {
+            panelGroup.alpha = endAlpha;
+            backdropGroup.alpha = endAlpha;
+            panelRect.localScale = Vector3.one * endScale;
+        }
 
         if (!opening)
         {
             transform.Find("PainelLeitura").gameObject.SetActive(false);
             transform.Find("FundoEscurecido").gameObject.SetActive(false);
+            speechBox?.Root.gameObject.SetActive(false);
             IsOpen = false;
+            IsLiveConversation = false;
             isClosing = false;
             Time.timeScale = previousTimeScale;
         }
@@ -193,6 +358,7 @@ public class PickupToastUI : MonoBehaviour
             Time.timeScale = previousTimeScale;
 
         IsOpen = false;
+        IsLiveConversation = false;
         instance = null;
     }
 

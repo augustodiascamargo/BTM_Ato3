@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Minimapa superior em tempo real para orientar e apresentar a cena.</summary>
 public class PresentationMinimap : MonoBehaviour
 {
     [SerializeField, Min(5f)] private float mapViewSize = 13f;
@@ -154,7 +153,7 @@ public class PresentationMinimap : MonoBehaviour
         text.color = color;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 }

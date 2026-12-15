@@ -8,6 +8,8 @@ public class PlayerController : MonoBehaviour
     public float walkSpeed = 3f;
     public float sprintSpeed = 6f;
     public float jumpHeight = 1.5f;
+    [Tooltip("Pulo. Desligado por padrão: os Atos 2 e 3 não têm pulo (o Ato 2 do time tirou o pulo).")]
+    public bool canJump = false;
     [Tooltip("Guarda o comando de pulo por um breve instante se ele for apertado antes de tocar o chão.")]
     public float jumpBufferTime = 0.18f;
     [Tooltip("Permite pular por alguns instantes depois de sair de uma borda.")]
@@ -15,7 +17,12 @@ public class PlayerController : MonoBehaviour
     public float gravity = -9.81f;
     public float turnSpeed = 720f;
 
+    [Tooltip("Mantém o personagem voltado para a direção horizontal da câmera, inclusive parado.")]
+    public bool faceCameraDirection;
+
     [Header("Combate")]
+    [Tooltip("Desligado nas fases furtivas do Ato 2 (sem combate).")]
+    public bool combatEnabled = true;
     [Tooltip("Dano causado por um ataque corpo a corpo.")]
     public float attackDamage = 35f;
     [Tooltip("Tempo mínimo entre ataques.")]
@@ -35,12 +42,11 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Distância (até a borda do inimigo) em que o passo para.")]
     public float attackLungeStopDistance = 0.45f;
 
-    /// <summary>Quando verdadeiro, o clique não gera soco (defendendo, segurando objeto, etc.).</summary>
     [HideInInspector] public bool attackSuppressed;
-    /// <summary>Disparado quando um soco realmente sai (depois do intervalo). Recebe o alvo atingido ou null.</summary>
     public event System.Action<EnemyHealth> Attacked;
-    /// <summary>Disparado logo antes de procurar o alvo do soco (para virar para o inimigo, por exemplo).</summary>
     public event System.Action BeforeAttack;
+
+    public void QueueAttack() => attackBufferTimer = attackBufferTime;
 
     [Tooltip("Velocidade com que o personagem ganha velocidade ao começar a andar.")]
     public float acceleration = 14f;
@@ -100,18 +106,39 @@ public class PlayerController : MonoBehaviour
 
     public bool IsCrouching => isCrouching;
 
+    private bool hasCrouchAnimation;
+
+    public static bool IsGameplayBlocked =>
+        Time.timeScale <= 0f ||
+        PickupToastUI.IsOpen ||
+        Act2Inventory.IsOpen ||
+        (JournalUI.Instance != null && JournalUI.Instance.IsReading);
+
+    public bool IsSprinting =>
+        enabled &&
+        !IsGameplayBlocked &&
+        sprintToggled &&
+        !isCrouching &&
+        currentMoveSpeed > walkSpeed + 0.1f;
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
 
+        bool hasCrouchFlag = false, hasCrouchSpeed = false;
+        foreach (var parameter in animator.parameters)
+        {
+            if (parameter.name == "IsCrouching" && parameter.type == AnimatorControllerParameterType.Bool) hasCrouchFlag = true;
+            if (parameter.name == "CrouchSpeed" && parameter.type == AnimatorControllerParameterType.Float) hasCrouchSpeed = true;
+        }
+        hasCrouchAnimation = hasCrouchFlag && hasCrouchSpeed;
+
         standingHeight = controller.height;
 
         originalControllerCenterY = controller.center.y;
 
-        crouchControllerCenterY =
-            originalControllerCenterY -
-            (standingHeight - crouchingHeight) / 2f;
+        RecalculateCrouchCenter();
 
         foreach (Transform child in transform)
         {
@@ -125,12 +152,31 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public void SetStandingCapsule(float height, float centerY, float radius)
+    {
+        if (controller == null) controller = GetComponent<CharacterController>();
+        standingHeight = height;
+        originalControllerCenterY = centerY;
+        controller.height = height;
+        controller.radius = radius;
+        controller.center = new Vector3(controller.center.x, centerY, controller.center.z);
+        crouchingHeight = Mathf.Min(crouchingHeight, height * 0.72f);
+        RecalculateCrouchCenter();
+    }
+
+    private void RecalculateCrouchCenter()
+    {
+        crouchControllerCenterY =
+            originalControllerCenterY -
+            (standingHeight - crouchingHeight) / 2f;
+    }
+
     void Update()
     {
-        if ((JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen)
+        if (IsGameplayBlocked)
             return;
 
-        if (Input.GetButtonDown("Jump") || Input.GetKeyDown(KeyCode.Space))
+        if (canJump && (Input.GetButtonDown("Jump") || Input.GetKeyDown(KeyCode.Space)))
             jumpBufferTimer = jumpBufferTime;
         else
             jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - Time.deltaTime);
@@ -153,9 +199,7 @@ public class PlayerController : MonoBehaviour
             Input.GetAxisRaw("Vertical")
         );
 
-        // Cada toque alterna a corrida; soltar Shift mantém o modo escolhido.
-        if (Input.GetKeyDown(KeyCode.LeftShift))
-            sprintToggled = !sprintToggled;
+        sprintToggled = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
         bool isSprinting = sprintToggled && !isCrouching;
 
@@ -222,20 +266,17 @@ public class PlayerController : MonoBehaviour
             speedChangeRate * Time.deltaTime
         );
 
-        if (hasMoveInput)
+        if (faceCameraDirection || hasMoveInput)
         {
-            Quaternion targetRotation =
-                Quaternion.LookRotation(
-                    desiredMoveDirection,
-                    Vector3.up
-                );
+            Vector3 facingDirection = desiredMoveDirection;
+            if (faceCameraDirection && Camera.main != null)
+                facingDirection = Vector3.ProjectOnPlane(Camera.main.transform.forward, Vector3.up).normalized;
 
-            transform.rotation =
-                Quaternion.RotateTowards(
-                    transform.rotation,
-                    targetRotation,
-                    turnSpeed * Time.deltaTime
-                );
+            if (facingDirection.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+            }
         }
 
         Vector3 movement =
@@ -282,6 +323,14 @@ public class PlayerController : MonoBehaviour
             Time.deltaTime
         );
 
+        if (hasCrouchAnimation)
+        {
+            animator.SetBool("IsCrouching", isCrouching);
+            animator.SetFloat("CrouchSpeed", isCrouching && hasMoveInput
+                ? Mathf.Clamp01(currentMoveSpeed / Mathf.Max(0.01f, crouchSpeed))
+                : 0f);
+        }
+
         if (jumpBufferTimer > 0f &&
             coyoteTimer > 0f &&
             !isCrouching)
@@ -321,7 +370,6 @@ public class PlayerController : MonoBehaviour
             );
         }
 
-        // O clique fica guardado um instante: clicar rápido no combo não "perde" o golpe.
         if (Input.GetMouseButtonDown(0))
             attackBufferTimer = attackBufferTime;
         else
@@ -338,6 +386,8 @@ public class PlayerController : MonoBehaviour
 
     private void TryAttack()
     {
+        if (!combatEnabled)
+            return;
         if (Time.time < nextAttackTime)
             return;
 
@@ -348,13 +398,11 @@ public class PlayerController : MonoBehaviour
         EnemyHealth target = FindAttackTarget(out float gap);
         if (target != null)
         {
-            // Vira para o alvo para a animação do soco sair na direção dele.
             Vector3 toTarget = target.transform.position - transform.position;
             toTarget.y = 0f;
             if (toTarget.sqrMagnitude > 0.0025f)
             {
                 transform.rotation = Quaternion.LookRotation(toTarget);
-                // Passo curto até ele (o guarda recua a cada soco; sem isso o próximo golpe erra).
                 float lunge = Mathf.Min(attackLunge, gap - attackLungeStopDistance);
                 if (lunge > 0.01f)
                 {
@@ -368,16 +416,10 @@ public class PlayerController : MonoBehaviour
         Attacked?.Invoke(target);
     }
 
-    /// <summary>
-    /// Inimigo vivo mais bem posicionado dentro do alcance (offset + raio, medido até a borda do colisor dele)
-    /// e dentro do arco à frente. Quem está colado no jogador conta mesmo fora do arco.
-    /// </summary>
     private EnemyHealth FindAttackTarget(out float targetGap)
     {
         targetGap = 0f;
         float reach = Mathf.Max(0.1f, attackForwardOffset + attackRadius);
-        // Do peito do modelo. "Pivô + 0,55 m" só servia para o pivô nos pés: no Ato 3 o pivô fica no meio
-        // de uma cápsula de 1,8 m e o soco saía acima da cabeça da Elisa.
         Transform chestBone = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Chest) : null;
         Vector3 origin = chestBone != null ? chestBone.position : transform.position + Vector3.up * 0.55f;
         Collider[] hits = Physics.OverlapSphere(origin, reach, ~0, QueryTriggerInteraction.Ignore);
@@ -403,7 +445,7 @@ public class PlayerController : MonoBehaviour
             if (angle > attackArc * 0.5f && distance > reach * attackCloseRatio)
                 continue;
 
-            float score = distance + angle * 0.01f; // prefere o mais perto e mais à frente
+            float score = distance + angle * 0.01f;
             if (score >= bestScore)
                 continue;
 
@@ -419,14 +461,13 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyDown(crouchKey))
         {
             if (isCrouching && !wantsToStand)
-                wantsToStand = true;      // levanta assim que houver espaço
+                wantsToStand = true;
             else if (isCrouching)
-                wantsToStand = false;     // apertou de novo: continua agachado
+                wantsToStand = false;
             else
                 isCrouching = true;
         }
 
-        // Se pediu para levantar embaixo de algo, levanta sozinho quando sair dali.
         if (isCrouching && wantsToStand && CanStandUp())
         {
             isCrouching = false;
@@ -463,7 +504,7 @@ public class PlayerController : MonoBehaviour
 
         if (visualModelRoot != null)
         {
-            float crouchAmount = Mathf.InverseLerp(standingHeight, crouchingHeight, controller.height);
+            float crouchAmount = hasCrouchAnimation ? 0f : Mathf.InverseLerp(standingHeight, crouchingHeight, controller.height);
             float targetScaleY = Mathf.Lerp(1f, crouchVisualScale, crouchAmount);
             Vector3 targetScale = new Vector3(visualBaseScale.x, visualBaseScale.y * targetScaleY, visualBaseScale.z);
             visualModelRoot.localScale = Vector3.Lerp(visualModelRoot.localScale, targetScale, crouchTransitionSpeed * Time.deltaTime);
@@ -474,11 +515,6 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    /// <summary>
-    /// Há espaço para a cápsula em pé? Tudo em coordenadas do mundo: considera a escala do personagem
-    /// (0,6 no Ato 3) e o pivô no meio da cápsula. Antes o teste usava as medidas sem escala, ia até ~3,9 m
-    /// e batia no teto da fábrica, deixando o agachar eterno. Ignora os colisores do próprio jogador.
-    /// </summary>
     private bool CanStandUp()
     {
         Vector3 scale = transform.lossyScale;
@@ -488,7 +524,6 @@ public class PlayerController : MonoBehaviour
         Vector3 feet = transform.TransformPoint(controller.center) - Vector3.up * (controller.height * 0.5f * scaleY);
         float standingTop = standingHeight * scaleY + ceilingCheckDistance * 0.25f;
 
-        // Começa acima do chão e dos degraus para não "achar" o piso.
         Vector3 bottom = feet + Vector3.up * (radius + controller.stepOffset * scaleY + 0.02f);
         Vector3 top = feet + Vector3.up * Mathf.Max(standingTop - radius, 0f);
         if (top.y < bottom.y)

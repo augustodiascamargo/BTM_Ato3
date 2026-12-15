@@ -2,11 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Marcador de objetivo na tela: losango + nome + distância em cima do alvo.
-/// Se o alvo está fora da tela (ou atrás da câmera), o marcador gruda na borda apontando para ele.
-/// No mundo, uma luz pulsante marca o lugar (ex.: a porta dos fundos).
-/// </summary>
+[DefaultExecutionOrder(1100)]
 public sealed class Act3Waypoint : MonoBehaviour
 {
     static Act3Waypoint instance;
@@ -17,10 +13,12 @@ public sealed class Act3Waypoint : MonoBehaviour
     CanvasGroup group;
     Light beacon;
     Transform target;
+    GameObject player;
     Vector3 point;
     bool hasTarget;
     string title;
 
+    const float nearHide = 2.5f;
     static readonly Color MarkColor = new Color(0.55f, 0.85f, 1f);
 
     static Act3Waypoint Get()
@@ -30,7 +28,6 @@ public sealed class Act3Waypoint : MonoBehaviour
         return instance;
     }
 
-    /// <summary>Segue um objeto (ex.: trabalhador que anda).</summary>
     public static void Show(Transform follow, string name, bool lightUp = false)
     {
         Act3Waypoint w = Get();
@@ -41,7 +38,6 @@ public sealed class Act3Waypoint : MonoBehaviour
         w.beacon.enabled = lightUp && follow != null;
     }
 
-    /// <summary>Marca um ponto fixo (ex.: saída).</summary>
     public static void Show(Vector3 position, string name, bool lightUp = true)
     {
         Act3Waypoint w = Get();
@@ -92,7 +88,7 @@ public sealed class Act3Waypoint : MonoBehaviour
         GameObject t = new GameObject("Texto", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         t.transform.SetParent(root, false);
         label = t.GetComponent<TMP_Text>();
-        label.font = TMP_Settings.defaultFontAsset;
+        label.font = Act3Fonts.Body;
         label.fontSize = 22f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
@@ -121,8 +117,16 @@ public sealed class Act3Waypoint : MonoBehaviour
     void LateUpdate()
     {
         Camera cam = Camera.main;
-        bool visible = hasTarget && cam != null && !Act3Cards.IsPlaying;
         if (target != null) point = target.position;
+        float dist = 0f;
+        if (player == null)
+            player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+        {
+            Vector3 d = point - player.transform.position; d.y = 0f;
+            dist = d.magnitude;
+        }
+        bool visible = hasTarget && cam != null && !Act3Cards.IsPlaying && (player == null || dist > nearHide);
         group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, Time.unscaledDeltaTime * 4f);
         if (beacon.enabled)
         {
@@ -144,14 +148,6 @@ public sealed class Act3Waypoint : MonoBehaviour
         sp.y = Mathf.Clamp(sp.y, marginY, Screen.height - marginY);
         root.position = new Vector3(sp.x, sp.y, 0f);
 
-        float dist = 0f;
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
-        {
-            Vector3 d = point - player.transform.position; d.y = 0f;
-            dist = d.magnitude;
-        }
-        // Fora da tela: setas indicam para que lado virar a câmera.
         bool left = sp.x < Screen.width * 0.5f;
         string arrow = off && left ? "<< " : "";
         string arrowR = off && !left ? " >>" : "";

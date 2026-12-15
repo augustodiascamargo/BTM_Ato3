@@ -1,0 +1,581 @@
+{
+  "models": [
+    {
+      "model": "GuardaFabrica1",
+      "humanoid": true,
+      "materials": [
+        {
+          "name": "GuardaFabrica1_Elisa_crease",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica1_Elisa_eye",
+          "color": "ff52a3fc969d.png",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica1_guard_museum_2_hair",
+          "color": "0105989acb97.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": true
+        },
+        {
+          "name": "GuardaFabrica1_guarda_fabrica_clothes",
+          "color": "c4b524df3f9c.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        }
+      ]
+    },
+    {
+      "model": "GuardaFabrica2",
+      "humanoid": true,
+      "materials": [
+        {
+          "name": "GuardaFabrica2_Elisa_crease",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica2_Elisa_crease2",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica2_Elisa_eye2",
+          "color": "ff52a3fc969d.png",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica2_Elisa_skin2",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica2_guarda_fabrica_2_hair",
+          "color": "2f54f15cebae.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": true
+        },
+        {
+          "name": "GuardaFabrica2_guarda_fabrica_clothes",
+          "color": "c4b524df3f9c.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        }
+      ]
+    },
+    {
+      "model": "GuardaFabrica3",
+      "humanoid": true,
+      "materials": [
+        {
+          "name": "GuardaFabrica3_Elisa_crease",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica3_Elisa_eye",
+          "color": "ff52a3fc969d.png",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica3_guard_museum_2_hair",
+          "color": "0105989acb97.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": true
+        },
+        {
+          "name": "GuardaFabrica3_guarda_fabrica_clothes",
+          "color": "c4b524df3f9c.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "GuardaFabrica3_openPBR_shader1",
+          "color": "b367c3f4761a.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": true
+        }
+      ]
+    },
+    {
+      "model": "OperariaFabrica",
+      "humanoid": true,
+      "materials": [
+        {
+          "name": "OperariaFabrica_Elisa_apron",
+          "color": "b1c2d43c0ed1.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaFabrica_Elisa_boots",
+          "color": "6930a33afcd8.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaFabrica_Elisa_crease2",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaFabrica_Elisa_eye2",
+          "color": "ff52a3fc969d.png",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaFabrica_Elisa_skin",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaFabrica_Elisa_skin2",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaFabrica_MensBusinessShoes_standardSurface2",
+          "color": null,
+          "tint": {
+            "r": 0.11,
+            "g": 0.08,
+            "b": 0.06,
+            "a": 1
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaFabrica_worker_bangs",
+          "color": "c0eab93d2d1f.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": true
+        },
+        {
+          "name": "OperariaFabrica_worker_clothes",
+          "color": "7560db2b9433.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        }
+      ]
+    },
+    {
+      "model": "OperariaTextil",
+      "humanoid": true,
+      "materials": [
+        {
+          "name": "OperariaTextil_Elisa_apron4",
+          "color": "b1c2d43c0ed1.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaTextil_Elisa_boots2",
+          "color": "6930a33afcd8.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaTextil_Elisa_cloth4",
+          "color": "7560db2b9433.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaTextil_Elisa_crease4",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaTextil_Elisa_eye4",
+          "color": "ff52a3fc969d.png",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaTextil_Elisa_eyelashes4",
+          "color": null,
+          "tint": {
+            "r": 0.0,
+            "g": 0.0,
+            "b": 0.0,
+            "a": 1.0
+          },
+          "doubleSided": true
+        },
+        {
+          "name": "OperariaTextil_Elisa_franja4",
+          "color": "69652a66e9bf.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": true
+        },
+        {
+          "name": "OperariaTextil_Elisa_skin4PBR",
+          "color": "b136816f4427.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaTextil_MensBusinessShoes_standardSurface4",
+          "color": null,
+          "tint": {
+            "r": 0.11,
+            "g": 0.08,
+            "b": 0.06,
+            "a": 1
+          },
+          "doubleSided": false
+        },
+        {
+          "name": "OperariaTextil_lambert1",
+          "color": "69652a66e9bf.jpg",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        }
+      ]
+    },
+    {
+      "model": "EspelhoDeMao",
+      "humanoid": false,
+      "materials": [
+        {
+          "name": "EspelhoDeMao_lambert2",
+          "color": "EspelhoDeMao.png",
+          "tint": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "doubleSided": false
+        }
+      ]
+    },
+    {
+      "model": "ColarDeElisa",
+      "humanoid": false,
+      "materials": [
+        {
+          "name": "Colar_Latao",
+          "tint": {
+            "r": 0.6,
+            "g": 0.315,
+            "b": 0.084,
+            "a": 1
+          },
+          "metallic": 0.65,
+          "color": null,
+          "doubleSided": false
+        },
+        {
+          "name": "Colar_Pedra",
+          "tint": {
+            "r": 0.47,
+            "g": 0.14,
+            "b": 0.11,
+            "a": 1
+          },
+          "metallic": 0.2,
+          "color": "Colar_Pedra.jpg",
+          "doubleSided": false
+        },
+        {
+          "name": "Colar_Ampulheta",
+          "tint": {
+            "r": 0.83,
+            "g": 0.53,
+            "b": 0.18,
+            "a": 1
+          },
+          "metallic": 0.45,
+          "color": null,
+          "doubleSided": false
+        }
+      ]
+    },
+    {
+      "model": "CriancaFabrica",
+      "humanoid": true,
+      "materials": [
+        {
+          "name": "CriancaFabrica_Pele",
+          "color": null,
+          "tint": {
+            "r": 0.76,
+            "g": 0.61,
+            "b": 0.53,
+            "a": 1
+          },
+          "doubleSided": false,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Cabelo",
+          "color": null,
+          "tint": {
+            "r": 0.15,
+            "g": 0.099,
+            "b": 0.07,
+            "a": 1
+          },
+          "doubleSided": true,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Olhos",
+          "color": "CriancaFabrica_Olhos.png",
+          "tint": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "doubleSided": false,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Casaco",
+          "color": null,
+          "tint": {
+            "r": 0.27,
+            "g": 0.3,
+            "b": 0.34,
+            "a": 1
+          },
+          "doubleSided": true,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Calca",
+          "color": null,
+          "tint": {
+            "r": 0.22,
+            "g": 0.23,
+            "b": 0.25,
+            "a": 1
+          },
+          "doubleSided": false,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Sapatos",
+          "color": null,
+          "tint": {
+            "r": 0.18,
+            "g": 0.12,
+            "b": 0.09,
+            "a": 1
+          },
+          "doubleSided": false,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Colete",
+          "color": null,
+          "tint": {
+            "r": 0.33,
+            "g": 0.16,
+            "b": 0.13,
+            "a": 1
+          },
+          "doubleSided": false,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Gola",
+          "color": null,
+          "tint": {
+            "r": 0.82,
+            "g": 0.77,
+            "b": 0.67,
+            "a": 1
+          },
+          "doubleSided": false,
+          "metallic": 0
+        },
+        {
+          "name": "CriancaFabrica_Botoes",
+          "color": null,
+          "tint": {
+            "r": 0.56,
+            "g": 0.43,
+            "b": 0.27,
+            "a": 1
+          },
+          "doubleSided": false,
+          "metallic": 0.18
+        }
+      ]
+    }
+  ]
+}

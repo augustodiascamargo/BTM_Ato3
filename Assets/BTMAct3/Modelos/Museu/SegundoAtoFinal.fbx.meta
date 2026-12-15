@@ -1,0 +1,534 @@
+fileFormatVersion: 2
+guid: 6a7b5a190e33e9943bdeba788631e8d4
+ModelImporter:
+  serializedVersion: 24501
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Dado_Primeiro_atooooooo_totem
+    second: {fileID: 2100000, guid: 16abadb2db6556342af3ac11c6af0a80, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato1_sala_da_segunda_revolu\xE7\xE3o_M_Glass2"
+    second: {fileID: 2100000, guid: e22a55e3a299baa4685ad04e46746ba9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato1_sala_da_segunda_revolu\xE7\xE3o_M_RedCloth2"
+    second: {fileID: 2100000, guid: 623466d89ade7a344a2feec75dc57d33, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato1_sala_da_segunda_revolu\xE7\xE3o_M_Wood2"
+    second: {fileID: 2100000, guid: 4a6271f2b7258d6418f0e0c7341043df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_BCover2
+    second: {fileID: 2100000, guid: 17526eba89c6efb4cb0b148d27e2e1b2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_BLACK2
+    second: {fileID: 2100000, guid: d345098469358974e95a3a26d69af3a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Batton1.3
+    second: {fileID: 2100000, guid: a9b11c55cb26385428100cbdd758902a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_BplasticC2
+    second: {fileID: 2100000, guid: c6b38b0f2228ccc45be523bc8bed0c17, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Elisa_apron2
+    second: {fileID: 2100000, guid: ff16a40377f0ca444a9b5fbc65fcf059, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Elisa_cloth2
+    second: {fileID: 2100000, guid: 2785f512c010c85418e4ce3b729fd3ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Key2
+    second: {fileID: 2100000, guid: bb95e21cc08d0f8439921b7e57f26c80, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_MI_HSHFabricCover_B2
+    second: {fileID: 2100000, guid: b90ef5ab153777f4ca89ba635dfe9bab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Mat6
+    second: {fileID: 2100000, guid: a36f6031612f7c7449622b40ab2ca76b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Material #205
+    second: {fileID: 2100000, guid: 4c3c08f1cac9ee94d8a83a7ad9d2a7f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Material.004
+    second: {fileID: 2100000, guid: b39957f96858caa4b9658bfffdac15da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_Mat\xE9riau.005"
+    second: {fileID: 2100000, guid: ac8a81f3f47db8f4a8173a85673ed52f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_Mat\xE9riau.006"
+    second: {fileID: 2100000, guid: 9da67228275fbf545a0a86fdc160cb91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_Mat\xE9riau2"
+    second: {fileID: 2100000, guid: 6bacfd80e7addcb4ab70f8410d539119, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Misk2
+    second: {fileID: 2100000, guid: 398d9876e12afa14f8b3f136bfdcfa5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Mk2
+    second: {fileID: 2100000, guid: 519d4949c82895a40b83b6ef80bebd87, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Monitor2
+    second: {fileID: 2100000, guid: c0840fe18418be94085b5b927a7419db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_RED2
+    second: {fileID: 2100000, guid: 5081bb9fe373cfe44af7ccaa39f087b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_WPlasticM2
+    second: {fileID: 2100000, guid: 33493cfa393f92b48b487cdea795b52f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_Wire2
+    second: {fileID: 2100000, guid: 838bae40e910ea34294af9587b86ad62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_WpalsicC2
+    second: {fileID: 2100000, guid: d417ac3b4cb40a94a9759e2bc2c12ef5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_WplasicD2
+    second: {fileID: 2100000, guid: 7e67611e8e39d584fb2cb177cbe9391f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_branco4
+    second: {fileID: 2100000, guid: afe6172e056969141a5e57f1b26ff235, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_fita4
+    second: {fileID: 2100000, guid: fd0a46f53867db5468d43048a452ba9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_guarda_guarda_fabrica_clothes2
+    second: {fileID: 2100000, guid: 38dbf0ad6b7771943a9adb2c6c58027c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_maquina2
+    second: {fileID: 2100000, guid: 7821e44ef943e0341afac4d5977b790c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_maquinadeescrever2
+    second: {fileID: 2100000, guid: f4a9fb06f4dcafa49b7a6afa8da5b14f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_maya_base_clhid_novo_LongPants_Business_standardSurface4
+    second: {fileID: 2100000, guid: 5e2b60184f0e4564fa47ca7f704b5b5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_maya_base_clhid_novo_SportsJacket1_standardSurface4
+    second: {fileID: 2100000, guid: 7adb057f37458ba47bc1a19ac013a0b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_maya_base_clhid_novo_mat5
+    second: {fileID: 2100000, guid: e0049e701552dcf4387ed0689aed9511, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_maya_base_clhid_novo_mat6
+    second: {fileID: 2100000, guid: 5b5f408b6c13ef94d85e04a0ceddc2e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_nokia2
+    second: {fileID: 2100000, guid: 8a2f87e9d2c8e2b4fafaa3085b804046, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_openPBR_shader4
+    second: {fileID: 2100000, guid: b1c1b2b296314b84d8bf9090b788650f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_papeldeparede4
+    second: {fileID: 2100000, guid: ac33d4ca0b213544ca3dec91c118041d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_pasted__pasted__M_Glass3
+    second: {fileID: 2100000, guid: 74ea43c414c87bc40bc8ccf63fb1c77f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_pasted__pasted__M_RedCloth3
+    second: {fileID: 2100000, guid: 774bd09e6d58cb0429e876833bfa43da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_pasted__pasted__M_Wood3
+    second: {fileID: 2100000, guid: 918755c0278f14640a6cd0af40439303, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_pergaminho3
+    second: {fileID: 2100000, guid: e83dd68456021094aa2bdd6742036c1d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_sala_da_segunda_revolu\xE7\xE3o_BOUCLE_CEINTURE_LOWPOLY3"
+    second: {fileID: 2100000, guid: ed673dc08e8355144847bc5795036fd8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_sala_da_segunda_revolu\xE7\xE3o_FIN_MANCHE_2_LOWPOLY3"
+    second: {fileID: 2100000, guid: 1c587633952499541b789153d29468b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_sala_da_segunda_revolu\xE7\xE3o_M_Glass2"
+    second: {fileID: 2100000, guid: c8b62e555c0a6d744b755ac374cfbfa0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_sala_da_segunda_revolu\xE7\xE3o_M_RedCloth2"
+    second: {fileID: 2100000, guid: c3ad68f8b12b28145bc2479e2de76fd8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Segundo_ato_sala_da_segunda_revolu\xE7\xE3o_M_Wood2"
+    second: {fileID: 2100000, guid: 3aaed84316737c74f99cdddd48c313a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_telefone2
+    second: {fileID: 2100000, guid: 7d61f2b7b5214df4fae2da91021d1c79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_telegrafo4
+    second: {fileID: 2100000, guid: f2a2d3bac3b0c9b45868c4b319fb3436, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_tocha2
+    second: {fileID: 2100000, guid: 065346c02e5a4974facf8c79e40eb7d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Segundo_ato_vitrini2
+    second: {fileID: 2100000, guid: 507594b216de98947835d49f96560547, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_Event_Door_D
+    second: {fileID: 2100000, guid: 677e300b54c6f8c409fae113d71f3fd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_Material.026
+    second: {fileID: 2100000, guid: 7e086d88b59205f4c9232db07a6a4a16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Vishhhh_Primeiro_atooooooo_Mat\xE9riau.007"
+    second: {fileID: 2100000, guid: 4ec4d6ea8448c014295b6a6ac0646309, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Vishhhh_Primeiro_atooooooo_Mat\xE9riau.008"
+    second: {fileID: 2100000, guid: 2297132d01d993f408a9055a1b56721f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Vishhhh_Primeiro_atooooooo_Mat\xE9riau3"
+    second: {fileID: 2100000, guid: 3093032a549cf944bb27065b1a0394f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_camera
+    second: {fileID: 2100000, guid: 12121e128acc4b949a441cf10d9988c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_chao4
+    second: {fileID: 2100000, guid: b340d0754a72a0f48852887b00977b2d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_lambert2
+    second: {fileID: 2100000, guid: 62ee4ad9bf56ad940a836a9696883ce1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_marreta1
+    second: {fileID: 2100000, guid: 483096a61f1ca70439ae53d076252ff3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pano9
+    second: {fileID: 2100000, guid: 3e068f2b009a61a48b2da7dcc9fd64dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_papel_de_parede2
+    second: {fileID: 2100000, guid: 8f57757f1b8bf7541ba33199a6b7ce01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_papeldeparede1
+    second: {fileID: 2100000, guid: 94eaf1792122e4e46a2ba501772a64dd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__Emissive11
+    second: {fileID: 2100000, guid: 9019807e4e5aa2543844f45735a80a1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__Emissive9
+    second: {fileID: 2100000, guid: 135e47348e92e02459e27d3aba61c4f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__Glass Trim11
+    second: {fileID: 2100000, guid: f1f2b8d7309a9dc4396a0b2e10e9ac96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__Glass Trim9
+    second: {fileID: 2100000, guid: a3060768aa42eb843a23c5e7f428251d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__M_Glass3
+    second: {fileID: 2100000, guid: 83fe5c35cdc633d489f79e95ca5f4972, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__M_RedCloth3
+    second: {fileID: 2100000, guid: 5891d26360b0dbd4a93b42580fa1ef0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__M_Wood3
+    second: {fileID: 2100000, guid: 3ce2778265849a143b53f36cf0b987df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__Wood11
+    second: {fileID: 2100000, guid: fafd358947633534ab6a640c9276d7f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__Wood9
+    second: {fileID: 2100000, guid: 9230a981d5031574191bcad64fa6e353, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__pasted__Emissive10
+    second: {fileID: 2100000, guid: ac4b0b7b0056dd64f94987f9c496cb2d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__pasted__Glass Trim10
+    second: {fileID: 2100000, guid: cc9649afd74184447bcbaa591672b903, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__pasted__Wood10
+    second: {fileID: 2100000, guid: 7a5a3507106c37a4b96e77b4c9156112, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__pasted__pasted__Emissive6
+    second: {fileID: 2100000, guid: ba2f21401f3aa9e40b568b49c0e1cfb8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__pasted__pasted__Glass Trim6
+    second: {fileID: 2100000, guid: 57d3ecbbc5882044d97a6dd64b44dc85, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_pasted__pasted__pasted__Wood6
+    second: {fileID: 2100000, guid: 941becb6b7440594db5b701e111ccc45, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_quadro2
+    second: {fileID: 2100000, guid: e01a246b8ad1e964e942edfb6f3520a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vishhhh_Primeiro_atooooooo_vitrini1
+    second: {fileID: 2100000, guid: 64e959e19a29d14498522311eda96d4e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: standardSurface3
+    second: {fileID: 2100000, guid: f8ed24e6a13881c4e8fc48f4dc91a65a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: standardSurface4
+    second: {fileID: 2100000, guid: e9f817ad54725514bac99ec74f76d03c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: vishhhhhhhhh_portinha
+    second: {fileID: 2100000, guid: 5a08e4c8313799a41be965c0de26b09e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: vishhhhhhhhh_standardSurface3
+    second: {fileID: 2100000, guid: 60c06120cc43f764c8f66a4b6dc1bad0, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

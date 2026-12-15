@@ -1,15 +1,9 @@
 using UnityEngine;
 
-/// <summary>
-/// IK de braço aplicado direto nos ossos, depois da animação (chame no LateUpdate).
-/// O IK do Animator não funciona no rig do jogador (há um segundo Animator no modelo filho),
-/// então a defesa e o segurar objeto usam este solver de dois ossos.
-/// </summary>
 public static class ArmPose
 {
     public enum Side { Left, Right }
 
-    /// <summary>Comprimento do braço (ombro → cotovelo → pulso), em metros do mundo.</summary>
     public static float Length(Animator animator)
     {
         Transform upper = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
@@ -20,12 +14,6 @@ public static class ArmPose
         return Vector3.Distance(upper.position, lower.position) + Vector3.Distance(lower.position, hand.position);
     }
 
-    /// <summary>
-    /// Leva o pulso até <paramref name="target"/> dobrando o cotovelo na direção de <paramref name="bendHint"/>.
-    /// maxReach limita a distância ombro→pulso (fração do braço) para o cotovelo não esticar.
-    /// Depois endireita o pulso e gira a mão para a linha indicador→mínimo apontar para <paramref name="knuckleLine"/>
-    /// (Vector3.zero mantém o giro da animação).
-    /// </summary>
     public static void Solve(Animator animator, Side side, Vector3 target, Vector3 bendHint,
         Vector3 knuckleLine, float weight, float maxReach = 0.999f)
     {
@@ -45,7 +33,6 @@ public static class ArmPose
         float d = Mathf.Clamp(toTarget.magnitude, Mathf.Abs(a - b) + 0.001f, (a + b) * maxReach);
         Vector3 direction = toTarget.sqrMagnitude > 1e-8f ? toTarget.normalized : Vector3.forward;
 
-        // Cotovelo pela lei dos cossenos, no plano que contém a direção de dobra.
         float shoulderAngle = Mathf.Acos(Mathf.Clamp((a * a + d * d - b * b) / (2f * a * d), -1f, 1f));
         Vector3 bend = Vector3.ProjectOnPlane(bendHint, direction);
         if (bend.sqrMagnitude < 1e-8f)
@@ -60,7 +47,6 @@ public static class ArmPose
         Quaternion lowerTarget = Quaternion.FromToRotation(hand.position - lower.position, handGoal - lower.position) * lower.rotation;
         lower.rotation = Quaternion.Slerp(lower.rotation, lowerTarget, weight);
 
-        // Pulso reto: a mão continua a linha do antebraço.
         Transform index = animator.GetBoneTransform(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
         Transform little = animator.GetBoneTransform(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal);
         if (index == null || little == null)

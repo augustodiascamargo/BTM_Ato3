@@ -5,6 +5,7 @@ using TMPro;
 public class BotaoJogar : MonoBehaviour
 {
     public const string SaveKey = "BM.HasSave";
+    public const string FirstScene = "Primeira Parte";
     private TMP_Text resolutionLabel;
     private int resolutionIndex;
 
@@ -12,14 +13,14 @@ public class BotaoJogar : MonoBehaviour
     {
         PlayerPrefs.SetInt(SaveKey, 1);
         PlayerPrefs.Save();
-        SceneTransitionController.LoadWithIntro("SampleScene");
+        SceneTransitionController.LoadWithIntro(FirstScene);
     }
 
     public void Continuar()
     {
         if (PlayerPrefs.GetInt(SaveKey, 0) != 1)
             return;
-        SceneTransitionController.LoadWithIntro("SampleScene");
+        SceneTransitionController.LoadWithIntro(FirstScene);
     }
 
     public void AbrirConfiguracoes()

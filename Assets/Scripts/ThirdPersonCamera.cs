@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Controla uma câmera em terceira pessoa independente da rotação do personagem.
-/// </summary>
 public class ThirdPersonCamera : MonoBehaviour
 {
     [Header("Configurações do Mouse")]
@@ -18,6 +15,8 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void Awake()
     {
+        var primary = GetComponent<CameraController>();
+        if (primary != null && primary.enabled) { enabled = false; return; }
         mouseSensitivity *= PlayerPrefs.GetFloat("BM.MouseSensitivity", 1f);
         if (target == null)
         {
@@ -34,7 +33,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void Update()
     {
-        if ((JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen)
+        if ((JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen || Act2Inventory.IsOpen)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;

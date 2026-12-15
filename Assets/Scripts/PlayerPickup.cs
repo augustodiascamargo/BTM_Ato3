@@ -4,8 +4,8 @@ using UnityEngine.UI;
 
 public class PlayerPickup : MonoBehaviour
 {
-    /// <summary>True enquanto há um objeto na mão (usado pela defesa do Ato 3).</summary>
     public bool IsHolding => heldBody != null;
+    public bool IsHoldingObject => heldBody != null;
 
     [Header("Referências")]
     [SerializeField] private Camera playerCamera;
@@ -13,7 +13,7 @@ public class PlayerPickup : MonoBehaviour
     [SerializeField] private Transform playerRoot;
 
     [Header("Configuração de pegar")]
-    [SerializeField] private float pickupDistance = 3f;
+    [SerializeField] private float pickupDistance = 1.5f;
     [SerializeField] private float throwSpawnOffset = 1.2f;
     [SerializeField] private LayerMask pickupLayers = ~0;
 
@@ -38,6 +38,10 @@ public class PlayerPickup : MonoBehaviour
 
     [Header("Tag do objeto")]
     [SerializeField] private string throwableTag = "Throwable";
+
+    [Tooltip("Mostra o aviso \"[ E ] PEGAR OBJETO\" no centro da tela. O Ato 3 desliga e usa o próprio selo.")]
+    public bool showCenterPrompt = true;
+    public Rigidbody PickupTarget => heldBody == null ? targetBody : null;
 
     private Rigidbody heldBody;
     private Rigidbody targetBody;
@@ -75,9 +79,28 @@ public class PlayerPickup : MonoBehaviour
 
     private void Awake()
     {
-        playerAnimator = playerRoot != null
-            ? playerRoot.GetComponent<Animator>()
-            : GetComponent<Animator>();
+        RefreshAnimatorReferences();
+        BuildHud();
+    }
+
+    public void RefreshAnimatorReferences()
+    {
+        Transform root = playerRoot != null ? playerRoot : transform;
+        playerAnimator = root.GetComponent<Animator>();
+        if (playerAnimator != null && !playerAnimator.isActiveAndEnabled)
+            playerAnimator = null;
+
+        if (playerAnimator == null)
+        {
+            foreach (Animator candidate in root.GetComponentsInChildren<Animator>(false))
+            {
+                if (candidate.isHuman)
+                {
+                    playerAnimator = candidate;
+                    break;
+                }
+            }
+        }
 
         if (playerAnimator != null && playerAnimator.isHuman)
         {
@@ -94,12 +117,29 @@ public class PlayerPickup : MonoBehaviour
                     if (parameter.nameHash == handPoseHash && parameter.type == AnimatorControllerParameterType.Int)
                         hasHandPose = true;
         }
+        if (playerAnimator == null || !playerAnimator.isHuman)
+        {
+            playerHead = null;
+            playerNeck = null;
+            playerFoot = null;
+        }
         playerCapsule = playerRoot != null ? playerRoot.GetComponent<CharacterController>() : GetComponent<CharacterController>();
-
-        BuildHud();
     }
 
-    /// <summary>Altura do personagem (pé até a cabeça), para as medidas acompanharem a escala.</summary>
+    private void Start()
+    {
+        if (playerRoot == null) playerRoot = transform;
+        if (playerAnimator == null || playerHead == null)
+            RefreshAnimatorReferences();
+        if (playerCamera == null) playerCamera = Camera.main;
+        if (holdPosition == null)
+        {
+            holdPosition = new GameObject("Apoio_Objeto_Arremessavel").transform;
+            holdPosition.SetParent(playerRoot, false);
+            holdPosition.localPosition = new Vector3(0, 1.8f, 0.65f);
+        }
+    }
+
     private float BodyHeight()
     {
         if (playerHead != null && playerFoot != null)
@@ -107,7 +147,6 @@ public class PlayerPickup : MonoBehaviour
         return 1.6f;
     }
 
-    /// <summary>Metade do tamanho do objeto na mão (mundo), para encaixar mãos e altura.</summary>
     private Vector3 HeldExtents()
     {
         if (heldBody == null)
@@ -132,7 +171,6 @@ public class PlayerPickup : MonoBehaviour
             heldBody != null ? 1f : 0f,
             armPoseBlendSpeed * Time.deltaTime);
 
-        // Dedos agarrando o objeto (camada "Maos" do Ato 3). Quem cuida do punho é o Act3Combat.
         if (hasHandPose && heldBody != null)
             playerAnimator.SetInteger(handPoseHash, 2);
 
@@ -144,7 +182,7 @@ public class PlayerPickup : MonoBehaviour
         else
             targetBody = null;
 
-        if (Input.GetKeyDown(KeyCode.E) && heldBody == null && targetBody != null)
+        if (Input.GetKeyDown(KeyCode.E) && heldBody == null && targetBody != null && !MuseumExhibitUI.IsOpen)
             PickUp(targetBody);
 
         if (heldBody != null)
@@ -179,9 +217,6 @@ public class PlayerPickup : MonoBehaviour
         if (holdPosition == null || playerHead == null || playerRoot == null)
             return;
 
-        // Usa a cabeça real do modelo como referência, inclusive durante o agachamento.
-        // Tudo proporcional à altura do personagem: antes eram metros fixos e, na Elisa (escala 0,6),
-        // o objeto flutuava meio corpo acima da cabeça.
         float h = BodyHeight();
         float headTop = playerNeck != null
             ? Mathf.Max(0.05f, (playerHead.position.y - playerNeck.position.y) * 1.6f)
@@ -191,7 +226,6 @@ public class PlayerPickup : MonoBehaviour
             + playerRoot.up * (headTop + carryGapRatio * h + halfHeight)
             + playerRoot.forward * (carryForwardRatio * h);
 
-        // O objeto já está no lugar deste quadro: agora os braços vão até ele.
         PoseArmsOnHeldObject();
     }
 
@@ -278,12 +312,6 @@ public class PlayerPickup : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Braços erguidos sustentando o objeto pelas quinas de baixo, cotovelos abertos.
-    /// (Pelas laterais não dava: os objetos são largos para o braço da Elisa e a mão não alcançava.)
-    /// Aplicado direto nos ossos (ArmPose): o IK do Animator não funciona no rig do jogador e os braços
-    /// ficavam caídos enquanto o objeto flutuava sobre a cabeça.
-    /// </summary>
     private void PoseArmsOnHeldObject()
     {
         if (playerAnimator == null || !playerAnimator.isHuman || playerRoot == null || heldBody == null)
@@ -298,7 +326,6 @@ public class PlayerPickup : MonoBehaviour
         Vector3 right = playerRoot.right;
         Vector3 up = playerRoot.up;
         Vector3 forward = playerRoot.forward;
-        // Quinas de baixo, um pouco para dentro da lateral; a mão sobe pela lateral a partir dali.
         float side = Mathf.Max(extents.x, extents.z) * 0.85f;
         Vector3 low = -up * (extents.y * 0.9f);
 
@@ -352,11 +379,8 @@ public class PlayerPickup : MonoBehaviour
         body.useGravity = true;
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
-        // Sai de onde o objeto está (acima da cabeça), só que à frente da cápsula do jogador,
-        // para não nascer dentro dela e levar um tranco ao religar as colisões.
         body.position = body.position + flatDirection * ClearanceFromCapsule();
 
-        // Sincroniza o novo ponto de saída antes de reativar colisões com o jogador.
         Physics.SyncTransforms();
         RestoreCollisions();
         body.AddForce(direction * throwForce, ForceMode.Impulse);
@@ -393,7 +417,6 @@ public class PlayerPickup : MonoBehaviour
 
     private Vector3 GetDropPosition(Vector3 flatDirection)
     {
-        // Larga logo à frente da cápsula, na altura do peito. throwSpawnOffset vira o máximo (metros).
         Vector3 origin = playerRoot != null ? playerRoot.position : transform.position;
         float distance = Mathf.Min(throwSpawnOffset, ClearanceFromCapsule());
         Vector3 position = origin + flatDirection * distance;
@@ -402,7 +425,6 @@ public class PlayerPickup : MonoBehaviour
         return position;
     }
 
-    /// <summary>Distância do centro do jogador até fora da cápsula, somando o tamanho do objeto.</summary>
     private float ClearanceFromCapsule()
     {
         float radius = 0.3f;
@@ -569,7 +591,15 @@ public class PlayerPickup : MonoBehaviour
         if (hudRoot == null)
             return;
 
-        bool hasTarget = heldBody == null && targetBody != null;
+        bool hasTarget = showCenterPrompt && heldBody == null && targetBody != null;
+        if (hasTarget)
+        {
+            Vector3 top = targetBody.position;
+            Renderer shape = targetBody.GetComponentInChildren<Renderer>();
+            if (shape != null) top = new Vector3(shape.bounds.center.x, shape.bounds.max.y, shape.bounds.center.z);
+            Act3InteractMarker.Request(top + Vector3.up * 0.35f, "Pegar");
+            hasTarget = false;
+        }
         bool isHolding = heldBody != null;
         pickupPromptGroup.alpha = Mathf.MoveTowards(
             pickupPromptGroup.alpha,
@@ -629,7 +659,7 @@ public class PlayerPickup : MonoBehaviour
 
     private bool IsModalOpen()
     {
-        return (JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen;
+        return PlayerController.IsGameplayBlocked || (JournalUI.Instance != null && JournalUI.Instance.IsReading) || PickupToastUI.IsOpen || Act2Inventory.IsOpen;
     }
 
     private static GameObject CreateRect(string objectName, Transform parent)

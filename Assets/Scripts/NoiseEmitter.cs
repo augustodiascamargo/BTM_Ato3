@@ -52,7 +52,6 @@ public class NoiseEmitter : MonoBehaviour
         NoiseMade?.Invoke(transform.position, noiseRadius);
     }
 
-    /// <summary>Notifies nearby enemies as soon as this throwable is launched.</summary>
     public void NotifyThrown()
     {
         if (body == null)

@@ -1,9 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Material de partícula compartilhado: textura redonda e suave, transparente.
-/// Sem isso o URP desenha cada partícula como um quadrado opaco.
-/// </summary>
 public static class Act3ParticleLook
 {
     static Texture2D soft;
@@ -25,7 +21,6 @@ public static class Act3ParticleLook
         return soft;
     }
 
-    /// <summary>additive = brilho (faíscas); senão mistura por alfa (fumaça).</summary>
     public static Material Make(Color color, bool additive)
     {
         Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
@@ -33,7 +28,6 @@ public static class Act3ParticleLook
         Material m = new Material(shader);
         m.SetTexture("_BaseMap", Soft());
         m.SetTexture("_MainTex", Soft());
-        // A cor vem da partícula (startColor); aqui fica branco para não escurecer duas vezes.
         m.SetColor("_BaseColor", Color.white);
         m.SetFloat("_Surface", 1f);
         m.SetFloat("_Blend", additive ? 2f : 0f);
@@ -46,7 +40,6 @@ public static class Act3ParticleLook
         return m;
     }
 
-    /// <summary>Some aos poucos no fim da vida (em vez de sumir de uma vez).</summary>
     public static void Fade(ParticleSystem ps, float startAlpha, bool grow)
     {
         var col = ps.colorOverLifetime;

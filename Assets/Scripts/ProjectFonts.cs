@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
 
-/// <summary>Centraliza as fontes do menu e das caixas de leitura.</summary>
 public static class ProjectFonts
 {
     private static TMP_FontAsset title;

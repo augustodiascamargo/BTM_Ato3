@@ -711,7 +711,7 @@ MonoBehaviour:
   playerCamera: {fileID: 0}
   holdPosition: {fileID: 140721791}
   playerRoot: {fileID: 0}
-  pickupDistance: 3
+  pickupDistance: 1.5
   throwSpawnOffset: 0.5
   pickupLayers:
     serializedVersion: 2
@@ -1730,7 +1730,7 @@ MonoBehaviour:
   playerCamera: {fileID: 330585545}
   holdPosition: {fileID: 140721791}
   playerRoot: {fileID: 1420470768}
-  pickupDistance: 10
+  pickupDistance: 1.5
   throwSpawnOffset: 0.5
   pickupLayers:
     serializedVersion: 2
