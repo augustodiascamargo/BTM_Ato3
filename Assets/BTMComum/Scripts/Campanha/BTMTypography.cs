@@ -58,7 +58,10 @@ public sealed class BTMTypography : MonoBehaviour
             if (wanted != null && wanted != current)
             {
                 bool condensed = current != null && current.name.IndexOf("Amatic", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                Material before = text.fontSharedMaterial;
+                bool styled = before != null && current != null && before != current.material;
                 text.font = wanted;
+                Rebind(text, before, styled, wanted);
                 if (condensed && !text.enableAutoSizing)
                 {
                     text.fontSizeMax = text.fontSize;
@@ -76,6 +79,31 @@ public sealed class BTMTypography : MonoBehaviour
             if (text.font != null && text.font.name.IndexOf("Shadows", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
             text.font = legacyBody;
         }
+    }
+
+    static readonly string[] StyleFloats =
+    {
+        "_OutlineWidth", "_OutlineSoftness", "_FaceDilate", "_UnderlayOffsetX", "_UnderlayOffsetY",
+        "_UnderlayDilate", "_UnderlaySoftness"
+    };
+    static readonly string[] StyleColors = { "_OutlineColor", "_UnderlayColor", "_FaceColor" };
+    static readonly string[] StyleKeywords = { "OUTLINE_ON", "UNDERLAY_ON", "UNDERLAY_INNER" };
+
+    static void Rebind(TMP_Text text, Material before, bool styled, TMP_FontAsset font)
+    {
+        if (font == null || font.material == null) return;
+        text.fontSharedMaterial = font.material;
+        if (!styled || before == null) return;
+        Material instance = text.fontMaterial;
+        if (instance == null) return;
+        foreach (string name in StyleFloats)
+            if (before.HasProperty(name) && instance.HasProperty(name)) instance.SetFloat(name, before.GetFloat(name));
+        foreach (string name in StyleColors)
+            if (before.HasProperty(name) && instance.HasProperty(name)) instance.SetColor(name, before.GetColor(name));
+        foreach (string keyword in StyleKeywords)
+            if (before.IsKeywordEnabled(keyword)) instance.EnableKeyword(keyword);
+        text.SetMaterialDirty();
+        text.SetVerticesDirty();
     }
 
     TMP_FontAsset Pick(TMP_FontAsset current)

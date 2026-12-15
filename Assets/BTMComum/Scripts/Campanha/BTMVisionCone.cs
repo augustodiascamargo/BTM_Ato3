@@ -3,9 +3,9 @@ using UnityEngine.Rendering;
 
 public static class BTMVisionCone
 {
-    public static readonly Color Calm = new Color(1f, 0.42f, 0.36f, 0.14f);
-    public static readonly Color Watching = new Color(1f, 0.55f, 0.25f, 0.2f);
-    public static readonly Color Alert = new Color(1f, 0.18f, 0.12f, 0.3f);
+    public static readonly Color Calm = new Color(1f, 0.93f, 0.72f, 0.2f);
+    public static readonly Color Watching = new Color(1f, 0.74f, 0.3f, 0.24f);
+    public static readonly Color Alert = new Color(1f, 0.32f, 0.22f, 0.28f);
 
     private static Texture2D gradient;
 
@@ -15,7 +15,7 @@ public static class BTMVisionCone
         if (shader == null) shader = Shader.Find("Unlit/Transparent");
         if (shader == null) shader = Shader.Find("Sprites/Default");
 
-        Material material = new Material(shader) { name = "Campo de visão (vermelho)" };
+        Material material = new Material(shader) { name = "Campo de visão" };
         material.SetOverrideTag("RenderType", "Transparent");
         if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
         if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
@@ -67,11 +67,10 @@ public static class BTMVisionCone
         for (int x = 0; x < width; x++)
         {
             float u = x / (width - 1f);
-            float body = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.35f, u)) * Mathf.Lerp(0.25f, 0.5f, u);
-            float rim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.88f, 0.98f, u)) * 1.6f;
+            float body = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.35f, u)) * Mathf.Lerp(0.12f, 0.28f, u);
+            float rim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.9f, 0.985f, u)) * 1.4f;
             float alpha = Mathf.Clamp01(Mathf.Max(body, rim));
-            byte light = (byte)Mathf.RoundToInt(Mathf.Lerp(200f, 255f, rim));
-            Color32 pixel = new Color32(255, light, light, (byte)Mathf.RoundToInt(alpha * 255f));
+            Color32 pixel = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
             pixels[x] = pixel;
             pixels[width + x] = pixel;
         }

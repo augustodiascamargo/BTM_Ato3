@@ -595,10 +595,9 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         var scale = hud.GetComponent<CanvasScaler>(); scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scale.referenceResolution = new Vector2(1920, 1080); scale.matchWidthOrHeight = 0.5f;
         var panel = new GameObject("Painel", typeof(RectTransform), typeof(Image)); panel.transform.SetParent(hud.transform, false);
-        var rect = panel.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-        rect.anchoredPosition = new Vector2(-24, -250); rect.sizeDelta = new Vector2(570, 180);
-        panel.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.06f, 0.95f);
-        objective = Text(panel.transform, 27);
+        BTMObjectiveBox.Panel(panel);
+        objective = Text(panel.transform, 22);
+        BTMObjectiveBox.Body(objective);
         panel.AddComponent<Act2ObjectiveDisplay>().Configure(objective);
         var status = new GameObject("Furtividade", typeof(RectTransform), typeof(Image)); status.transform.SetParent(hud.transform, false);
         var statusRect = status.GetComponent<RectTransform>(); statusRect.anchorMin = statusRect.anchorMax = statusRect.pivot = new Vector2(0, 1);
@@ -607,7 +606,7 @@ public sealed class Act2FactoryGameplay : MonoBehaviour
         stealth = Text(status.transform, 24);
         var list = new GameObject("Lista_Entregas", typeof(RectTransform), typeof(Image)); list.transform.SetParent(hud.transform, false);
         var listRect = list.GetComponent<RectTransform>(); listRect.anchorMin = listRect.anchorMax = listRect.pivot = Vector2.one;
-        listRect.anchoredPosition = new Vector2(-24, -442); listRect.sizeDelta = new Vector2(420, 150);
+        listRect.anchoredPosition = new Vector2(BTMObjectiveBox.Position.x, BTMObjectiveBox.Position.y - BTMObjectiveBox.Size.y - 12f); listRect.sizeDelta = new Vector2(420, 150);
         list.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.06f, 0.85f);
         checklist = Text(list.transform, 23);
         list.transform.SetParent(panel.transform, true);

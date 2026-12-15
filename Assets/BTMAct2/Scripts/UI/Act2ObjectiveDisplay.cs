@@ -15,7 +15,7 @@ public sealed class Act2ObjectiveDisplay : MonoBehaviour
     private void LateUpdate()
     {
         if (text == null) return;
-        if (text.text != previous) { previous = text.text; remaining = 5; }
+        if (text.text != previous) { previous = text.text; remaining = 6; }
         if (Act2Inventory.Instance != null) Act2Inventory.Instance.SetObjective(previous);
         if (player == null) player = FindAnyObjectByType<PlayerController>();
         bool playing = player != null && player.enabled && !PickupToastUI.IsOpen && !Act2Inventory.IsOpen;

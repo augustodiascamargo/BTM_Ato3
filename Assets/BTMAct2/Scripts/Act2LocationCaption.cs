@@ -8,7 +8,10 @@ public sealed class Act2LocationCaption : MonoBehaviour
     private readonly List<Bounds> rooms = new List<Bounds>();
     private readonly List<string> labels = new List<string>();
     private readonly List<float> radii = new List<float>();
-    private PlayerController player;
+    private Transform player;
+    private PlayerController playerController;
+    private A1PlayerController actOnePlayer;
+    private float nextSearch;
     private CanvasGroup group;
     private TMP_Text caption;
     private int currentRoom = -1;
@@ -32,7 +35,7 @@ public sealed class Act2LocationCaption : MonoBehaviour
 
     private void Start()
     {
-        player = Object.FindAnyObjectByType<PlayerController>();
+        FindPlayer();
         GameObject ui = new GameObject("Legenda_Local", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(CanvasGroup));
         ui.transform.SetParent(transform, false);
@@ -53,11 +56,11 @@ public sealed class Act2LocationCaption : MonoBehaviour
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.84f);
         rect.sizeDelta = new Vector2(850, 120);
         caption = label.GetComponent<TMP_Text>();
-        caption.font = ProjectFonts.DisplayBold != null ? ProjectFonts.DisplayBold : TMP_Settings.defaultFontAsset;
-        caption.fontSize = 48;
+        caption.font = ProjectFonts.Title != null ? ProjectFonts.Title : TMP_Settings.defaultFontAsset;
+        caption.fontSize = 40;
         caption.enableAutoSizing = true;
-        caption.fontSizeMin = 32f;
-        caption.fontSizeMax = 48f;
+        caption.fontSizeMin = 26f;
+        caption.fontSizeMax = 40f;
         caption.alignment = TextAlignmentOptions.Center;
         caption.color = new Color(0.95f, 0.9f, 0.77f);
         caption.characterSpacing = 2f;
@@ -68,9 +71,14 @@ public sealed class Act2LocationCaption : MonoBehaviour
 
     private void Update()
     {
-        if (player == null || group == null) return;
-        if (!player.enabled || PickupToastUI.IsOpen || Act2Inventory.IsOpen ||
-            (JournalUI.Instance != null && JournalUI.Instance.IsReading))
+        if (group == null) return;
+        if (player == null)
+        {
+            if (Time.unscaledTime >= nextSearch) { nextSearch = Time.unscaledTime + 1f; FindPlayer(); }
+            group.alpha = 0;
+            return;
+        }
+        if (Blocked())
         {
             group.alpha = 0;
             return;
@@ -79,21 +87,18 @@ public sealed class Act2LocationCaption : MonoBehaviour
         for (int i = 0; i < rooms.Count; i++)
         {
             if (radii[i] <= 0f) continue;
-            Vector3 position = player.transform.position;
+            Vector3 position = player.position;
             Vector3 delta = position - rooms[i].center;
             if (rooms[i].Contains(position) &&
                 delta.x * delta.x + delta.z * delta.z <= radii[i] * radii[i])
             { inside = i; break; }
         }
-        if (inside >= 0)
-        {
-        }
-        else
+        if (inside < 0)
         {
             for (int i = 0; i < rooms.Count; i++)
             {
                 if (radii[i] > 0f) continue;
-                Vector3 position = player.transform.position;
+                Vector3 position = player.position;
                 if (rooms[i].Contains(position)) { inside = i; break; }
             }
         }
@@ -113,5 +118,22 @@ public sealed class Act2LocationCaption : MonoBehaviour
         group.alpha = elapsed < FadeIn ? Mathf.SmoothStep(0, 1, elapsed / FadeIn)
             : elapsed < FadeIn + Hold ? 1
             : 1 - Mathf.SmoothStep(0, 1, (elapsed - FadeIn - Hold) / FadeOut);
+    }
+
+    private void FindPlayer()
+    {
+        playerController = Object.FindAnyObjectByType<PlayerController>();
+        actOnePlayer = playerController == null ? Object.FindAnyObjectByType<A1PlayerController>() : null;
+        player = playerController != null ? playerController.transform : actOnePlayer != null ? actOnePlayer.transform : null;
+    }
+
+    private bool Blocked()
+    {
+        if (Time.timeScale <= 0f) return true;
+        if (playerController != null && !playerController.enabled) return true;
+        if (actOnePlayer != null && (!actOnePlayer.enabled || A1PlayerController.IsGameplayBlocked)) return true;
+        if (PickupToastUI.IsOpen || Act2Inventory.IsOpen) return true;
+        if (JournalUI.Instance != null && JournalUI.Instance.IsReading) return true;
+        return Act3Cards.IsPlaying || Act3CombatIntro.IsPlaying || MuseumDialogueUI.IsOpen;
     }
 }

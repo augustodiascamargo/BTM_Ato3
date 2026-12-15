@@ -512,70 +512,29 @@ public sealed class Act2MissionFlow : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        Sprite wood = Resources.Load<Sprite>("HUD/Caixa_Grande");
         GameObject card = new GameObject("CartaoMissao", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(root.transform, false);
-        RectTransform cardRect = card.GetComponent<RectTransform>();
-        cardRect.anchorMin = cardRect.anchorMax = new Vector2(1f, 1f);
-        cardRect.pivot = new Vector2(1f, 1f);
-        cardRect.anchoredPosition = new Vector2(-40f, -250f);
-        cardRect.sizeDelta = new Vector2(600f, 210f);
-        Image cardImage = card.GetComponent<Image>();
-        cardImage.raycastTarget = false;
-        float pad = 22f;
-        if (wood != null)
-        {
-            cardImage.sprite = wood;
-            cardImage.type = Image.Type.Sliced;
-            cardImage.pixelsPerUnitMultiplier = 4.5f;
-            cardImage.color = Color.white;
-            pad = 46f;
-        }
-        else
-        {
-            cardImage.color = new Color(0.035f, 0.045f, 0.08f, 0.99f);
-            Outline outline = card.AddComponent<Outline>();
-            outline.effectColor = new Color(0.84f, 0.75f, 0.57f, 0.72f);
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
-        }
+        BTMObjectiveBox.Panel(card, 170f);
 
-        missionTitle = CreateText("Missao", card.transform, "PRIMEIRO DIA — ETHAN", 21f, FontStyles.Bold,
-            new Color(0.91f, 0.79f, 0.55f, 1f));
-        SetRect(missionTitle.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-            new Vector2(0f, 1f), new Vector2(pad, -pad + 8f), new Vector2(-pad * 2f, 28f));
-        missionTitle.characterSpacing = 1.2f;
-        missionTitle.enableAutoSizing = true;
-        missionTitle.fontSizeMin = 15f;
-        missionTitle.fontSizeMax = 21f;
-        missionTitle.outlineWidth = 0.18f;
-        missionTitle.outlineColor = new Color32(0, 0, 0, 200);
+        missionTitle = CreateText("Missao", card.transform, "PRIMEIRO DIA — ETHAN", 16f, FontStyles.Normal, BTMObjectiveBox.Bronze);
+        BTMObjectiveBox.Header(missionTitle, 26f);
 
-        objectiveText = CreateText("Objetivo", card.transform, string.Empty, 28f, FontStyles.Bold,
-            Color.white);
-        SetRect(objectiveText.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f),
-            new Vector2(0f, 0.5f), new Vector2(pad, -2f), new Vector2(-pad * 2f, -pad * 2f - 44f));
-        objectiveText.textWrappingMode = TextWrappingModes.Normal;
+        objectiveText = CreateText("Objetivo", card.transform, string.Empty, 22f, FontStyles.Normal, BTMObjectiveBox.Paper);
+        BTMObjectiveBox.Body(objectiveText, 50f, 44f);
         card.AddComponent<Act2ObjectiveDisplay>().Configure(objectiveText);
-        objectiveText.enableAutoSizing = true;
-        objectiveText.fontSizeMin = 18f;
-        objectiveText.fontSizeMax = 28f;
-        objectiveText.overflowMode = TextOverflowModes.Ellipsis;
-        objectiveText.outlineWidth = 0.18f;
-        objectiveText.alignment = TextAlignmentOptions.MidlineLeft;
 
-        progressText = CreateText("Progresso", card.transform, string.Empty, 18f, FontStyles.Bold,
-            new Color(0.9f, 0.91f, 0.94f, 1f));
+        progressText = CreateText("Progresso", card.transform, string.Empty, 15f, FontStyles.Normal, BTMObjectiveBox.Paper);
+        progressText.font = BTMTypography.Body != null ? BTMTypography.Body : progressText.font;
         SetRect(progressText.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f),
-            new Vector2(1f, 0f), new Vector2(-pad + 4f, pad - 14f), new Vector2(130f, 22f));
+            new Vector2(1f, 0f), new Vector2(-BTMObjectiveBox.Padding.x, 24f), new Vector2(90f, 20f));
         progressText.alignment = TextAlignmentOptions.Right;
-        progressText.outlineWidth = 0.18f;
-        progressText.outlineColor = new Color32(0, 0, 0, 200);
 
         GameObject track = new GameObject("TrilhoProgresso", typeof(RectTransform), typeof(Image));
         track.transform.SetParent(card.transform, false);
         SetRect(track.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f),
-            new Vector2(0f, 0f), new Vector2(pad, pad - 6f), new Vector2(-pad * 2f - 140f, 5f));
+            new Vector2(0f, 0f), new Vector2(BTMObjectiveBox.Padding.x, 32f), new Vector2(-BTMObjectiveBox.Padding.x * 2f - 100f, 4f));
         track.GetComponent<Image>().color = new Color(0.1f, 0.07f, 0.05f, 0.85f);
+        track.GetComponent<Image>().raycastTarget = false;
         GameObject fill = new GameObject("ProgressoConcluido", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(track.transform, false);
         RectTransform fillRect = fill.GetComponent<RectTransform>();
@@ -584,6 +543,7 @@ public sealed class Act2MissionFlow : MonoBehaviour
         fillRect.offsetMin = Vector2.zero;
         fillRect.offsetMax = Vector2.zero;
         progressFill = fill.GetComponent<Image>();
+        progressFill.raycastTarget = false;
         progressFill.color = new Color(0.84f, 0.75f, 0.57f, 1f);
     }
 
@@ -615,7 +575,7 @@ public sealed class Act2MissionFlow : MonoBehaviour
         GameObject child = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         child.transform.SetParent(parent, false);
         TMP_Text text = child.GetComponent<TMP_Text>();
-        text.font = ProjectFonts.DisplayBold != null ? ProjectFonts.DisplayBold : TMP_Settings.defaultFontAsset;
+        text.font = BTMTypography.Title != null ? BTMTypography.Title : TMP_Settings.defaultFontAsset;
         text.text = value;
         text.fontSize = size;
         text.fontStyle = style;

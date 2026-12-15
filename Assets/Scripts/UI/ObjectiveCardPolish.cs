@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public sealed class ObjectiveCardPolish : MonoBehaviour
 {
     [SerializeField, Min(1f)]
-    private float visibleDuration = 3f;
+    private float visibleDuration = 6f;
     private TMP_Text label;
     private CanvasGroup group;
     private RectTransform rect;
@@ -16,30 +16,13 @@ public sealed class ObjectiveCardPolish : MonoBehaviour
 
     public static TMP_Text CreatePopup(Transform parent, string name)
     {
-        var popup = new GameObject(name, typeof(RectTransform), typeof(CanvasGroup));
+        var popup = new GameObject(name, typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
         popup.transform.SetParent(parent, false);
+        BTMObjectiveBox.Panel(popup);
         var rect = popup.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-        rect.anchoredPosition = new Vector2(-64, -270);
-        rect.sizeDelta = new Vector2(530, 104);
         var text = new GameObject("TextoObjetivo", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
         text.transform.SetParent(popup.transform, false);
-        text.rectTransform.anchorMin = Vector2.zero;
-        text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
-        text.font = A1ProjectFonts.Body;
-        text.fontSize = 24;
-        text.fontStyle = FontStyles.Bold;
-        text.color = GamePalette.Ivory;
-        text.alignment = TextAlignmentOptions.TopRight;
-        text.textWrappingMode = TextWrappingModes.Normal;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 20;
-        text.fontSizeMax = 24;
-        text.raycastTarget = false;
-        var shadow = text.gameObject.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0, 0, 0, .9f);
-        shadow.effectDistance = new Vector2(1.5f, -1.5f);
+        BTMObjectiveBox.Body(text);
         var effect = popup.AddComponent<ObjectiveCardPolish>();
         effect.label = text;
         effect.rect = rect;

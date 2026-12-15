@@ -103,7 +103,7 @@ public class A1SceneTransitionController : MonoBehaviour
 
     private void SetSceneCaption(string sceneName)
     {
-        switch (sceneName)
+        switch (System.IO.Path.GetFileNameWithoutExtension(sceneName))
         {
             case "A1_Museu_Turno":
                 titleText.text = "Museu";
@@ -125,9 +125,21 @@ public class A1SceneTransitionController : MonoBehaviour
                 titleText.text = "BEYOND THE MIRROR";
                 subtitleText.text = "Ato 1 · O sonho";
                 break;
+            case "Primeira Parte":
+                titleText.text = "Museu";
+                subtitleText.text = "Ato 2 · O dia seguinte";
+                break;
+            case "Segunda Parte":
+                titleText.text = "Fábrica têxtil";
+                subtitleText.text = "Ato 2 · Elisa";
+                break;
+            case "Act3_Fabrica_Metalurgia":
+                titleText.text = "Metalúrgica";
+                subtitleText.text = "Ato 3 · A noite do ataque";
+                break;
             default:
-                titleText.text = "Fábrica Aurora";
-                subtitleText.text = "Beyond the Mirror";
+                titleText.text = "BEYOND THE MIRROR";
+                subtitleText.text = "";
                 break;
         }
     }

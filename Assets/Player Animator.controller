@@ -426,7 +426,7 @@ AnimatorState:
   - {fileID: 9101101002}
   - {fileID: 9101101003}
   m_StateMachineBehaviours: []
-  m_IKOnFeet: 0
+  m_IKOnFeet: 1
   m_WriteDefaultValues: 1
   m_Mirror: 0
   m_SpeedParameterActive: 0
