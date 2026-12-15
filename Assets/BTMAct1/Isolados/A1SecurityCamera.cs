@@ -280,6 +280,7 @@ public class A1SecurityCamera : MonoBehaviour
         else
             coneMaterial.color = SafeColor;
         coneRenderer.sharedMaterial = coneMaterial;
+        BTMVisionFootprint.Attach(coneRenderer, segments, rings);
         UpdateConeOcclusion();
     }
 

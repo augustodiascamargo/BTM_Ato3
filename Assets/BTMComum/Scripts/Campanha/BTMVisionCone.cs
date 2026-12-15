@@ -3,14 +3,25 @@ using UnityEngine.Rendering;
 
 public static class BTMVisionCone
 {
-    public static readonly Color Calm = new Color(1f, 0.93f, 0.72f, 0.2f);
-    public static readonly Color Watching = new Color(1f, 0.74f, 0.3f, 0.24f);
-    public static readonly Color Alert = new Color(1f, 0.32f, 0.22f, 0.28f);
+    public static readonly Color Calm = new Color(1f, 0.88f, 0.6f, 0.42f);
+    public static readonly Color Watching = new Color(1f, 0.68f, 0.25f, 0.5f);
+    public static readonly Color Alert = new Color(1f, 0.3f, 0.2f, 0.55f);
 
     private static Texture2D gradient;
 
     public static Material CreateMaterial(Color color)
     {
+        Material template = Resources.Load<Material>("BTMComum/CampoDeVisao");
+        if (template != null)
+        {
+            Material copy = new Material(template) { name = "Campo de visão" };
+            Texture2D map = Gradient();
+            if (copy.HasProperty("_BaseMap")) copy.SetTexture("_BaseMap", map);
+            if (copy.HasProperty("_MainTex")) copy.SetTexture("_MainTex", map);
+            copy.color = color;
+            return copy;
+        }
+
         Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
         if (shader == null) shader = Shader.Find("Unlit/Transparent");
         if (shader == null) shader = Shader.Find("Sprites/Default");
