@@ -150,8 +150,7 @@ public sealed class Act3Mission : MonoBehaviour
                 shownAlive = alive;
                 shownWaveStage = stage;
                 Act3Hud.SetObjective((stage == Stage.Wave1 ? "Onda 1/2" : "Onda 2/2") +
-                    " — Derrote os guardas  (restantes: " + alive + ")\n" +
-                    "Clique: soco • Botão direito: defender • Q: esquiva • R: fúria (cheia) • Botão do meio: travar mira (mouse troca o alvo)");
+                    " — Derrote os guardas  (restantes: " + alive + ")");
             }
             if (alive == 0 && !Act3Cards.IsPlaying && !waveSpawning)
             {
@@ -212,7 +211,7 @@ public sealed class Act3Mission : MonoBehaviour
         }
         Spawn(Mathf.Max(0, wave1Count - wave.Count), wave);
         yield return Present("Guardas da Metalurgia", "Onda 1 de 2");
-        BTMCombatControls.ShowFor(7f, "Comandos de combate", BTMCombatControls.Act3);
+        BTMCombatControls.ShowList(BTMCombatControls.Act3, () => this != null && (stage == Stage.Wave1 || stage == Stage.Wave2), () => Act3Cards.IsPlaying || Act3CombatIntro.IsPlaying);
         waveSpawning = false;
     }
 
