@@ -55,7 +55,7 @@ public sealed class BTMFootGrounding : MonoBehaviour
         }
 
         float need = ground + (calibrated ? bias : 0f) - raw;
-        float target = crouching && controller.enabled && need > Tolerance ? Mathf.Min(need, 0.6f) : 0f;
+        float target = crouching && controller.enabled && need > Tolerance ? Mathf.Min(need, 1.1f) : 0f;
         lift = Mathf.Lerp(lift, target, 1f - Mathf.Exp(-14f * Time.deltaTime));
         if (lift < 0.002f && target <= 0f) lift = 0f;
         lastSet = basePosition + transform.parent.InverseTransformVector(Vector3.up * lift);
