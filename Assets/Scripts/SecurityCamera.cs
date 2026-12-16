@@ -152,8 +152,11 @@ public class SecurityCamera : MonoBehaviour
         SeesPlayer = seesPlayer;
         if (museumMode)
         {
-            SetConeColor(seesPlayer ? museumWatchColor : museumBeamColor);
             var mission = Act2MissionFlow.Instance;
+            bool stealthPhase = (Act2StealthMeter.Instance != null && Act2StealthMeter.Instance.IsActive) ||
+                (mission != null && !mission.IsFailed && !mission.IsComplete && mission.IsPerformingSuspiciousAction);
+            if (coneRenderer != null && coneRenderer.enabled != stealthPhase) coneRenderer.enabled = stealthPhase;
+            SetConeColor(seesPlayer ? museumWatchColor : museumBeamColor);
             bool suspicious = seesPlayer && mission != null && !mission.IsFailed && !mission.IsComplete &&
                 mission.IsPerformingSuspiciousAction && !Act2BodySwapTransition.IsPlaying && !Act2Inventory.IsOpen &&
                 (!PickupToastUI.IsOpen || PickupToastUI.IsLiveConversation);

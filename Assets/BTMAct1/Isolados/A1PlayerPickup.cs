@@ -169,6 +169,8 @@ public class A1PlayerPickup : MonoBehaviour
             Rigidbody body = col.attachedRigidbody;
             if (body == null || !body.CompareTag(throwableTag))
                 continue;
+            if (BTMInteractionSight.Blocked(searchPosition + Vector3.up * 0.9f, col, body.transform, playerRoot != null ? playerRoot : transform))
+                continue;
             float distance = Vector3.Distance(searchPosition, col.ClosestPoint(searchPosition));
             if (distance <= pickupDistance && distance < closestDistance)
             {
