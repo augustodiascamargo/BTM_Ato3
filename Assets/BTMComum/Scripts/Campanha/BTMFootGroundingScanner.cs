@@ -23,9 +23,19 @@ public sealed class BTMFootGroundingScanner : MonoBehaviour
             if (controller.GetComponent<PlayerController>() == null && controller.GetComponent<A1PlayerController>() == null) continue;
             foreach (Animator animator in controller.GetComponentsInChildren<Animator>())
             {
-                if (animator.transform == controller.transform || !animator.isHuman || animator.avatar == null) continue;
-                if (animator.GetComponent<BTMFootGrounding>() != null) continue;
-                animator.gameObject.AddComponent<BTMFootGrounding>().Init(animator, controller);
+                if (!animator.isHuman || animator.avatar == null) continue;
+                Transform target = animator.transform;
+                if (target == controller.transform)
+                {
+                    target = animator.GetBoneTransform(HumanBodyBones.Hips);
+                    while (target != null && target.parent != null && target.parent != animator.transform)
+                        target = target.parent;
+                    if (target == null || target.parent != animator.transform ||
+                        target == animator.GetBoneTransform(HumanBodyBones.Hips))
+                        continue;
+                }
+                if (target.GetComponent<BTMFootGrounding>() != null) continue;
+                target.gameObject.AddComponent<BTMFootGrounding>().Init(animator, controller);
             }
         }
     }

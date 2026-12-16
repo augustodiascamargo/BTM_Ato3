@@ -504,7 +504,7 @@ BlendTree:
   m_Name: Crouch locomotion
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 110800004, guid: c447074313d24f2f940a3ac94cf98107, type: 3}
+    m_Motion: {fileID: -7993625790543202706, guid: c447074313d24f2f940a3ac94cf98107, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -515,7 +515,7 @@ BlendTree:
     m_Motion: {fileID: 4366774653929184976, guid: c447074313d24f2f940a3ac94cf98107, type: 3}
     m_Threshold: 1
     m_Position: {x: 0, y: 0}
-    m_TimeScale: 1
+    m_TimeScale: 0.7
     m_CycleOffset: 0
     m_DirectBlendParameter: 
     m_Mirror: 0
