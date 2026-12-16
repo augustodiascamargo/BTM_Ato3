@@ -114,11 +114,18 @@ public class A1PlayerInteraction : MonoBehaviour
                 !doorObstruction.transform.IsChildOf(transform))))
                 interactable = null;
 
+            if (interactable != null && narrative == null && museumDoor == null &&
+                BTMInteractionSight.Blocked(interactionOrigin, col, interactable.transform, transform))
+                interactable = null;
+
             A1WarehouseDoor door = interactable != null ? interactable.GetComponent<A1WarehouseDoor>() : null;
             if (door != null && door.IsOpen)
                 interactable = null;
             A1CollectibleItem collectible = col.GetComponentInParent<A1CollectibleItem>();
             A1KeyPickup key = col.GetComponentInParent<A1KeyPickup>();
+            if (interactable == null && (collectible != null || key != null) &&
+                BTMInteractionSight.Blocked(interactionOrigin, col, collectible != null ? collectible.transform : key.transform, transform))
+                continue;
             if (interactable != null || collectible != null || key != null)
             {
                 float distance = Vector3.Distance(interactionOrigin, col.ClosestPoint(interactionOrigin));

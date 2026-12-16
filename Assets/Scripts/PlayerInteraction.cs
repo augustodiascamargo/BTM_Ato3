@@ -148,6 +148,12 @@ public class PlayerInteraction : MonoBehaviour
             KeyPickup key =
                 col.GetComponentInParent<KeyPickup>();
 
+            if ((interactable != null || collectible != null || key != null) &&
+                BTMInteractionSight.Blocked(interactionOrigin, col,
+                    interactable != null ? interactable.transform : collectible != null ? collectible.transform : key.transform,
+                    transform))
+                continue;
+
             if (interactable != null ||
                 collectible != null ||
                 key != null)
